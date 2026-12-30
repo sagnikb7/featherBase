@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Grouped Birds and Settings at the right edge of the desktop top bar.
+
 ## 0.3.0
 
 - Placed search beside the bird mark on phones. Tightened the Bird of the Day card and Field Index rows so more species fit on the first screen.

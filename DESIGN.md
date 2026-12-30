@@ -188,7 +188,7 @@ The panel title (`i-ph-tree-evergreen` for Habitat, `i-ph-bowl-food` for Diet) c
 
 ### 3.7 Primary navigation
 
-`SiteNav.vue` renders Birds and Settings once. At 1024px and above, a 58px sticky top bar aligns both links with the page gutters. It uses a solid theme surface and a neutral bottom divider. Below 1024px, the same links stay in a fixed bottom bar that accounts for the safe area. Species pages keep the Birds section highlighted.
+`SiteNav.vue` renders Birds and Settings once. At 1024px and above, the two links sit together at the right gutter of a 58px sticky top bar. It uses a solid theme surface and a neutral bottom divider. Below 1024px, the same links stay in a fixed bottom bar that accounts for the safe area. Species pages keep the Birds section highlighted.
 
 The home mark, favicon, Apple touch icon, and 192px and 512px install icons use the same ivory bird on a forest green square. The install art extends the field to the edges for maskable crops.
 
