@@ -2,6 +2,7 @@
 import type { Bird, Image, SingleBirdResponse } from '~/types/common'
 import { baseUrl, formatSerial, getRarity, groupColor, isBotd, shareBirdCard, useIucnStatus } from '~/composables'
 import BirdImage from '~/components/BirdImage.vue'
+import { birdImageUrl } from '~/composables/birdImageUrl'
 
 const route = useRoute()
 const router = useRouter()
@@ -9,8 +10,6 @@ const routeBirdId = computed(() => {
   const match = route.path.match(/^\/bird\/(\d+)$/)
   return match ? Number.parseInt(match[1], 10) : Number.NaN
 })
-
-const ONLINE_MODE = import.meta.env.VITE_IMG_DELIVERY_MODE !== 'offline'
 
 const currentBird = ref<Bird | undefined>()
 const images = ref<Image[]>([])
@@ -50,7 +49,7 @@ const wingspanDisplay = computed(() => {
 
 const currentImageUrl = computed(() => {
   const img = images.value[activeImage.value]
-  return img ? imageSrc(img) : ''
+  return img ? birdImageUrl(img) : ''
 })
 
 async function share() {
@@ -68,10 +67,6 @@ async function share() {
 
 const birdId = computed(() => currentBird.value?.serialNumber ?? routeBirdId.value)
 const hasPrev = computed(() => Number.isInteger(birdId.value) && birdId.value > 1)
-
-function imageSrc(img: Image) {
-  return ONLINE_MODE ? (img.cdn ?? '') : `/images/birds/${img.file}`
-}
 
 function visibleTags(img: Image) {
   return (img.tags || []).filter(t => t.toLowerCase() !== 'default')
@@ -178,7 +173,7 @@ watch(
     >
       <BirdImage
         v-if="images.length"
-        :src="imageSrc(images[activeImage])"
+        :src="birdImageUrl(images[activeImage])"
         :alt="currentBird.name"
         :colors="currentBird.colors"
         class="bird-detail-img-contain"
@@ -260,7 +255,7 @@ watch(
       <div class="bird-badges">
         <button
           class="detail-tag detail-tag--clickable capitalize"
-          :style="{ background: groupColor(currentBird.commonGroup).bg, color: groupColor(currentBird.commonGroup).text }"
+          :style="{ '--group-ink': groupColor(currentBird.commonGroup).text }"
           :title="`Browse all ${currentBird.commonGroup}`"
           @click="router.push({ path: '/', query: { group: currentBird.commonGroup } })"
         >

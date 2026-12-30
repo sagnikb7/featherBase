@@ -490,22 +490,10 @@
   background: color-mix(in srgb, var(--color-accent) 12%, transparent);
   color: var(--color-accent);
   border: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
-  animation: botd-chip-in 0.5s 0.15s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 .botd-chip-icon {
   font-size: 13px;
-}
-
-@keyframes botd-chip-in {
-  from {
-    opacity: 0;
-    transform: scale(0.75);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
 }
 
 /* ── No photo placeholder ── */
@@ -560,14 +548,8 @@
 /* ── Bottom panels ── */
 .bird-detail-panel {
   padding: var(--space-6) var(--space-8);
-  background-color: rgba(2, 36, 29, 0.05);
-  background-image: var(--surface-gradient);
-  border-top: 2px solid rgba(2, 36, 29, 0.08);
-}
-
-.dark .bird-detail-panel {
-  background-color: rgba(134, 212, 190, 0.06);
-  border-top-color: rgba(134, 212, 190, 0.12);
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border);
 }
 
 /* ── Metadata ── */
@@ -640,44 +622,31 @@
   background: var(--color-secondary);
 }
 
-.detail-tag--clickable {
+.detail-tag.detail-tag--clickable {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-2);
   cursor: pointer;
-  border: none;
-  transition:
-    transform var(--transition-fast),
-    box-shadow var(--transition-fast);
+  color: var(--color-text);
+  background: var(--color-bg-input);
+  border: 1px solid var(--color-border);
+  transition: background var(--transition-fast);
 }
 
-.detail-tag--clickable:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+.detail-tag.detail-tag--clickable:active {
+  background: var(--color-bg-muted);
 }
 
-.dark .detail-tag--clickable:hover {
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.32);
-}
-
-.detail-tag--clickable:active {
-  transform: translateY(0);
-  box-shadow: none;
+@media (hover: hover) {
+  .detail-tag.detail-tag--clickable:hover {
+    background: var(--color-bg-muted);
+  }
 }
 
 .group-pill-arrow {
   width: 11px;
   height: 11px;
-  opacity: 0.7;
-  transition:
-    transform var(--transition-fast),
-    opacity var(--transition-fast);
   flex-shrink: 0;
-}
-
-.detail-tag--clickable:hover .group-pill-arrow {
-  transform: translateX(2px);
-  opacity: 1;
 }
 
 /* ── Panel headings ── */

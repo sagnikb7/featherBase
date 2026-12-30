@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import type { Bird } from '~/types/common'
-import { baseUrl, fetchDailyBird, formatSerial, groupColor } from '~/composables'
+import type { Bird, BirdListEntry } from '~/types/common'
+import BirdImage from '~/components/BirdImage.vue'
+import BirdListRow from '~/components/BirdListRow.vue'
+import { baseUrl, fetchDailyBird, formatSerial } from '~/composables'
+import { birdImageUrl } from '~/composables/birdImageUrl'
 
 const route = useRoute()
 
@@ -29,8 +32,8 @@ const PAGE_SIZE = 20
 const searchQuery = ref('')
 const selectedGroup = ref('')
 const groups = ref<GroupEntry[]>([])
-const birds = ref<any[]>([])
-const searchResults = ref<any[]>([])
+const birds = ref<BirdListEntry[]>([])
+const searchResults = ref<BirdListEntry[]>([])
 const loading = ref(true)
 const loadingMore = ref(false)
 const searching = ref(false)
@@ -41,6 +44,7 @@ const currentPage = ref(1)
 const totalCount = ref(0)
 const birdOfTheDay = ref<Bird | null>(null)
 const botdLoading = ref(true)
+const dailyPhoto = computed(() => birdOfTheDay.value?.meta?.images?.map(birdImageUrl).find(Boolean))
 
 let searchTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -265,32 +269,7 @@ onUnmounted(() => {
             Searching...
           </div>
           <template v-else-if="searchResults.length">
-            <a
-              v-for="bird in searchResults"
-              :key="bird.id"
-              :href="`/bird/${bird.id}`"
-              class="bird-row"
-              :style="{ '--row-accent': groupColor(bird.commonGroup).text, '--row-accent-bg': groupColor(bird.commonGroup).bg }"
-            >
-              <div class="bird-row-info">
-                <span class="bird-row-name">{{ bird.name }}</span>
-                <span class="bird-row-scientific">
-                  <span class="bird-row-serial">{{ formatSerial(bird.serialNumber) }}</span>
-                  · {{ bird.scientificName }}
-                </span>
-                <span
-                  v-if="bird.commonGroup"
-                  class="bird-row-group bird-row-group--mobile capitalize"
-                  :style="{ background: groupColor(bird.commonGroup).bg, color: groupColor(bird.commonGroup).text }"
-                >{{ bird.commonGroup }}</span>
-              </div>
-              <span
-                v-if="bird.commonGroup"
-                class="bird-row-group capitalize"
-                :style="{ background: groupColor(bird.commonGroup).bg, color: groupColor(bird.commonGroup).text }"
-              >{{ bird.commonGroup }}</span>
-              <div i-ph-caret-right class="bird-row-arrow" />
-            </a>
+            <BirdListRow v-for="bird in searchResults" :key="bird.id" :bird="bird" />
           </template>
           <div v-else class="search-dropdown-status">
             No birds found for "{{ searchQuery }}"
@@ -302,6 +281,7 @@ onUnmounted(() => {
         <button
           class="group-chip"
           :class="{ active: selectedGroup === '' }"
+          :aria-pressed="selectedGroup === ''"
           @click="selectGroup('')"
         >
           All
@@ -311,9 +291,7 @@ onUnmounted(() => {
           :key="chip.title"
           class="group-chip capitalize"
           :class="{ active: selectedGroup === chip.title }"
-          :style="selectedGroup === chip.title
-            ? { background: groupColor(chip.title).bg, color: groupColor(chip.title).text, borderColor: `${groupColor(chip.title).text}33` }
-            : {}"
+          :aria-pressed="selectedGroup === chip.title"
           @click="selectGroup(chip.title)"
         >
           {{ chip.title }}
@@ -330,43 +308,35 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <div v-if="botdLoading && !selectedGroup" class="botd-skeleton" aria-hidden="true">
-      <div class="botd-skeleton-eyebrow" />
-      <div class="botd-skeleton-name" />
-      <div class="botd-skeleton-scientific" />
-      <div class="botd-skeleton-footer">
+    <div v-if="botdLoading && !selectedGroup" class="botd-card botd-skeleton" aria-hidden="true">
+      <div class="botd-copy">
+        <div class="botd-skeleton-label" />
+        <div class="botd-skeleton-name" />
         <div class="botd-skeleton-meta" />
-        <div class="botd-skeleton-cta" />
       </div>
+      <div class="botd-media" />
     </div>
 
     <a
-      v-if="birdOfTheDay && !selectedGroup"
+      v-else-if="birdOfTheDay && !selectedGroup"
       :href="`/bird/${birdOfTheDay.serialNumber}`"
       class="botd-card"
-      :style="{ '--botd-accent': groupColor(birdOfTheDay.commonGroup)?.text ?? 'var(--color-accent)' }"
+      :class="{ 'botd-card--text': !dailyPhoto }"
     >
-      <p class="botd-eyebrow">
-        Bird of the Day
-      </p>
-      <p class="botd-name">
-        {{ birdOfTheDay.name }}
-      </p>
-      <p class="botd-scientific">
-        {{ birdOfTheDay.scientificName }}
-      </p>
-      <div class="botd-footer">
-        <div class="botd-meta">
+      <div class="botd-copy">
+        <p class="botd-label">Bird of the Day</p>
+        <h2 class="botd-name">{{ birdOfTheDay.name }}</h2>
+        <p class="botd-scientific">{{ birdOfTheDay.scientificName }}</p>
+        <div class="botd-footer">
           <span class="botd-serial">{{ formatSerial(birdOfTheDay.serialNumber) }}</span>
-          <span
-            v-if="birdOfTheDay.commonGroup"
-            class="bird-row-group capitalize"
-            :style="{ background: groupColor(birdOfTheDay.commonGroup).bg, color: groupColor(birdOfTheDay.commonGroup).text }"
-          >{{ birdOfTheDay.commonGroup }}</span>
+          <span class="botd-cta">
+            View species <span i-ph-arrow-right aria-hidden="true" />
+          </span>
         </div>
-        <span class="botd-cta">
-          Explore <div i-ph-arrow-right />
-        </span>
+      </div>
+
+      <div v-if="dailyPhoto" class="botd-media">
+        <BirdImage :src="dailyPhoto" :colors="birdOfTheDay.colors" />
       </div>
     </a>
 
@@ -379,32 +349,7 @@ onUnmounted(() => {
     </div>
 
     <div v-if="!loading" class="bird-list">
-      <a
-        v-for="bird in birds"
-        :key="bird.id"
-        :href="`/bird/${bird.id}`"
-        class="bird-row"
-        :style="{ '--row-accent': groupColor(bird.commonGroup).text, '--row-accent-bg': groupColor(bird.commonGroup).bg }"
-      >
-        <div class="bird-row-info">
-          <span class="bird-row-name">{{ bird.name }}</span>
-          <span class="bird-row-scientific">
-            <span class="bird-row-serial">{{ formatSerial(bird.serialNumber) }}</span>
-            · {{ bird.scientificName }}
-          </span>
-          <span
-            v-if="bird.commonGroup"
-            class="bird-row-group bird-row-group--mobile capitalize"
-            :style="{ background: groupColor(bird.commonGroup).bg, color: groupColor(bird.commonGroup).text }"
-          >{{ bird.commonGroup }}</span>
-        </div>
-        <span
-          v-if="bird.commonGroup"
-          class="bird-row-group capitalize"
-          :style="{ background: groupColor(bird.commonGroup).bg, color: groupColor(bird.commonGroup).text }"
-        >{{ bird.commonGroup }}</span>
-        <div i-ph-caret-right class="bird-row-arrow" />
-      </a>
+      <BirdListRow v-for="bird in birds" :key="bird.id" :bird="bird" />
     </div>
 
     <div v-if="!loading && hasNext" ref="sentinel" class="scroll-loader">

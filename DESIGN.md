@@ -1,29 +1,12 @@
-# FeatherBase Design System — Revised
+# FeatherBase design system
 
-## 1. Design Critique
+## 1. Field guide direction
 
-### What's working
-- Font pairing (Manrope + Newsreader + DM Mono) is solid and distinctive.
-- Paper grain texture adds character without distraction.
-- Group color hashing is a clever identity system.
-- The Pokédex mental model is clear and well-executed.
-- Dark/light theming structure is sound.
-- Habitat, diet, and best seen at all use the same `.tag-row` pill pattern — consistent across all array fields. Panel title icons (`i-ph-tree-evergreen`, `i-ph-bowl-food`) carry the semantic meaning; individual items are text only.
-- Clickable group pill on detail page navigates to home filtered by group — caret icon (`i-ph-caret-right`) at 70% opacity slides right on hover, signalling interactivity.
-- `bestSeenAt` stored as `[String]` (migrated from string in April 2026) — rendered as pills on the detail page; no icon repetition needed since the label contextualises the field.
-- Size typography: `LARGE · 75 cm` — category in small-caps Manrope 700, measurement in DM Mono in group accent. Clean, field-guide honest, no widget chrome.
+FeatherBase should read like a field guide. Give the photograph and common name the strongest hierarchy. Use Newsreader for species and Manrope for controls. Use DM Mono for identifiers and measurements.
 
-### What's not working
+Use the existing paper, forest, and Midnight surfaces. Reserve saturated color for a real status, a selected control, the primary action, or a small taxonomy marker. Use theme text colors for the words beside those markers. Use even boundaries or hairline dividers to group content. Accent stripes, idle shimmer, and ambient colored glow are outside this visual language.
 
-**Flatness everywhere.** `--shadow-card: none` is the root problem. Every surface sits at the same elevation — cards, headers, panels all blend into one plane. The "no-line rule" from the original spec was aspirational but resulted in invisible boundaries. Tonal nesting alone cannot carry hierarchy when the tonal steps are 5-6 lightness points apart.
-
-**Dark theme is muddy.** The dark palette (`#0d1512` → `#141e1a` → `#1a2824`) has almost no perceptible contrast between surface tiers. Everything collapses into uniform dark green. The accent (`#86d4be`) is the only bright element, making the rest feel dead.
-
-**Typography is too thin and too small on mobile.** `font-weight: 300` for the header title, `font-weight: 400` for bird names, `10px` for group chips — legible on a retina Mac, illegible on a 6.1" phone at arm's length. Newsreader at 300 weight disappears in dark mode.
-
-**No visual rhythm on the list page.** Bird rows are functionally a table with no visual anchoring. No hover depth, no row differentiation, no micro-interactions that reward exploration. The 1px divider at 6% opacity is invisible.
-
-**Detail page panels are visually interchangeable.** The intro panel and habitat/diet panels use near-identical styling. No visual hierarchy distinguishes "hero section" from "supplementary data."
+Keep repeated interactions spatially stable. Hover, focus, and press should communicate the same destination without moving the target.
 
 ---
 
@@ -139,35 +122,13 @@ Each font has a strict domain. Mixing them outside their domain is a bug.
 
 `TheHeader.vue` (sticky site header) was removed. The home page now owns its own inline hero: `.page-hero` with logo, title ("FeatherBase"), and tagline ("Birds of the Indian Subcontinent"). No persistent header chrome above the list — cleaner on mobile.
 
-**Bird of the day:** seeded by `Math.floor(Date.now() / 86400000) % total` — same bird for all users on a given day. Rendered as a card above the bird list. Non-critical; silently omitted on fetch failure.
+**Bird of the Day:** the API chooses from existing serials by UTC date. The feature pairs a real photograph with the common and scientific names and a single species link. A record without a usable image gets the same editorial treatment without the photo column. The loading placeholder uses the same surface and proportions with static blocks.
 
 **Group chips:** up to 8, seeded-shuffled daily using `seededShuffle()` (LCG with `todaySeed`). Each chip shows the group name and bird count. Consistent order within a day; rotates overnight without being random per visit.
 
-### 3.2 Bird List Rows
+### 3.2 Bird list and search rows
 
-**Resting state:**
-- `.bird-row-name`: weight 500
-- `.bird-row-scientific`: `--text-sm`, weight 400
-- `.bird-row-group`: font-size 11px, padding `3px 10px`
-- Row padding: `14px var(--space-4)` for 48px touch target
-- Row dividers: `1px solid var(--color-divider)` (12-18% opacity — must be visible)
-- Entrance animation: `row-enter` (opacity 0 → 1, translateY 8px → 0), staggered 28ms per row for first 8, disabled via `prefers-reduced-motion`
-
-**Per-row identity via CSS variables (set as inline style from `groupColor()`):**
-- `--row-accent`: group text color — used for left accent bar, serial on hover
-- `--row-accent-bg`: group bg color — used for hover background tint
-
-**Hover state (desktop):**
-- `box-shadow: inset 3px 0 0 var(--row-accent), var(--shadow-sm)` — left accent bar via inset shadow (zero layout impact), combined with elevation
-- `background: var(--row-accent-bg)` — group-tinted background, not generic `--color-bg-input`
-- `transform: translateX(4px)`
-- `.bird-row-serial` color → `var(--row-accent)`
-- `.bird-row-arrow` slides in from `translateX(-4px)` → 0
-
-**Active state (touch):**
-- `background: var(--color-bg-muted)`
-- `transform: scale(0.998)` for tactile feedback
-- `box-shadow: none`
+The field index and search dropdown share `BirdListRow.vue`. Rows keep their dividers and position through interaction. A quiet surface change shows hover and press. Keyboard focus adds a strong inset ring and underlines the common name. The visible trailing caret indicates a detail destination at rest. The taxonomy label uses theme text with a small optional group color dot.
 
 ### 3.3 Search
 
@@ -213,14 +174,7 @@ Birds updated via `upsert-birds-v2.js` carry a `version` field (`"YYYY.MM"` stri
 
 ### 3.6b Detail Page — Info Panels
 
-| Property | Before | After |
-|---|---|---|
-| Background tint | `rgba(2,36,29,0.035)` | `rgba(2,36,29,0.05)` |
-| Dark bg tint | `rgba(134,212,190,0.04)` | `rgba(134,212,190,0.06)` |
-| Background image | none | `var(--surface-gradient)` |
-| Border-top width | 1px | 2px |
-| Border-top color opacity | current | increase to 15% opacity |
-| Panel title icon opacity | 0.6 | 0.8 |
+Habitat and diet sit on a raised theme surface with an even, neutral border. The section heading and content provide the hierarchy.
 
 **Array field display pattern (established 2026.04):**
 
@@ -248,7 +202,7 @@ The dark-mode toggle button was removed from BottomNav. Theme is now controlled 
 
 Route `/settings`. Layout uses a centered column up to 720px on smaller screens and two columns from 1024px.
 
-**Theme picker:** 3-column grid for light/dark/auto. Midnight is a full-width row (`grid-column: 1 / -1`) in horizontal layout with a shimmer animation (`midnight-sheen` keyframes) when unlocked, hidden until the user completes the "Spread the Word" action.
+**Theme picker:** 3-column grid for light/dark/auto. Midnight is a full-width row (`grid-column: 1 / -1`) and appears after the user completes the “Spread the Word” action.
 
 **Spread the Word card:** sharing the bird-of-the-day card via Web Share API unlocks the Midnight theme. On success: `unlockMidnight()` + `fireUnlockConfetti()` + `.spread-success` reveal (CSS `v-if` animation, no `<Transition>` wrapper needed).
 
@@ -278,107 +232,15 @@ Above 768px, the species page uses fluid side gutters and puts the gallery besid
 
 Every interactive element in FeatherBase belongs to exactly one of three tiers. The tier determines the hover and active treatment. Mixing tiers on the same element is a bug.
 
-### The Three Tiers
+### Interaction roles
 
-#### Tier 1 — Primary CTA
-**One per screen. High commitment. Fills with color.**
-
-The most visually prominent interactive state in the app. Reserved for the single action the page is built around. On hover, the surface floods with the accent color and the text inverts. On active, no additional transform — the fill is enough weight.
-
-```css
-/* hover */
-background: var(--color-accent);
-color: var(--color-bg);
-
-/* active — no transform, fill is already decisive */
-opacity: 0.9;
-```
-
-**Examples:** Share Bird Card button (`.bird-share-cta`), Install button (`.install-pill-btn`).  
-**Rule:** There should be at most one Tier 1 element visible on screen at a time. If two primary CTAs compete, one of them is wrong.
-
----
-
-#### Tier 2 — Utility / Ghost Buttons
-**Repeated controls. Light weight. Tint on hover.**
-
-Used for navigation controls, icon buttons, and any repeated button that doesn't trigger a significant action. On hover, the background picks up a light `accent-light` tint and the text shifts toward accent or full text color. No transform — these buttons don't move.
-
-```css
-/* hover */
-background: var(--color-accent-light);
-color: var(--color-text);        /* or var(--color-accent) */
-
-/* active */
-background: var(--color-bg-muted);
-```
-
-**Examples:** Prev/Next bird nav (`.bird-nav-btn`), header icon buttons (`.header-btn`), group chips on the home page (`.group-chip`), nav buttons (`.bird-nav-btn`), spread/cache action buttons.  
-**Rule:** Tier 2 elements do not move (no `translateY`, no `translateX`). Motion is reserved for Tiers 1 and 3.
-
----
-
-#### Tier 3 — Navigational Pills
-**Inline chips that navigate. Lift + shadow on hover.**
-
-Used for pills and chips embedded in content that take the user somewhere else. On hover, the element lifts with `translateY(-1px)` and a shadow appears beneath it — the shadow is the physical consequence of the lift. On active (press), the lift reverses and the shadow disappears.
-
-```css
-/* hover */
-transform: translateY(-1px);
-box-shadow: 0 3px 8px rgba(0,0,0,0.12);   /* light */
-/* dark: */
-box-shadow: 0 3px 8px rgba(0,0,0,0.32);
-
-/* active */
-transform: translateY(0);
-box-shadow: none;
-```
-
-**Why not `filter: brightness()`?** `brightness()` is a CSS filter hack with no semantic grounding. It composites differently depending on what's behind the element, behaves inconsistently on inline-colored elements (like group pills with dynamic background), and tells the user nothing about intent. The lift + shadow metaphor communicates "this goes somewhere" — the same cue used in physical interfaces for buttons and links.
-
-**Examples:** Clickable group pill on detail page (`.detail-tag--clickable`).  
-**Rule:** The arrow icon inside a Tier 3 pill slides `translateX(2px)` on hover as a secondary directional cue. Do not add a brightness filter on top.
-
----
-
-### Transition Tokens
-
-All interactive transitions use the pre-defined tokens, never raw durations:
-
-| Token | Value | Use |
+| Role | Examples | Feedback |
 |---|---|---|
-| `--transition-fast` | `0.12s ease-out` | All hover/active states |
-| `--transition-base` | `0.2s cubic-bezier(0.25, 0.1, 0.25, 1)` | Entrance animations, state changes |
-| `--transition-gentle` | `0.35s cubic-bezier(0.4, 0, 0.2, 1)` | Heavy elements, overlays |
+| Primary action | Share Bird Card, Install | Accent fill identifies the action |
+| Utility or filter | Prev/Next, cache controls, group filters | Surface change. Selected filters keep a visible outline and expose their pressed state |
+| Destination | Bird rows, daily feature, detail taxonomy link | Persistent caret or link text. Surface change or underline. Target stays in place |
 
-**Rule:** Hover transitions are always `--transition-fast`. Page entrance animations use `--transition-base` or a named cubic-bezier. Never raw `ms` values in component CSS. One-shot animations (BOTD entrance, BOTD shimmer, row stagger) may use custom cubic-bezier values directly since they are not interactive states.
-
----
-
-### Tier Assignment Reference
-
-| Element | Tier | Rationale |
-|---|---|---|
-| Share Bird Card button | 1 | Primary action on detail page |
-| Install PWA button | 1 | Primary action on settings page |
-| Spread the Word button | 1 | Primary action, unlocks feature |
-| Prev / Next bird nav | 2 | Repeated navigation control |
-| Header icon buttons | 2 | Utility icons |
-| Home group chips | 2 | Filter controls, not navigation away |
-| Bottom nav items | 2 | Navigation tabs (no transform) |
-| Clickable group pill (detail) | 3 | Inline chip — navigates to a different page |
-| Cache clear button | 2 | Utility action |
-
----
-
-### What Breaks Consistency
-
-1. **`filter: brightness()` on any element** — remove it. It has no place in this system.
-2. **`translateY` on a Tier 2 button** — motion is reserved for Tiers 1 and 3.
-3. **Fill-on-hover for a Tier 3 pill** — fill belongs to Tier 1. Pills lift.
-4. **Two Tier 1 elements on the same screen** — one must be demoted.
-5. **Raw `box-shadow` values in component CSS** — use elevation tokens (`--shadow-xs`, `--shadow-sm`, etc.) or the Tier 3 lift shadow exactly as specified above.
+Use the theme accent for a two-pixel keyboard focus outline. Place the outline inside scrollable or clipped rows. Keep color changes within `--transition-fast`. Keep loading placeholders static and support reduced motion in interactive effects. Use elevation for independently layered surfaces such as dropdowns and fixed navigation.
 
 ---
 

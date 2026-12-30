@@ -29,6 +29,11 @@ html.dark {
   text-transform: capitalize;
 }
 
+:where(a, button, input):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
 /* ── App Shell ── */
 .app-shell {
   --desktop-gutter: clamp(20px, 2.5vw, 48px);

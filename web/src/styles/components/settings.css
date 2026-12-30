@@ -260,30 +260,6 @@
   color: #a78bfa;
 }
 
-.midnight-shimmer {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    105deg,
-    transparent 30%,
-    rgba(167, 139, 250, 0.06) 50%,
-    transparent 70%
-  );
-  background-size: 200% 100%;
-  animation: midnight-sheen 5s ease-in-out infinite;
-  pointer-events: none;
-}
-
-@keyframes midnight-sheen {
-  0%,
-  100% {
-    background-position: 200% center;
-  }
-  50% {
-    background-position: -200% center;
-  }
-}
-
 /* Midnight reveal — CSS animation on v-if element, no <Transition> needed */
 @keyframes midnight-appear {
   from {

@@ -50,3 +50,11 @@ export interface Image {
   cdn: string | null
   tags: string[]
 }
+
+export interface BirdListEntry {
+  id: number
+  serialNumber: number
+  name: string
+  scientificName: string
+  commonGroup?: string
+}

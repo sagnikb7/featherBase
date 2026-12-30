@@ -137,7 +137,6 @@ async function spreadTheWord() {
           :class="{ 'active': settings.theme === 'midnight', 'midnight-just-unlocked': spreadResult === 'success' }"
           @click="setTheme(midnightOption.value)"
         >
-          <div class="midnight-shimmer" aria-hidden="true" />
           <div :class="midnightOption.icon" class="theme-option-icon" />
           <div class="midnight-text">
             <span class="theme-option-label">{{ midnightOption.label }}</span>
