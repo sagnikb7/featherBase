@@ -1,6 +1,6 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 
-const isOffline = ref(false)
+const isOffline = ref(!navigator.onLine)
 
 export function useNetworkStatus() {
   function onSwMessage(event: MessageEvent) {

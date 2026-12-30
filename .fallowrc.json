@@ -6,7 +6,7 @@
     "src/scripts/*.js",
     "src/tests/*.test.js",
     "web/src/pages/**/*.vue",
-    "web/public/sw.js",
+    "web/pwa/sw.js",
     "web/tests/*.test.ts"
   ],
   "ignorePatterns": [

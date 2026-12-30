@@ -2,6 +2,7 @@
 import type { Bird, BirdListEntry } from '~/types/common'
 import BirdImage from '~/components/BirdImage.vue'
 import BirdListRow from '~/components/BirdListRow.vue'
+import InstallBanner from '~/components/InstallBanner.vue'
 import { baseUrl, fetchDailyBird, formatSerial } from '~/composables'
 import { birdImageUrl } from '~/composables/birdImageUrl'
 
@@ -139,9 +140,6 @@ function stopSearch() {
 async function searchBirds(query: string, request: AbortController) {
   try {
     const params = new URLSearchParams({ search: query, size: '8' })
-    if (selectedGroup.value)
-      params.set('group', selectedGroup.value)
-
     const response = await fetch(`${baseUrl}/v1.0/birds?${params}`, { signal: request.signal })
     const result = await response.json()
     if (!response.ok || !result.success)
@@ -201,7 +199,7 @@ function dismissDropdown(event: FocusEvent) {
 
 function onGroupChange() {
   birds.value = []
-  clearSearch()
+  showDropdown.value = false
   fetchBirds(1)
 }
 
@@ -255,7 +253,7 @@ onUnmounted(() => {
       <div class="home-masthead">
         <header class="page-hero">
           <img class="page-hero-mark" src="/featherbase-mark.png" alt="" width="56" height="56">
-          <div>
+          <div class="page-hero-wordmark">
             <h1 class="page-hero-title">
               featherBase
             </h1>
@@ -266,15 +264,14 @@ onUnmounted(() => {
         </header>
 
         <div class="search-input-wrap" @focusout="dismissDropdown">
-          <label class="sr-only" for="bird-search">Search birds</label>
+          <label class="sr-only" for="bird-search">Search all birds</label>
           <div i-ph-magnifying-glass class="search-icon" />
           <input
             id="bird-search"
             v-model="searchQuery"
             type="text"
-            placeholder="Search birds, species or #serial…"
+            placeholder="Search all birds…"
             autocomplete="off"
-            :disabled="loading"
             @input="onSearchInput"
             @focus="openDropdown"
           >
@@ -282,7 +279,8 @@ onUnmounted(() => {
             v-if="searchQuery"
             class="search-clear"
             aria-label="Clear search"
-            @mousedown.prevent="clearSearch"
+            @mousedown.prevent
+            @click="clearSearch"
           >
             <div i-ph-x />
           </button>
@@ -338,6 +336,8 @@ onUnmounted(() => {
         {{ error }}
       </div>
     </div>
+
+    <InstallBanner />
 
     <div v-if="botdLoading && !selectedGroup" class="botd-card botd-skeleton" aria-hidden="true">
       <div class="botd-copy">

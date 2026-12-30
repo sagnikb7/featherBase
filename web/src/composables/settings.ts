@@ -37,7 +37,7 @@ window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener('change', (
   systemDark.value = e.matches
 })
 
-export const isDark = computed(() => {
+const isDark = computed(() => {
   if (settings.theme === 'dark' || settings.theme === 'midnight')
     return true
   if (settings.theme === 'light')
@@ -48,6 +48,8 @@ export const isDark = computed(() => {
 function applyTheme() {
   document.documentElement.classList.toggle('dark', isDark.value)
   document.documentElement.classList.toggle('midnight', settings.theme === 'midnight')
+  const background = getComputedStyle(document.documentElement).getPropertyValue('--color-bg').trim()
+  document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute('content', background)
 }
 
 watch(() => [isDark.value, settings.theme] as const, applyTheme, { immediate: true })

@@ -65,3 +65,54 @@
   justify-content: center;
   height: calc(100vh - 60px);
 }
+
+.install-banner,
+.update-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline: var(--space-3);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+
+.install-banner {
+  max-width: 688px;
+  margin: 0 auto var(--space-3);
+  width: calc(100% - var(--space-4) * 2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.install-banner-copy {
+  flex: 1;
+  padding-block: var(--space-2);
+}
+
+.install-banner-copy p {
+  margin-block: var(--space-1) 0;
+  color: var(--color-text-muted);
+}
+
+.update-banner {
+  justify-content: center;
+}
+
+.pwa-action,
+.install-dismiss {
+  min-height: 44px;
+  border-radius: var(--radius-md);
+}
+
+.pwa-action {
+  padding-inline: var(--space-2);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.install-dismiss {
+  display: grid;
+  min-width: 44px;
+  place-items: center;
+  color: var(--color-text-muted);
+}

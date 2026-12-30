@@ -2,6 +2,7 @@
 import type { Theme } from '~/composables'
 import { fetchDailyBird, fireUnlockConfetti, unlockMidnight, usePwaInstall } from '~/composables'
 import { birdImageUrl } from '~/composables/birdImageUrl'
+import { setTheme, settings } from '~/composables/settings'
 import { prepareBirdCard, sharePreparedBirdCard } from '~/composables/shareCard'
 
 const { showInstallCard, isIOS, installApp } = usePwaInstall()
@@ -21,11 +22,16 @@ let preparedDay = ''
 let preparedCard: ReturnType<typeof prepareBirdCard> | undefined
 
 const clearing = ref(false)
+const cacheClearFailed = ref(false)
 const cacheSize = ref<string | null>(null)
+
+async function birdCacheKeys() {
+  return (await caches.keys()).filter(key => /^featherbase-api-v\d+$/.test(key))
+}
 
 async function loadCacheSize() {
   try {
-    const keys = await caches.keys()
+    const keys = await birdCacheKeys()
     let total = 0
     for (const key of keys) {
       const cache = await caches.open(key)
@@ -59,14 +65,16 @@ async function clearCache() {
   if (clearing.value)
     return
   clearing.value = true
+  cacheClearFailed.value = false
   try {
-    const keys = await caches.keys()
+    const keys = await birdCacheKeys()
     await Promise.all(keys.map(k => caches.delete(k)))
-    const registrations = await navigator.serviceWorker.getRegistrations()
-    await Promise.all(registrations.map(r => r.unregister()))
-    window.location.reload()
+    await loadCacheSize()
   }
   catch {
+    cacheClearFailed.value = true
+  }
+  finally {
     clearing.value = false
   }
 }
@@ -240,7 +248,7 @@ async function spreadTheWord() {
                   Add to Home Screen
                 </p>
                 <p class="install-row-sub">
-                  {{ isIOS ? 'Safari: Share → Add to Home Screen' : 'Full-screen · offline · instant launch' }}
+                  {{ isIOS ? 'Share → Add to Home Screen' : 'Open FeatherBase from your home screen' }}
                 </p>
               </div>
             </div>
@@ -263,23 +271,26 @@ async function spreadTheWord() {
             </div>
             <div class="spread-text">
               <p class="spread-title">
-                Clear Cache
+                Saved bird data
               </p>
               <p class="spread-desc">
-                Something feel off? A fresh start usually fixes it.
+                Remove catalog records saved for offline use.
               </p>
               <p v-if="cacheSize" class="cache-size-label">
                 {{ cacheSize }} cached
+              </p>
+              <p v-if="cacheClearFailed" class="spread-desc" role="status">
+                Could not clear saved bird data. Try again.
               </p>
             </div>
           </div>
           <button
             class="spread-btn cache-btn"
-            :disabled="clearing"
+            :disabled="clearing || !cacheSize"
             @click="clearCache"
           >
             <div i-ph-arrows-clockwise class="spread-btn-icon" :class="{ 'cache-btn-spinning': clearing }" />
-            {{ clearing ? 'Clearing…' : 'Clear Cache & Refresh' }}
+            {{ clearing ? 'Clearing…' : 'Clear saved data' }}
           </button>
         </div>
       </section>

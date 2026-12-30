@@ -1,6 +1,6 @@
 {
   "name": "feather-base",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Pokédex-style database and visual explorer of Indian bird species",
   "type": "module",
   "packageManager": "pnpm@10.6.1",

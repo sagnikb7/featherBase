@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import SiteNav from '~/components/SiteNav.vue'
-import { useNetworkStatus, usePwaInstall } from '~/composables'
+import { useNetworkStatus } from '~/composables'
+import { usePwaUpdate } from '~/composables/pwaUpdate'
 
-const { initPwaListeners } = usePwaInstall()
+const { updateAvailable, applyUpdate } = usePwaUpdate()
 const { isOffline } = useNetworkStatus()
-
-onMounted(() => initPwaListeners())
 </script>
 
 <template>
@@ -17,6 +16,12 @@ onMounted(() => initPwaListeners())
           <span>No connection · showing cached data</span>
         </div>
       </Transition>
+      <div v-if="updateAvailable && !isOffline" class="update-banner" role="status">
+        <span>FeatherBase update ready</span>
+        <button type="button" class="pwa-action" @click="applyUpdate">
+          Reload
+        </button>
+      </div>
       <SiteNav />
     </div>
     <div class="app-content">

@@ -1,0 +1,26 @@
+html {
+  background-color: #f5f3ec;
+}
+
+html.dark {
+  background-color: #0c1210;
+}
+
+html.dark.midnight {
+  background-color: #09091a;
+}
+
+.boot-mark {
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+}
+
+.boot-mark img {
+  border-radius: 18px;
+}
+
+noscript {
+  display: block;
+  padding: 16px;
+}

@@ -8,6 +8,7 @@ import VueMacros from 'unplugin-vue-macros/vite'
 import VueRouter from 'unplugin-vue-router/vite'
 import { VueRouterAutoImports } from 'unplugin-vue-router'
 import { version } from '../package.json'
+import { buildPwa } from './pwa/build'
 
 export default defineConfig({
   define: {
@@ -39,6 +40,7 @@ export default defineConfig({
   },
 
   plugins: [
+    buildPwa(version),
     VueMacros({
       defineOptions: false,
       defineModels: false,

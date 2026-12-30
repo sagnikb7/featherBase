@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Placed search beside the bird mark on phones. Tightened the Bird of the Day card and Field Index rows so more species fit on the first screen.
+- Made search cover the full catalog while keeping group filters on the Field Index.
+- Matched the phone navigation and gesture area to the active theme and added a branded startup screen.
+- Added a dismissible browser install banner and automatic updates for installed sessions. The offline app shell updates as a unit and preserves saved preferences.
+
 ## 0.2.0
 
 - Added desktop top navigation, a new bird mark and install icons, and a homepage with search beside the wordmark on desktop.

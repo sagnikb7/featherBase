@@ -6,6 +6,12 @@ FeatherBase is a Pokédex-style field guide to Indian birds. Browse by species o
 
 [![Hosted on Netlify](https://img.shields.io/badge/Hosted%20on-Netlify-16735F?logo=netlify&logoColor=white)](https://featherbase.netlify.app)
 
+## Install FeatherBase
+
+Open FeatherBase in your browser and choose **Install** when offered. On iPhone or iPad, open the Share menu, choose **Add to Home Screen**, and leave **Open as Web App** enabled if shown.
+
+The installed app can open offline and show bird records it has already cached. Open it online to receive new builds. Once an update is ready, FeatherBase applies it when you next return to the installed app. Browser tabs offer a **Reload** button. See the [PWA feature map](docs/FEATURES.md#pwa-caching) for local verification.
+
 ## Run locally
 
 Use Node.js 22 or newer and pnpm 10.6.1. Install both sets of dependencies from the repository root.

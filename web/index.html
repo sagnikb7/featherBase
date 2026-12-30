@@ -16,16 +16,9 @@
     <link rel="manifest" href="/manifest.json" />
     <link rel="apple-touch-icon" href="/featherbase-apple.png" sizes="180x180" />
 
-    <meta
-      name="theme-color"
-      content="#f5f3ec"
-      media="(prefers-color-scheme: light)"
-    />
-    <meta
-      name="theme-color"
-      content="#0d1512"
-      media="(prefers-color-scheme: dark)"
-    />
+    <meta name="theme-color" content="#0c1210" />
+    <link rel="stylesheet" href="/boot.css" />
+    <script src="/boot.js"></script>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta
       name="apple-mobile-web-app-status-bar-style"
@@ -34,31 +27,12 @@
     <meta name="apple-mobile-web-app-title" content="FeatherBase" />
   </head>
   <body class="font-sans">
-    <div id="app"></div>
-    <noscript>
-      <div>Please enable JavaScript to use this application.</div>
-    </noscript>
-    <script>
-      ;(function () {
-        var prefersDark =
-          window.matchMedia &&
-          window.matchMedia('(prefers-color-scheme: dark)').matches
-        var theme = 'auto'
-        try {
-          var raw = localStorage.getItem('featherbase-settings')
-          if (raw) theme = JSON.parse(raw).theme || 'auto'
-        } catch (e) {}
-        if (theme === 'dark' || (theme === 'auto' && prefersDark))
-          document.documentElement.classList.add('dark')
-      })()
-    </script>
+    <div id="app">
+      <div class="boot-mark" aria-hidden="true">
+        <img src="/featherbase-mark.png" width="72" height="72" alt="" />
+      </div>
+    </div>
+    <noscript>Please enable JavaScript to use FeatherBase.</noscript>
     <script type="module" src="/src/main.ts"></script>
-    <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', function () {
-          navigator.serviceWorker.register('/sw.js')
-        })
-      }
-    </script>
   </body>
 </html>

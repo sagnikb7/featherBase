@@ -129,7 +129,11 @@ The field index and search dropdown share `BirdListRow.vue`. Rows keep their div
 
 ### 3.3 Search
 
-From 1024px, search sits alongside the home wordmark with results anchored to the input. The filter strip spans the row below. On narrower screens, the wordmark, search and filters stack in that order.
+Homepage search covers the full catalog. Group chips filter only the Field Index and its pagination. Clearing search keeps the current group, and changing groups keeps the search text.
+
+From 1024px, search sits alongside the home wordmark. From 641px through 1023px, the wordmark and search stack. At 640px and below, a 44px logo sits beside the search field and the page title stays available to screen readers. The filter strip is always below search.
+
+On phones, keep the Bird of the Day card and Field Index rows compact so more of the catalog fits on the first screen. Bottom tabs and the gesture inset share the page background, with a divider above the tabs and at least 44px of height for each target. Use the active theme background for browser chrome.
 
 A valid query shows a status message as soon as the debounce begins. A newer query cancels the old one, and clearing the field dismisses the dropdown. Keep the results anchored to the input and provide a retry action when the request fails.
 

@@ -45,6 +45,8 @@ declare global {
   const groupColor: typeof import('./src/composables/groupColor')['groupColor']
   const h: typeof import('vue')['h']
   const ignorableWatch: typeof import('@vueuse/core')['ignorableWatch']
+  const initPwaListeners: typeof import('./src/composables/pwaInstall')['initPwaListeners']
+  const initPwaUpdates: typeof import('./src/composables/pwaUpdate')['initPwaUpdates']
   const inject: typeof import('vue')['inject']
   const injectLocal: typeof import('@vueuse/core')['injectLocal']
   const isBotd: typeof import('./src/composables/botd')['isBotd']
@@ -235,6 +237,7 @@ declare global {
   const usePreferredReducedMotion: typeof import('@vueuse/core')['usePreferredReducedMotion']
   const usePrevious: typeof import('@vueuse/core')['usePrevious']
   const usePwaInstall: typeof import('./src/composables/pwaInstall')['usePwaInstall']
+  const usePwaUpdate: typeof import('./src/composables/pwaUpdate')['usePwaUpdate']
   const useRafFn: typeof import('@vueuse/core')['useRafFn']
   const useRefHistory: typeof import('@vueuse/core')['useRefHistory']
   const useResizeObserver: typeof import('@vueuse/core')['useResizeObserver']
@@ -356,10 +359,11 @@ declare module 'vue' {
     readonly groupColor: UnwrapRef<typeof import('./src/composables/groupColor')['groupColor']>
     readonly h: UnwrapRef<typeof import('vue')['h']>
     readonly ignorableWatch: UnwrapRef<typeof import('@vueuse/core')['ignorableWatch']>
+    readonly initPwaListeners: UnwrapRef<typeof import('./src/composables/pwaInstall')['initPwaListeners']>
+    readonly initPwaUpdates: UnwrapRef<typeof import('./src/composables/pwaUpdate')['initPwaUpdates']>
     readonly inject: UnwrapRef<typeof import('vue')['inject']>
     readonly injectLocal: UnwrapRef<typeof import('@vueuse/core')['injectLocal']>
     readonly isBotd: UnwrapRef<typeof import('./src/composables/botd')['isBotd']>
-    readonly isDark: UnwrapRef<typeof import('./src/composables/settings')['isDark']>
     readonly isDefined: UnwrapRef<typeof import('@vueuse/core')['isDefined']>
     readonly isProxy: UnwrapRef<typeof import('vue')['isProxy']>
     readonly isReactive: UnwrapRef<typeof import('vue')['isReactive']>
@@ -545,6 +549,7 @@ declare module 'vue' {
     readonly usePreferredReducedMotion: UnwrapRef<typeof import('@vueuse/core')['usePreferredReducedMotion']>
     readonly usePrevious: UnwrapRef<typeof import('@vueuse/core')['usePrevious']>
     readonly usePwaInstall: UnwrapRef<typeof import('./src/composables/pwaInstall')['usePwaInstall']>
+    readonly usePwaUpdate: UnwrapRef<typeof import('./src/composables/pwaUpdate')['usePwaUpdate']>
     readonly useRafFn: UnwrapRef<typeof import('@vueuse/core')['useRafFn']>
     readonly useRefHistory: UnwrapRef<typeof import('@vueuse/core')['useRefHistory']>
     readonly useResizeObserver: UnwrapRef<typeof import('@vueuse/core')['useResizeObserver']>
@@ -659,10 +664,11 @@ declare module '@vue/runtime-core' {
     readonly groupColor: UnwrapRef<typeof import('./src/composables/groupColor')['groupColor']>
     readonly h: UnwrapRef<typeof import('vue')['h']>
     readonly ignorableWatch: UnwrapRef<typeof import('@vueuse/core')['ignorableWatch']>
+    readonly initPwaListeners: UnwrapRef<typeof import('./src/composables/pwaInstall')['initPwaListeners']>
+    readonly initPwaUpdates: UnwrapRef<typeof import('./src/composables/pwaUpdate')['initPwaUpdates']>
     readonly inject: UnwrapRef<typeof import('vue')['inject']>
     readonly injectLocal: UnwrapRef<typeof import('@vueuse/core')['injectLocal']>
     readonly isBotd: UnwrapRef<typeof import('./src/composables/botd')['isBotd']>
-    readonly isDark: UnwrapRef<typeof import('./src/composables/settings')['isDark']>
     readonly isDefined: UnwrapRef<typeof import('@vueuse/core')['isDefined']>
     readonly isProxy: UnwrapRef<typeof import('vue')['isProxy']>
     readonly isReactive: UnwrapRef<typeof import('vue')['isReactive']>
@@ -848,6 +854,7 @@ declare module '@vue/runtime-core' {
     readonly usePreferredReducedMotion: UnwrapRef<typeof import('@vueuse/core')['usePreferredReducedMotion']>
     readonly usePrevious: UnwrapRef<typeof import('@vueuse/core')['usePrevious']>
     readonly usePwaInstall: UnwrapRef<typeof import('./src/composables/pwaInstall')['usePwaInstall']>
+    readonly usePwaUpdate: UnwrapRef<typeof import('./src/composables/pwaUpdate')['usePwaUpdate']>
     readonly useRafFn: UnwrapRef<typeof import('@vueuse/core')['useRafFn']>
     readonly useRefHistory: UnwrapRef<typeof import('@vueuse/core')['useRefHistory']>
     readonly useResizeObserver: UnwrapRef<typeof import('@vueuse/core')['useResizeObserver']>
