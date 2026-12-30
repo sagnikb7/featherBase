@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- Share an uncropped species card with a caption and direct species link. Save the image and copy the caption for WhatsApp chats or Status when the receiving app needs manual attachment.
+- Use matching icon actions for sharing and offline storage in Settings. Updated FeatherBase’s description to focus on its species catalog and field identification.
+- Unified desktop and mobile photo controls, compacted the desktop species page, and softened the search outline. The installed app paints the bottom safe area to match the active theme.
+- Patched frontend and backend dependencies, restricted the catalog image proxy, and kept internal error details out of public API responses.
+
 ## 0.4.0
 
 - Refined the desktop menu, mobile navigation, and Settings layout. Simplified the PWA update banner and made the three themes more consistent.

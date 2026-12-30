@@ -1,6 +1,6 @@
 # FeatherBase
 
-FeatherBase is a Pokédex-style field guide to Indian birds. Browse by species or taxonomy, explore photos and field marks, discover a daily bird, and share species cards. The Vue 3 app is backed by an Express 5 API and MongoDB.
+FeatherBase is a field guide to the birds of the Indian subcontinent. Browse the species catalog, compare photos and field marks, and see where to look for each bird. Discover a bird each day and share it as a species card. The Vue 3 app is backed by an Express 5 API and MongoDB.
 
 [Open FeatherBase](https://featherbase.netlify.app)
 

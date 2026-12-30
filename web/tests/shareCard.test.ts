@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { generateCard, prepareBirdCard, saveBirdCard, sharePreparedBirdCard } from '../src/composables/shareCard'
+import { birdCardCaption, generateCard, prepareBirdCard, saveBirdCard, sharePreparedBirdCard } from '../src/composables/shareCard'
 import type { Bird } from '../src/types/common'
 
 function cardData() {
@@ -43,15 +43,25 @@ describe('sharing a prepared bird card', () => {
     expect(await sharePreparedBirdCard(cardData())).toBe('cancelled')
   })
 
-  it('opens WhatsApp with a caption and species URL when file sharing is unsupported', async () => {
-    vi.stubGlobal('navigator', { canShare: () => false })
-    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+  it('keeps the image and caption available when file sharing is unsupported', async () => {
+    const share = vi.fn()
+    const canShare = vi.fn().mockReturnValue(false)
+    vi.stubGlobal('navigator', { share, canShare })
     const card = cardData()
 
-    expect(await sharePreparedBirdCard(card)).toBe('whatsapp')
-    const [url, target, features] = open.mock.calls[0]
-    expect(url).toBe(`https://wa.me/?text=${encodeURIComponent(`${card.text}\n${card.url}`)}`)
-    expect([target, features]).toEqual(['_blank', 'noopener,noreferrer'])
+    expect(await sharePreparedBirdCard(card)).toBe('manual')
+    expect(canShare).toHaveBeenCalledWith({ files: card.files })
+    expect(share).not.toHaveBeenCalled()
+    expect(birdCardCaption(card)).toBe(`${card.text}\n${card.url}`)
+  })
+
+  it('offers the intact card and caption if the browser rejects the native share', async () => {
+    const share = vi.fn().mockRejectedValue(new DOMException('Sharing blocked', 'NotAllowedError'))
+    vi.stubGlobal('navigator', { share, canShare: () => true })
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+
+    expect(await sharePreparedBirdCard(cardData())).toBe('manual')
+    expect(open).not.toHaveBeenCalled()
   })
 
   it('saves the PNG on a separate action', () => {

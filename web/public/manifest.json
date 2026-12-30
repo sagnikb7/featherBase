@@ -1,7 +1,7 @@
 {
   "name": "FeatherBase",
   "short_name": "FeatherBase",
-  "description": "A Pokédex-style database of Indian bird species",
+  "description": "Explore the birds of the Indian subcontinent through photos, field marks, and habitat notes.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

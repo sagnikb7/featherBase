@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import type { Theme } from '~/composables'
+import BirdCardShareOptions from '~/components/BirdCardShareOptions.vue'
 import { fetchDailyBird, fireUnlockConfetti, unlockMidnight, usePwaInstall } from '~/composables'
 import { birdImageUrl } from '~/composables/birdImageUrl'
 import { setTheme, settings } from '~/composables/settings'
-import { prepareBirdCard, saveBirdCard, sharePreparedBirdCard } from '~/composables/shareCard'
+import type { PreparedBirdCard } from '~/composables/shareCard'
+import { prepareBirdCard, sharePreparedBirdCard } from '~/composables/shareCard'
 
 const { showInstallCard, isIOS, installApp } = usePwaInstall()
 const appVersion: string = import.meta.env.VITE_APP_VERSION
@@ -19,7 +21,7 @@ const midnightOption = { value: 'midnight' as Theme, label: 'Midnight', descript
 
 const spreading = ref(false)
 const spreadResult = ref<'idle' | 'ready' | 'pending' | 'success' | 'error'>('idle')
-const whatsappCard = shallowRef<Awaited<ReturnType<typeof prepareBirdCard>>>()
+const shareFollowUp = shallowRef<{ card: PreparedBirdCard, manual: boolean }>()
 let preparedDay = ''
 let preparedCard: ReturnType<typeof prepareBirdCard> | undefined
 
@@ -113,17 +115,19 @@ async function spreadTheWord() {
     return
   spreading.value = true
   spreadResult.value = 'idle'
-  whatsappCard.value = undefined
+  shareFollowUp.value = undefined
   try {
     const card = await getPreparedDailyCard()
     // If preparation outlasts the click, the ready state provides a fresh gesture.
     const result = await sharePreparedBirdCard(card)
-    if (result === 'whatsapp')
-      whatsappCard.value = card
-    if (result === 'ready')
+    if (result === 'ready') {
       spreadResult.value = 'ready'
-    else if (result !== 'cancelled')
-      spreadResult.value = 'pending'
+    }
+    else {
+      shareFollowUp.value = { card, manual: result === 'manual' }
+      if (result !== 'cancelled')
+        spreadResult.value = 'pending'
+    }
   }
   catch {
     spreadResult.value = 'error'
@@ -220,9 +224,9 @@ async function spreadTheWord() {
             <button type="button" class="share-text-action" @click="confirmShare">
               I shared it · Unlock Midnight
             </button>
-            <button v-if="whatsappCard" type="button" class="share-text-action" @click="saveBirdCard(whatsappCard)">
-              Save image
-            </button>
+          </div>
+          <div v-if="shareFollowUp" class="settings-card-note">
+            <BirdCardShareOptions v-bind="shareFollowUp" />
           </div>
           <p v-if="spreadResult === 'error'" class="spread-feedback" role="alert">
             Couldn’t prepare today’s card. Try again.

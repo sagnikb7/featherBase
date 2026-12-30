@@ -191,33 +191,30 @@ export async function prepareBirdCard(bird: Bird, imageUrl: string, botd = false
   }
 }
 
-export async function sharePreparedBirdCard(card: Awaited<ReturnType<typeof prepareBirdCard>>) {
+export type PreparedBirdCard = Awaited<ReturnType<typeof prepareBirdCard>>
+
+export function birdCardCaption(card: PreparedBirdCard) {
+  return `${card.text}\n${card.url}`
+}
+
+export async function sharePreparedBirdCard(card: PreparedBirdCard) {
+  if (typeof navigator.share !== 'function' || !navigator.canShare?.({ files: card.files }))
+    return 'manual'
   if (navigator.userActivation?.isActive === false)
     return 'ready'
 
-  const text = `${card.text}\n${card.url}`
-  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(text)}`
-  const payload = { title: card.title, text, files: card.files }
-  if (typeof navigator.share === 'function' && navigator.canShare?.(payload)) {
-    try {
-      await navigator.share(payload)
-      return 'shared'
-    }
-    catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError')
-        return 'cancelled'
-      if (error instanceof DOMException && error.name === 'NotAllowedError')
-        return 'ready'
-      window.location.assign(whatsappUrl)
-      return 'whatsapp'
-    }
+  try {
+    await navigator.share({ title: card.title, text: birdCardCaption(card), files: card.files })
+    return 'shared'
   }
-
-  window.open(whatsappUrl, '_blank', 'noopener,noreferrer')
-  return 'whatsapp'
+  catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError')
+      return 'cancelled'
+    return 'manual'
+  }
 }
 
-export function saveBirdCard(card: Awaited<ReturnType<typeof prepareBirdCard>>) {
+export function saveBirdCard(card: PreparedBirdCard) {
   const [file] = card.files
   const url = URL.createObjectURL(file)
   const link = document.createElement('a')

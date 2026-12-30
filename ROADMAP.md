@@ -6,7 +6,7 @@
 
 ## Product Vision
 
-FeatherBase is the Pokédex for Indian birdwatchers — a curated dossier of every species, built for people who want to *know* birds, not just tick them off a list. The ideal user comes back daily, deepens their knowledge with every visit, and occasionally sends a share card to a friend who didn't know they cared about birds.
+FeatherBase is a field guide for people getting to know the birds of the Indian subcontinent. Each species entry brings together photos, field marks, and habitat so readers can learn what to look for on their next outing. A daily bird and shareable species cards make it easy to keep discovering birds and pass a favorite along.
 
 **Three things this product must always be:**
 1. **Fast and beautiful** — zero friction to the information, premium feel
@@ -119,7 +119,7 @@ The collection layer is the single biggest retention mechanism available. No aut
 | **Rarity distribution of your collection** | S | "You've spotted 2 Legendary birds." Visual breakdown by tier. |
 | **First-seen date on detail page** | XS | "You first saw this on Jan 12, 2025." Tiny, meaningful. |
 | **✦ FeatherScore** | M | A single number representing your collection weighted by rarity. Common = 1pt, Uncommon = 3, Rare = 9, Very Rare = 27, Legendary = 81. Displayed on the collection page. Makes rarity feel valuable. |
-| **✦ Completion badges per group** | M | Bronze (25%), Silver (50%), Gold (100%) per group. Show on collection page. Feel like the gym badge system in Pokémon. |
+| **✦ Completion badges per group** | M | Bronze (25%), Silver (50%), Gold (100%) per group. Show on the collection page so birders can see how much of each group they’ve observed. |
 | **Export my collection** | S | Download a JSON or CSV of your sightings. Respects the user's data ownership. |
 | **✦ "Field Guide" PDF** | L | Generate a minimal PDF field guide of your seen birds. Premium feel, highly shareable. |
 
@@ -187,7 +187,7 @@ These are moonshots. Each one could be the thing that makes the app famous, or c
 | Idea | Why It Could Be Big | Why It Might Not Work |
 |---|---|---|
 | **AI identification via camera** — point your phone at a bird | Merlin does this but not for India-first with this design quality | Huge ML infrastructure cost; Merlin has a 10-year head start |
-| **✦ "Pokedex complete" moment** — when you see all 500 birds, something extraordinary happens | Completion is the most powerful motivator in any collection game. This is the end boss. | Most users will never get there; might feel unreachable |
+| **✦ Field list milestone** — mark the occasion when a birder has logged every species in the catalog | Celebrate a long-term birding achievement. | Most users will never get there; might feel unreachable |
 | **✦ Living atlas — community-verified range maps** | Turn the `Best_seen_at` data into a map that grows with user sightings | Needs substantial user base before it's useful |
 | **✦ School mode** — curated quiz sets for nature education curricula | Schools are an underserved distribution channel; teachers would love it | Requires curriculum alignment work |
 | **✦ FeatherBase API** — public read API for developers | Builds ecosystem; other nature apps could embed it | Needs rate-limiting and terms |

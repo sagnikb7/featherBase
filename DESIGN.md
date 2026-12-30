@@ -198,4 +198,4 @@ The exported card uses the Light theme’s warm paper, forest ink, and soft divi
 
 - Render a 630 × 880 CSS pixel layout as a 1260 × 1760 PNG. Place the FeatherBase wordmark and catalog number above an inset forest mat. Fit the entire source photo inside it at its original aspect ratio, and use a plain labeled fallback when the photo is missing.
 - Set the common name on up to two lines in Newsreader and the scientific name in italic Newsreader. Keep rarity and the FeatherBase URL in the footer. Leave detailed facts on the linked species page.
-- Share the PNG through the native share sheet when supported, with a caption and a species link. Otherwise open WhatsApp with the caption and link, and provide a separate image download action for manual attachment.
+- Share the PNG and caption together through the native share sheet. Put the species URL on its own line in the caption. Keep Save card image and Copy caption available after the share attempt so the user can attach the card and paste its caption in WhatsApp or Status if needed.

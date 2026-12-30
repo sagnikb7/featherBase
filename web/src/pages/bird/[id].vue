@@ -2,13 +2,15 @@
 import type { BirdDirection, BirdNavigationStatus } from '~/composables/birdDetail'
 import type { Bird, Image } from '~/types/common'
 import { getRarity, groupColor, isBotd, useIucnStatus } from '~/composables'
+import BirdCardShareOptions from '~/components/BirdCardShareOptions.vue'
 import BirdImage from '~/components/BirdImage.vue'
 import SerialBadge from '~/components/SerialBadge.vue'
 import { birdLocationLinks, fetchBirdDetail, prepareAdjacentBird, resolveBirdNeighbors, takePreparedBird } from '~/composables/birdDetail'
 import { birdImageUrl } from '~/composables/birdImageUrl'
 import { formatBirdSize, formatSerial } from '~/composables/format'
 import { RARITY_TINT_PERCENT } from '~/composables/rarity'
-import { prepareBirdCard, saveBirdCard, sharePreparedBirdCard } from '~/composables/shareCard'
+import type { PreparedBirdCard } from '~/composables/shareCard'
+import { prepareBirdCard, sharePreparedBirdCard } from '~/composables/shareCard'
 
 const route = useRoute()
 const router = useRouter()
@@ -36,8 +38,8 @@ const { iucnStatus, iucnStatusLabel, iucnStatusExplanation, iucnChipClass } = us
 const rarity = computed(() => currentBird.value?.rarity ? getRarity(currentBird.value.rarity) : null)
 const sharing = ref(false)
 const shareNotice = ref('')
-const whatsappCard = shallowRef<Awaited<ReturnType<typeof prepareBirdCard>>>()
-let preparedShare: Awaited<ReturnType<typeof prepareBirdCard>> | undefined
+const shareFollowUp = shallowRef<{ card: PreparedBirdCard, manual: boolean }>()
+let preparedShare: { photo: string, request: Promise<PreparedBirdCard> } | undefined
 const primaryBadges = ref<HTMLElement | null>(null)
 const conservationOpen = ref(false)
 
@@ -71,10 +73,33 @@ const currentImageUrl = computed(() => {
   return img ? birdImageUrl(img) : ''
 })
 
-watch([activeImage, routeBirdId], () => {
+function getPreparedShare(bird: Bird, photo: string) {
+  if (preparedShare?.photo === photo)
+    return preparedShare.request
+
+  const request = prepareBirdCard(bird, photo, isBotd(bird.serialNumber))
+  preparedShare = { photo, request }
+  request.catch(() => {
+    if (preparedShare?.request === request)
+      preparedShare = undefined
+  })
+  return request
+}
+
+watch([() => currentBird.value?.serialNumber, currentImageUrl], (_, __, onCleanup) => {
   preparedShare = undefined
   shareNotice.value = ''
-  whatsappCard.value = undefined
+  shareFollowUp.value = undefined
+
+  const bird = currentBird.value
+  if (!bird || typeof navigator.share !== 'function' || !navigator.canShare)
+    return
+
+  const photo = currentImageUrl.value
+  const timer = window.setTimeout(() => {
+    void getPreparedShare(bird, photo)
+  }, 350)
+  onCleanup(() => window.clearTimeout(timer))
 })
 
 async function share() {
@@ -85,18 +110,17 @@ async function share() {
   const photo = currentImageUrl.value
   sharing.value = true
   shareNotice.value = ''
-  whatsappCard.value = undefined
+  shareFollowUp.value = undefined
   try {
-    const card = preparedShare ?? await prepareBirdCard(bird, photo, isBotd(bird.serialNumber))
+    const card = await getPreparedShare(bird, photo)
     if (pageRequest.signal.aborted || currentImageUrl.value !== photo)
       return
 
-    preparedShare = card
     const result = await sharePreparedBirdCard(card)
     if (result === 'ready')
       shareNotice.value = 'Card ready. Tap Share again.'
-    else if (result === 'whatsapp')
-      whatsappCard.value = card
+    else
+      shareFollowUp.value = { card, manual: result === 'manual' }
   }
   catch {
     shareNotice.value = 'Couldn’t prepare the card. Try again.'
@@ -346,9 +370,7 @@ void getBirdData(routeBirdId.value)
         <p v-if="shareNotice" class="bird-share-note" role="status">
           {{ shareNotice }}
         </p>
-        <button v-if="whatsappCard" type="button" class="share-text-action" @click="saveBirdCard(whatsappCard)">
-          Save card image
-        </button>
+        <BirdCardShareOptions v-if="shareFollowUp" v-bind="shareFollowUp" />
 
         <div class="bird-badges">
           <div ref="primaryBadges" class="bird-badges-primary" @keydown.esc="closeConservationDetails">
