@@ -1,14 +1,15 @@
 {
   "type": "module",
   "private": true,
-  "packageManager": "pnpm@9.6.0",
+  "packageManager": "pnpm@10.6.1",
   "scripts": {
     "build": "vite build",
     "dev": "vite --port 8000 --host",
-    "lint": "eslint .",
+    "lint": "eslint src tests public/sw.js vite.config.ts vitest.config.ts uno.config.ts",
     "typecheck": "vue-tsc --noEmit",
     "preview": "vite preview",
-    "test": "vitest",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "up": "taze major -I",
     "postinstall": "npx simple-git-hooks"
   },

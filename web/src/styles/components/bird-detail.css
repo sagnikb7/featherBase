@@ -6,11 +6,8 @@
 
 .bird-detail {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr auto;
-  height: calc(100vh - 60px);
-  max-width: 1024px;
-  margin: 0 auto;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-rows: auto auto;
 }
 
 /* ── Image + Carousel ── */
@@ -135,7 +132,6 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  overflow-y: auto;
 }
 
 /* ── Bird prev/next navigation row ── */
@@ -274,7 +270,9 @@
   font-size: 14px;
   margin-left: auto;
   opacity: 0.6;
-  transition: transform var(--transition-fast), opacity var(--transition-fast);
+  transition:
+    transform var(--transition-fast),
+    opacity var(--transition-fast);
 }
 
 .bird-share-cta:hover:not(:disabled) .bird-share-cta-arrow {
@@ -468,8 +466,13 @@
 }
 
 @keyframes unverified-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
 }
 
 /* ── Bird of the Day chip ── */
@@ -495,8 +498,14 @@
 }
 
 @keyframes botd-chip-in {
-  from { opacity: 0; transform: scale(0.75); }
-  to   { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 /* ── No photo placeholder ── */
@@ -532,6 +541,7 @@
 
 /* ── Callout ── */
 .detail-callout {
+  max-width: 70ch;
   font-family: var(--font-serif);
   font-size: var(--text-sm);
   font-weight: 400;
@@ -636,7 +646,9 @@
   gap: 4px;
   cursor: pointer;
   border: none;
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .detail-tag--clickable:hover {
@@ -657,7 +669,9 @@
   width: 11px;
   height: 11px;
   opacity: 0.7;
-  transition: transform var(--transition-fast), opacity var(--transition-fast);
+  transition:
+    transform var(--transition-fast),
+    opacity var(--transition-fast);
   flex-shrink: 0;
 }
 
@@ -685,19 +699,37 @@
   opacity: 0.8;
 }
 
-/* ── iPad ── */
-@media (max-width: 1024px) and (min-width: 769px) {
+@media (min-width: 769px) {
   .bird-detail {
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr auto;
+    padding: var(--desktop-gutter);
+    column-gap: var(--space-6);
+    row-gap: var(--space-5);
   }
 
-  .bird-detail-panel {
-    grid-column: span 1;
+  .bird-detail-image {
+    height: clamp(340px, min(65svh, 52vw), 720px);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-muted);
   }
 
   .bird-detail-intro {
-    padding: var(--space-6);
+    padding: var(--space-2) var(--space-3) var(--space-4);
+    overflow-wrap: anywhere;
+  }
+
+  .bird-detail-panel {
+    border-radius: var(--radius-lg);
+  }
+
+  .bird-detail-panel:last-child:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ── iPad ── */
+@media (max-width: 1024px) and (min-width: 769px) {
+  .bird-detail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .bird-detail-intro .bird-name {
@@ -718,7 +750,6 @@
   .bird-detail {
     display: flex;
     flex-direction: column;
-    height: auto;
   }
 
   .bird-detail-image {
@@ -793,7 +824,6 @@
     left: var(--space-3);
   }
 }
-
 
 /* ── Version badge (debug) ── */
 .bird-version-badge {

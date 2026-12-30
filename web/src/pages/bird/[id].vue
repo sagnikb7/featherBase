@@ -20,19 +20,21 @@ const loading = ref(true)
 const { iucnStatus, iucnStatusLabel, iucnStatusExplanation, iucnChipClass } = useIucnStatus(currentBird)
 const sharing = ref(false)
 
-
 // TODO: retire version check and sizeRange fallback once all birds are updated to v2 data
 const sizeDetail = computed(() => {
   const b = currentBird.value
-  if (!b) return null
+  if (!b)
+    return null
   const isV2 = b.version && b.version >= '2026.04'
-  if (isV2) return b.lengthCm ? `${b.lengthCm} cm` : null
+  if (isV2)
+    return b.lengthCm ? `${b.lengthCm} cm` : null
   return b.sizeRange ?? null
 })
 
 const weightDisplay = computed(() => {
   const w = currentBird.value?.weightG
-  if (!w) return null
+  if (!w)
+    return null
   const useKg = w.max >= 1000
   const fmt = (g: number) => useKg ? (g / 1000).toFixed(2) : `${g}`
   const unit = useKg ? 'kg' : 'g'
@@ -41,7 +43,8 @@ const weightDisplay = computed(() => {
 
 const wingspanDisplay = computed(() => {
   const w = currentBird.value?.wingspanCm
-  if (!w) return null
+  if (!w)
+    return null
   return w.min === w.max ? `${w.min} cm` : `${w.min}–${w.max} cm`
 })
 
@@ -378,7 +381,6 @@ watch(
         <span v-for="d in currentBird.diet" :key="d" class="detail-tag capitalize">{{ d }}</span>
       </div>
     </div>
-
   </div>
   <div v-else class="not-found">
     <div i-ph-binoculars class="not-found-icon" />

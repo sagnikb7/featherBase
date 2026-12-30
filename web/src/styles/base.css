@@ -31,6 +31,7 @@ html.dark {
 
 /* ── App Shell ── */
 .app-shell {
+  --desktop-gutter: clamp(20px, 2.5vw, 48px);
   font-family: var(--font-sans);
   color: var(--color-text);
   background-color: var(--color-bg);
@@ -73,7 +74,9 @@ html.dark {
 
 .offline-banner-enter-active,
 .offline-banner-leave-active {
-  transition: transform 0.25s ease, opacity 0.25s ease;
+  transition:
+    transform 0.25s ease,
+    opacity 0.25s ease;
 }
 
 .offline-banner-enter-from,
@@ -94,7 +97,6 @@ html.dark {
   transition: transform 0.3s ease;
   border-bottom: 1px solid var(--color-divider);
 }
-
 
 .header-brand {
   display: flex;
@@ -212,9 +214,15 @@ html.dark {
 }
 
 @keyframes nav-pop {
-  0%   { transform: scale(0.8); }
-  55%  { transform: scale(1.15); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(0.8);
+  }
+  55% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 .bottom-nav-icon {
@@ -241,7 +249,9 @@ html.dark {
     gap: var(--space-2);
     padding: var(--space-2) var(--space-4);
     border-radius: var(--radius-full);
-    transition: background var(--transition-fast), color var(--transition-fast);
+    transition:
+      background var(--transition-fast),
+      color var(--transition-fast);
   }
 
   .bottom-nav-item:hover {
@@ -267,6 +277,13 @@ html.dark {
   .bottom-nav-label {
     font-size: var(--text-sm);
     font-weight: 500;
+  }
+}
+
+@media (min-width: 1024px) {
+  .bottom-nav {
+    max-width: none;
+    border-radius: 0;
   }
 }
 

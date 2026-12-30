@@ -2,45 +2,31 @@
  * Integration-style tests for getAllBirds — mocks birdModel so no real DB needed.
  * Tests that the filter reaching the model is correct for the full async path.
  */
-import { describe, it, mock, beforeEach } from 'node:test';
+import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import birdModel from '#models/birdBasicModel.js';
+import { getAllBirds } from '#services/birdService.js';
 
 let capturedFilter = null;
 
-// Aggregate returns taxonomic lists used by buildSearchFilter internally
-await mock.module('#models/birdBasicModel.js', {
-  defaultExport: {
-    get: async (filter) => { capturedFilter = filter; return []; },
-    count: async () => 0,
-    aggregate: async (pipeline) => {
-      const groupId = pipeline.find((s) => s.$group)?.$group?._id;
-      if (groupId === '$commonGroup') return [{ title: 'Kingfishers', count: 5 }, { title: 'Geese', count: 2 }];
-      if (groupId === '$order') return [{ value: 'Galliformes' }, { value: 'Falconiformes' }];
-      if (groupId === '$family') return [{ value: 'Phasianidae' }, { value: 'Geezos' }];
-      return [];
-    },
-  },
+beforeEach((t) => {
+  capturedFilter = null;
+  t.mock.method(birdModel, 'get', async (filter) => { capturedFilter = filter; return []; });
+  t.mock.method(birdModel, 'count', async () => 0);
+  t.mock.method(birdModel, 'aggregate', async (pipeline) => {
+    const groupId = pipeline.find((stage) => stage.$group)?.$group._id;
+    if (groupId === '$commonGroup') return [{ title: 'Kingfishers', count: 5 }, { title: 'Geese', count: 2 }];
+    if (groupId === '$order') return [{ value: 'Galliformes' }, { value: 'Falconiformes' }];
+    if (groupId === '$family') return [{ value: 'Phasianidae' }, { value: 'Geezos' }];
+    return [];
+  });
 });
-
-await mock.module('#models/metaModel.js', {
-  defaultExport: { get: async () => [] },
-});
-
-await mock.module('#constants/common.js', {
-  namedExports: {
-    CONSTANTS: { cdn: { IMAGES_BASE: 'https://example.com/images' } },
-  },
-});
-
-const { getAllBirds } = await import('#services/birdService.js');
 
 function orKeys(filter) {
   return (filter.$or ?? []).map((c) => Object.keys(c)[0]);
 }
 
 describe('getAllBirds — numeric search', () => {
-  beforeEach(() => { capturedFilter = null; });
-
   it('passes exact serialNumber filter with no $or', async () => {
     await getAllBirds({ search: '5' });
     assert.deepEqual(capturedFilter, { serialNumber: 5 });
@@ -53,8 +39,6 @@ describe('getAllBirds — numeric search', () => {
 });
 
 describe('getAllBirds — text search filter shape', () => {
-  beforeEach(() => { capturedFilter = null; });
-
   it('includes name and scientificName word-boundary clauses', async () => {
     await getAllBirds({ search: 'eagle' });
     const keys = orKeys(capturedFilter);
@@ -93,8 +77,6 @@ describe('getAllBirds — text search filter shape', () => {
 });
 
 describe('getAllBirds — independent filter params', () => {
-  beforeEach(() => { capturedFilter = null; });
-
   it('group filter applied independently (no search)', async () => {
     await getAllBirds({ group: 'Kingfishers' });
     assert.ok(capturedFilter.commonGroup, 'missing commonGroup filter');

@@ -246,7 +246,7 @@ The dark-mode toggle button was removed from BottomNav. Theme is now controlled 
 
 ### 3.8 Settings Page
 
-Route `/settings`. Layout: centered column, `max-width: 720px`. Two sections — Appearance and Spread the Word — then an About card at bottom.
+Route `/settings`. Layout uses a centered column up to 720px on smaller screens and two columns from 1024px.
 
 **Theme picker:** 3-column grid for light/dark/auto. Midnight is a full-width row (`grid-column: 1 / -1`) in horizontal layout with a shimmer animation (`midnight-sheen` keyframes) when unlocked, hidden until the user completes the "Spread the Word" action.
 
@@ -264,23 +264,13 @@ Route `/settings`. Layout: centered column, `max-width: 720px`. Two sections —
 
 ## 4. Layout Mode System
 
-There are exactly two layout modes in FeatherBase. Every page must fit one of them.
+### Browse mode
 
-### Browse mode — `max-width: 720px`
-Used by: home (`/`), settings (`/settings`), any future list or utility pages.
+Home and Settings use a centered single column up to 720px below the desktop breakpoint. From 1024px, they use the viewport width with fluid side gutters. The field index and settings sections use two columns. The bottom navigation spans the desktop viewport with its links centered.
 
-Single-column, centered within a 720px shell. The bottom nav also caps at 720px. This constraint exists by design — it keeps text line lengths readable, gives the app a focused Pokédex feel, and ensures the nav and content always align.
+### Detail mode
 
-**Rule: any new browse-mode page must use `max-width: 720px` on its root container.**
-
-### Detail mode — `max-width: 1024px`
-Used by: bird detail (`/bird/:id`).
-
-Two-column grid (`1fr 1fr`), `height: calc(100vh - 60px)`, centered within a 1024px shell. This is wider than browse mode by design — the detail page is an immersive "dossier" experience, not a list. At 1024px each column is ~512px: adequate for an image carousel and comfortable for body text.
-
-**Rule: `max-width` must not exceed 1024px on the detail page. Do not shrink it to 720px — the columns would be too narrow for the image.**
-
-On mobile (`≤ 768px`) the detail page collapses to a single-column stacked layout (flex, `height: auto`).
+Above 768px, the species page uses fluid side gutters and puts the gallery beside the identification. The gallery scales with the viewport, and the introduction can grow with its contents. Habitat and diet sit below in the same grid and the page scrolls as a whole. At 768px and below, the page stacks the gallery, overlapping intro, and facts panels.
 
 ---
 

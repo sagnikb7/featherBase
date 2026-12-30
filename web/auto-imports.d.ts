@@ -33,6 +33,7 @@ declare global {
   const eagerComputed: typeof import('@vueuse/core')['eagerComputed']
   const effectScope: typeof import('vue')['effectScope']
   const extendRef: typeof import('@vueuse/core')['extendRef']
+  const fetchDailyBird: typeof import('./src/composables/botd')['fetchDailyBird']
   const fireUnlockConfetti: typeof import('./src/composables/confetti')['fireUnlockConfetti']
   const formatSerial: typeof import('./src/composables/format')['formatSerial']
   const generateCard: typeof import('./src/composables/shareCard')['generateCard']
@@ -340,6 +341,7 @@ declare module 'vue' {
     readonly eagerComputed: UnwrapRef<typeof import('@vueuse/core')['eagerComputed']>
     readonly effectScope: UnwrapRef<typeof import('vue')['effectScope']>
     readonly extendRef: UnwrapRef<typeof import('@vueuse/core')['extendRef']>
+    readonly fetchDailyBird: UnwrapRef<typeof import('./src/composables/botd')['fetchDailyBird']>
     readonly fireUnlockConfetti: UnwrapRef<typeof import('./src/composables/confetti')['fireUnlockConfetti']>
     readonly formatSerial: UnwrapRef<typeof import('./src/composables/format')['formatSerial']>
     readonly generateCard: UnwrapRef<typeof import('./src/composables/shareCard')['generateCard']>
@@ -400,7 +402,6 @@ declare module 'vue' {
     readonly resolveComponent: UnwrapRef<typeof import('vue')['resolveComponent']>
     readonly resolveRef: UnwrapRef<typeof import('@vueuse/core')['resolveRef']>
     readonly resolveUnref: UnwrapRef<typeof import('@vueuse/core')['resolveUnref']>
-    readonly saveBotdSerial: UnwrapRef<typeof import('./src/composables/botd')['saveBotdSerial']>
     readonly setTheme: UnwrapRef<typeof import('./src/composables/settings')['setTheme']>
     readonly settings: UnwrapRef<typeof import('./src/composables/settings')['settings']>
     readonly shallowReactive: UnwrapRef<typeof import('vue')['shallowReactive']>
@@ -640,6 +641,7 @@ declare module '@vue/runtime-core' {
     readonly eagerComputed: UnwrapRef<typeof import('@vueuse/core')['eagerComputed']>
     readonly effectScope: UnwrapRef<typeof import('vue')['effectScope']>
     readonly extendRef: UnwrapRef<typeof import('@vueuse/core')['extendRef']>
+    readonly fetchDailyBird: UnwrapRef<typeof import('./src/composables/botd')['fetchDailyBird']>
     readonly fireUnlockConfetti: UnwrapRef<typeof import('./src/composables/confetti')['fireUnlockConfetti']>
     readonly formatSerial: UnwrapRef<typeof import('./src/composables/format')['formatSerial']>
     readonly generateCard: UnwrapRef<typeof import('./src/composables/shareCard')['generateCard']>
@@ -700,7 +702,6 @@ declare module '@vue/runtime-core' {
     readonly resolveComponent: UnwrapRef<typeof import('vue')['resolveComponent']>
     readonly resolveRef: UnwrapRef<typeof import('@vueuse/core')['resolveRef']>
     readonly resolveUnref: UnwrapRef<typeof import('@vueuse/core')['resolveUnref']>
-    readonly saveBotdSerial: UnwrapRef<typeof import('./src/composables/botd')['saveBotdSerial']>
     readonly setTheme: UnwrapRef<typeof import('./src/composables/settings')['setTheme']>
     readonly settings: UnwrapRef<typeof import('./src/composables/settings')['settings']>
     readonly shallowReactive: UnwrapRef<typeof import('vue')['shallowReactive']>

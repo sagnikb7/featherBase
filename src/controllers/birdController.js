@@ -1,4 +1,4 @@
-import { getBirdById, getAllBirds, getGroups, updateBird } from '#services/birdService.js';
+import { getBirdById, getDailyBird, getAllBirds, getGroups, updateBird } from '#services/birdService.js';
 import { CONSTANTS } from '#constants/common.js';
 
 const ALLOWED_IMAGE_HOSTS = [CONSTANTS.cdn.HOST];
@@ -13,6 +13,17 @@ const getBirdsController = async (req, res, next) => {
     });
   } catch (error) {
     next(error);
+  }
+};
+
+const getDailyBirdController = async (_req, res, next) => {
+  try {
+    const day = new Date().toISOString().slice(0, 10);
+    const data = await getDailyBird(day);
+    res.set('Cache-Control', 'no-cache');
+    return res.status(data ? 200 : 404).json({ success: !!data, day, data });
+  } catch (error) {
+    return next(error);
   }
 };
 
@@ -85,6 +96,6 @@ const updateBirdController = async (req, res, next) => {
 };
 
 export {
-  getBirdsController, getAllBirdsController, getGroupsController,
+  getBirdsController, getDailyBirdController, getAllBirdsController, getGroupsController,
   imageProxyController, updateBirdController,
 };

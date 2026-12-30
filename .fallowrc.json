@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/fallow/schema.json",
+  "workspaces": { "patterns": ["web"] },
+  "entry": [
+    "netlify/functions/*.mjs",
+    "src/scripts/*.js",
+    "src/tests/*.test.js",
+    "web/src/pages/**/*.vue",
+    "web/public/sw.js",
+    "web/tests/*.test.ts"
+  ],
+  "ignorePatterns": [
+    "web/auto-imports.d.ts",
+    "web/components.d.ts",
+    "web/typed-router.d.ts"
+  ],
+  "ignoreUnresolvedImports": ["vue-router/auto-routes", "uno.css"]
+}

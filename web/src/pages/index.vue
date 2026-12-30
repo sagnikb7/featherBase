@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { baseUrl, formatSerial, groupColor, saveBotdSerial } from '~/composables'
+import type { Bird } from '~/types/common'
+import { baseUrl, fetchDailyBird, formatSerial, groupColor } from '~/composables'
 
 const route = useRoute()
 
@@ -38,9 +39,8 @@ const error = ref<string | null>(null)
 const hasNext = ref(false)
 const currentPage = ref(1)
 const totalCount = ref(0)
-const birdOfTheDay = ref<any>(null)
+const birdOfTheDay = ref<Bird | null>(null)
 const botdLoading = ref(true)
-let botdStarted = false
 
 let searchTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -76,15 +76,9 @@ function selectGroup(group: string) {
   onGroupChange()
 }
 
-async function fetchBirdOfTheDay(total: number) {
-  const serial = (todaySeed % total) + 1
+async function fetchBirdOfTheDay() {
   try {
-    const response = await fetch(`${baseUrl}/v1.0/birds/${serial}`)
-    const result = await response.json()
-    if (result.success && result.data?.serialNumber) {
-      birdOfTheDay.value = result.data
-      saveBotdSerial(result.data.serialNumber)
-    }
+    birdOfTheDay.value = await fetchDailyBird()
   }
   catch {
     // non-critical
@@ -114,13 +108,6 @@ async function fetchBirds(page = 1) {
       hasNext.value = result.pagination.hasNext
       currentPage.value = result.pagination.page
       totalCount.value = result.pagination.total
-      if (isFirstPage) {
-        localStorage.setItem('featherbase-bird-total', String(result.pagination.total))
-        if (!selectedGroup.value && !botdStarted) {
-          botdStarted = true
-          fetchBirdOfTheDay(result.pagination.total)
-        }
-      }
     }
     else {
       throw new Error('Failed to fetch birds data')
@@ -220,12 +207,7 @@ onMounted(() => {
 
   fetchGroups()
 
-  const cachedTotal = localStorage.getItem('featherbase-bird-total')
-  if (cachedTotal && !selectedGroup.value) {
-    botdStarted = true
-    fetchBirdOfTheDay(Number(cachedTotal))
-  }
-
+  fetchBirdOfTheDay()
   fetchBirds()
 
   watch(sentinel, (el, previousEl) => {

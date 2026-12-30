@@ -3,6 +3,7 @@
   "version": "0.1.3",
   "description": "Pokédex-style database and visual explorer of Indian bird species",
   "type": "module",
+  "packageManager": "pnpm@10.6.1",
   "imports": {
     "#src/*": "./src/*",
     "#logger": "./src/utils/logger.js",
@@ -26,10 +27,20 @@
     "insert-birds": "node --env-file=.env src/scripts/insert-birds.js",
     "upsert-birds-v2": "node --env-file=.env src/scripts/upsert-birds-v2.js",
     "migrate-best-seen-at": "node --env-file=.env src/scripts/migrate-best-seen-at.js",
-    "lint:fix": "eslint 'index.js' 'src/**/*.js?(x)' --fix",
+    "lint": "pnpm lint:backend && pnpm --dir web lint",
+    "lint:backend": "eslint index.js src netlify/functions",
+    "lint:fix": "pnpm lint:backend --fix",
+    "typecheck": "pnpm --dir web typecheck",
     "prepare": "husky",
-    "build:FE": "cd web && npx pnpm@latest i && npx pnpm@latest build",
-    "test": "node --test --experimental-test-module-mocks src/tests/*.test.js"
+    "build:FE": "pnpm --dir web install --frozen-lockfile && pnpm build:frontend",
+    "build:frontend": "pnpm --dir web build",
+    "test": "pnpm test:backend && pnpm test:frontend",
+    "test:backend": "node --test src/tests/*.test.js",
+    "test:frontend": "pnpm --dir web test",
+    "coverage:backend": "node --test --experimental-test-coverage src/tests/*.test.js",
+    "quality": "fallow --report-only",
+    "quality:diff": "fallow audit --brief --gate all",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build:frontend"
   },
   "keywords": [
     "birds",
@@ -60,6 +71,7 @@
     "@eslint/js": "^9.29.0",
     "concurrently": "^9.2.1",
     "eslint": "^9.29.0",
+    "fallow": "4.1.0",
     "globals": "^17.4.0",
     "husky": "^9.1.7"
   }

@@ -32,6 +32,7 @@ export default defineConfig({
       warn: true,
     }),
     presetWebFonts({
+      inlineImports: false,
       fonts: {
         sans: 'Manrope:400,500,600,700',
         serif: 'Newsreader:300,400,500,600',

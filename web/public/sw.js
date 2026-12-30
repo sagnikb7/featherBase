@@ -9,13 +9,15 @@ async function notifyClients(type) {
 }
 
 function markOffline() {
-  if (swIsOffline) return
+  if (swIsOffline)
+    return
   swIsOffline = true
   notifyClients('NETWORK_OFFLINE')
 }
 
 function markOnline() {
-  if (!swIsOffline) return
+  if (!swIsOffline)
+    return
   swIsOffline = false
   notifyClients('NETWORK_ONLINE')
 }
@@ -37,18 +39,21 @@ const PRECACHE = [
 //   GET /v1.0/birds?page=...   (bird list, any group filter, NOT search queries)
 function isShortTtlApiRequest(url) {
   const { pathname, searchParams } = url
-  if (pathname === '/v1.0/birds/groups') return true
-  if (/^\/v1\.0\/birds\/\d+$/.test(pathname)) return true
-  if (pathname === '/v1.0/birds' && !searchParams.has('search')) return true
+  if (pathname === '/v1.0/birds/groups')
+    return true
+  if (/^\/v1\.0\/birds\/\d+$/.test(pathname))
+    return true
+  if (pathname === '/v1.0/birds' && !searchParams.has('search'))
+    return true
   return false
 }
 
 async function flushApiCacheIfOverLimit() {
-  if (!navigator.storage?.estimate) return
+  if (!navigator.storage?.estimate)
+    return
   const { usage } = await navigator.storage.estimate()
   if (usage != null && usage > MAX_STORAGE_BYTES) {
     await caches.delete(API_CACHE_NAME)
-    console.log('[SW] Storage over 50 MB — API cache flushed')
   }
 }
 
@@ -77,8 +82,10 @@ globalThis.addEventListener('fetch', (event) => {
   const { request } = event
   const url = new URL(request.url)
 
-  if (request.method !== 'GET') return
-  if (url.origin !== globalThis.location.origin) return
+  if (request.method !== 'GET')
+    return
+  if (url.origin !== globalThis.location.origin)
+    return
 
   if (url.pathname.startsWith('/v1.0/') || url.pathname === '/_health') {
     if (isShortTtlApiRequest(url)) {
@@ -112,7 +119,8 @@ async function staleWhileRevalidate(request) {
     const cachedAt = Number(cached.headers.get('X-Cached-At') || 0)
     const isFresh = (Date.now() - cachedAt) < HOME_API_TTL
 
-    if (isFresh) return cached
+    if (isFresh)
+      return cached
 
     // Stale — respond immediately, refresh in background
     fetchAndCache(request, cache).catch(() => markOffline())
@@ -145,7 +153,8 @@ async function fetchAndCache(request, cache) {
 
 async function cacheFirst(request) {
   const cached = await caches.match(request)
-  if (cached) return cached
+  if (cached)
+    return cached
 
   try {
     const response = await fetch(request)
@@ -176,7 +185,8 @@ async function networkFirst(request) {
   catch {
     markOffline()
     const cached = await caches.match(request)
-    if (cached) return cached
+    if (cached)
+      return cached
 
     return new Response(JSON.stringify({ success: false, error: 'Offline' }), {
       status: 503,

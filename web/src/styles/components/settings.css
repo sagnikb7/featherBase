@@ -31,6 +31,27 @@
   gap: var(--space-8);
 }
 
+@media (min-width: 1024px) {
+  .settings-page {
+    max-width: none;
+    padding-inline: var(--desktop-gutter);
+  }
+
+  .settings-hero {
+    padding-inline: 0;
+  }
+
+  .settings-body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .settings-made-with {
+    grid-column: 1 / -1;
+  }
+}
+
 .settings-section {
   display: flex;
   flex-direction: column;
@@ -242,21 +263,37 @@
 .midnight-shimmer {
   position: absolute;
   inset: 0;
-  background: linear-gradient(105deg, transparent 30%, rgba(167, 139, 250, 0.06) 50%, transparent 70%);
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(167, 139, 250, 0.06) 50%,
+    transparent 70%
+  );
   background-size: 200% 100%;
   animation: midnight-sheen 5s ease-in-out infinite;
   pointer-events: none;
 }
 
 @keyframes midnight-sheen {
-  0%, 100% { background-position: 200% center; }
-  50%       { background-position: -200% center; }
+  0%,
+  100% {
+    background-position: 200% center;
+  }
+  50% {
+    background-position: -200% center;
+  }
 }
 
 /* Midnight reveal — CSS animation on v-if element, no <Transition> needed */
 @keyframes midnight-appear {
-  from { opacity: 0; transform: translateY(8px) scale(0.97); }
-  to   { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .midnight-just-unlocked {
@@ -339,7 +376,9 @@
   font-weight: 600;
   cursor: pointer;
   letter-spacing: 0.01em;
-  transition: background var(--transition-fast), color var(--transition-fast);
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast);
 }
 
 .spread-btn:hover:not(:disabled) {
@@ -385,8 +424,14 @@
 
 /* Success state — CSS animation on v-if element, no <Transition> needed */
 @keyframes spread-success-in {
-  from { opacity: 0; transform: translateY(4px); }
-  to   { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .spread-success--animate {
@@ -437,7 +482,9 @@
   font-weight: 700;
   letter-spacing: 0.03em;
   cursor: pointer;
-  transition: background var(--transition-fast), color var(--transition-fast);
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast);
 }
 
 .install-pill-btn:hover {
@@ -464,7 +511,9 @@
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .cache-btn-spinning {

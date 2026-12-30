@@ -60,7 +60,6 @@ test/
 # Optional: CI/CD configuration
 .travis.yml
 .gitlab-ci.yml
-.github/workflows/*
 
 # Optional: Stylelint cache
 .stylelintcache
@@ -86,7 +85,7 @@ run.template.sh
 public/images/birds
 .DS_Store
 reference/*
-graphify-out/
+.playwright-cli/
 .claude/
 
 DataCollector/logs/*

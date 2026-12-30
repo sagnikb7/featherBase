@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Theme } from '~/composables'
-import { fireUnlockConfetti, unlockMidnight, usePwaInstall } from '~/composables'
+import { fetchDailyBird, fireUnlockConfetti, unlockMidnight, usePwaInstall } from '~/composables'
 
 const { showInstallCard, isIOS, installApp } = usePwaInstall()
 
@@ -76,17 +76,8 @@ async function spreadTheWord() {
   spreading.value = true
   spreadResult.value = 'idle'
   try {
-    const todaySeed = Math.floor(Date.now() / 86400000)
-    const listRes = await fetch('/v1.0/birds?page=1&size=1')
-    const listData = await listRes.json()
-    const total = listData.pagination?.total ?? 100
-    const serial = (todaySeed % total) + 1
-
-    const birdRes = await fetch(`/v1.0/birds/${serial}`)
-    const birdData = await birdRes.json()
-
-    if (birdData.success && birdData.data) {
-      const bird = birdData.data
+    const bird = await fetchDailyBird()
+    if (bird) {
       const imgUrl = bird.meta?.images?.[0]?.cdn ?? ''
       await shareBirdCard(bird, imgUrl, true)
       spreadResult.value = 'pending'

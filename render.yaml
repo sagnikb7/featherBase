@@ -6,7 +6,7 @@ services:
     repo: https://github.com/sagnikb7/featherBase
     plan: free
     region: singapore
-    buildCommand: npx pnpm@latest install && npm run build:FE
+    buildCommand: npx pnpm@10.6.1 install --frozen-lockfile && npx pnpm@10.6.1 build:FE
     startCommand: node index.js
     autoDeployTrigger: commit
     healthCheckPath: /_health

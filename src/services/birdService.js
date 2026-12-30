@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import NodeCache from 'node-cache';
 import birdModel from '#models/birdBasicModel.js';
 import metaModel from '#models/metaModel.js';
@@ -22,6 +23,15 @@ const getBirdById = async (id) => {
     tags,
   }));
   return { ...data, meta: { images } };
+};
+
+const getDailyBird = async (day) => {
+  const serials = await birdModel.distinct('serialNumber', { serialNumber: { $gte: 1 } });
+  if (!serials.length) return null;
+
+  serials.sort((a, b) => a - b);
+  const seed = createHash('sha256').update(day).digest().readUInt32BE(0);
+  return getBirdById(serials[seed % serials.length]);
 };
 
 /**
@@ -185,6 +195,6 @@ const updateBird = async (serialNumber, patch) => {
 };
 
 export {
-  getBirdById, getAllBirds, getGroups, updateBird,
+  getBirdById, getDailyBird, getAllBirds, getGroups, updateBird,
   buildSearchFilterFromLists,
 };
