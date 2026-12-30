@@ -1012,14 +1012,14 @@
         <div class="kpi-card">
           <svg class="ring-svg" width="64" height="64" viewBox="0 0 42 42" aria-hidden="true">
             <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-pending)" stroke-width="4.6" />
-            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v1)" stroke-width="4.6" stroke-dasharray="43.4 56.6" stroke-dashoffset="0" />
-            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v2)" stroke-width="4.6" stroke-dasharray="8.25 91.75" stroke-dashoffset="0" />
-            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v3)" stroke-width="4.6" stroke-dasharray="1.1 98.9" stroke-dashoffset="0" />
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v1)" stroke-width="4.6" stroke-dasharray="43.8 56.2" stroke-dashoffset="0" />
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v2)" stroke-width="4.6" stroke-dasharray="15.1 84.9" stroke-dashoffset="0" />
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v3)" stroke-width="4.6" stroke-dasharray="7.9 92.1" stroke-dashoffset="0" />
           </svg>
           <div class="kpi-meta">
             <div class="kpi-label">Species data collected</div>
-            <div class="kpi-value">605 / 1,394</div>
-            <div class="kpi-detail">115 rich v2/v3 · 490 v1 · 789 left</div>
+            <div class="kpi-value">610 / 1,394</div>
+            <div class="kpi-detail">210 rich v2/v3 · 400 v1 · 784 left</div>
           </div>
         </div>
 
@@ -1027,12 +1027,12 @@
         <div class="kpi-card">
           <svg class="ring-svg" width="64" height="64" viewBox="0 0 42 42" aria-hidden="true">
             <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-pending)" stroke-width="4.6" />
-            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v3)" stroke-width="4.6" stroke-dasharray="2.2 97.8" stroke-dashoffset="0" />
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v3)" stroke-width="4.6" stroke-dasharray="7.9 92.1" stroke-dashoffset="0" />
           </svg>
           <div class="kpi-meta">
             <div class="kpi-label">v3 two-agent verified</div>
-            <div class="kpi-value">15 / 1,394</div>
-            <div class="kpi-detail">Batches 01 &amp; 61 pilot stamped</div>
+            <div class="kpi-value">110 / 1,394</div>
+            <div class="kpi-detail">Batches 01–10 &amp; 61 in MongoDB</div>
           </div>
         </div>
 
@@ -1072,14 +1072,14 @@
               <h2 class="section-heading">Track A — Species data &amp; verification</h2>
               <p class="section-sub">Hover segments to inspect exact serial ranges across v3, legacy v2, v1, and ungenerated species.</p>
             </div>
-            <span class="serial-badge">43.4% in DB / staged</span>
+            <span class="serial-badge">43.8% in DB / staged</span>
           </div>
 
-          <div class="progress-bar-track" role="img" aria-label="Data progress: 15 v3 verified, 100 April v2, 490 v1 baseline, 789 remaining">
+          <div class="progress-bar-track" role="img" aria-label="Data progress: 110 v3 verified, 100 April v2, 400 v1 baseline, 784 remaining">
             <div
               class="progress-seg"
-              style="width: 1.5%; background: var(--status-v3);"
-              onmousemove="showTip(event, 'v3_verified (fb-pipeline-v3.0): 15 species — #0001–0010 & #0601–0605')"
+              style="width: 7.9%; background: var(--status-v3);"
+              onmousemove="showTip(event, 'v3_verified (fb-pipeline-v3.0): 110 species — #0001–0100 & #0601–0610 (all in MongoDB)')"
               onmouseleave="hideTip()"
             ></div>
             <div
@@ -1090,14 +1090,14 @@
             ></div>
             <div
               class="progress-seg"
-              style="width: 35.1%; background: var(--status-v1);"
-              onmousemove="showTip(event, 'v1_needs_v2 (legacy-v1-2024): 490 species — #0011–0400 & #0501–0600')"
+              style="width: 28.7%; background: var(--status-v1);"
+              onmousemove="showTip(event, 'v1_needs_v2 (legacy-v1-2024): 400 species — #0101–0400 & #0501–0600')"
               onmouseleave="hideTip()"
             ></div>
             <div
               class="progress-seg"
               style="width: 56.2%; background: var(--status-pending);"
-              onmousemove="showTip(event, 'pending_new: 789 new species remaining — #0606–1394')"
+              onmousemove="showTip(event, 'pending_new: 784 new species remaining — #0611–1394')"
               onmouseleave="hideTip()"
             ></div>
           </div>
@@ -1108,7 +1108,7 @@
                 <span class="swatch" style="background: var(--status-v3);"></span>
                 <span>Done — Two-agent verified (<code>fb-pipeline-v3.0</code>)</span>
               </span>
-              <span class="ledger-count">15 spp · 0001–0010, 0601–0605</span>
+              <span class="ledger-count">110 spp · 0001–0100, 0601–0610</span>
             </div>
             <div class="ledger-row">
               <span class="ledger-left">
@@ -1122,14 +1122,14 @@
                 <span class="swatch" style="background: var(--status-v1);"></span>
                 <span>In catalog (v1 baseline) — Needs v3 enrichment</span>
               </span>
-              <span class="ledger-count">490 spp · 0011–0400, 0501–0600</span>
+              <span class="ledger-count">400 spp · 0101–0400, 0501–0600</span>
             </div>
             <div class="ledger-row">
               <span class="ledger-left">
                 <span class="swatch" style="background: var(--status-pending);"></span>
                 <span>Remaining — New species to generate &amp; verify</span>
               </span>
-              <span class="ledger-count">789 spp · 0606–1394</span>
+              <span class="ledger-count">784 spp · 0611–1394</span>
             </div>
           </div>
         </article>
@@ -1185,7 +1185,7 @@
                 <span class="swatch" style="background: var(--status-v2);"></span>
                 <span>Wikipedia clean Markdown archived (<code>wiki_archive/</code>)</span>
               </span>
-              <span class="ledger-count">15 / 1,394 cached</span>
+              <span class="ledger-count">110 / 1,394 cached</span>
             </div>
             <div class="ledger-row">
               <span class="ledger-left">
@@ -1439,6 +1439,32 @@
           </div>
         </div>
       </article>
+
+      <article class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2 class="section-heading">Recorded run costs &amp; token usage</h2>
+            <p class="section-sub">Estimated API-equivalent cost using the 75/25 Hydrogen + Neon blend (<code>$1.875/1M in</code>, <code>$0.469/1M cache read</code>, <code>$9.375/1M out</code>). Prior-session batches without granular cache splits use the <code>~$0.68 / 10 spp</code> simulator rate.</p>
+          </div>
+          <span class="serial-badge">110 spp · ~$6.61 total</span>
+        </div>
+        <div style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 0.86rem;">
+            <thead>
+              <tr style="border-bottom: 1px solid var(--border); text-align: left; color: var(--ink-muted);">
+                <th style="padding: 8px 10px;">Batch</th>
+                <th style="padding: 8px 10px;">Serials</th>
+                <th style="padding: 8px 10px;">Input</th>
+                <th style="padding: 8px 10px;">Cache Read</th>
+                <th style="padding: 8px 10px;">Output</th>
+                <th style="padding: 8px 10px;">Total Tokens</th>
+                <th style="padding: 8px 10px; text-align: right;">Est. Cost</th>
+              </tr>
+            </thead>
+            <tbody id="run-cost-tbody"></tbody>
+          </table>
+        </div>
+      </article>
     </section>
 
     <!-- ========================================================= -->
@@ -1661,27 +1687,29 @@
       let isLight = true;
       let note = 'New Wikipedia species appended safely above #0600.';
 
-      if (batchNo === 1) {
-        dataStatus = 'v3 verified — 10/10 stamped fb-pipeline-v3.0 (data/birdsV2/1.json)';
+      if (batchNo >= 1 && batchNo <= 10) {
+        dataStatus = 'v3 verified — 10/10 stamped fb-pipeline-v3.0 in MongoDB (data/birdsV2/' + batchNo + '.json)';
         dataColor = 'var(--status-v3)';
         isLight = false;
-        note = 'Includes Fulvous whistling duck (#0001) & Lesser whistling duck (#0002); 5 legacy defects fixed by Agent 2.';
+        note = batchNo === 1
+          ? 'Includes Fulvous whistling duck (#0001) & Lesser whistling duck (#0002); pushed to MongoDB with images complete.'
+          : 'Enriched from archived Wikipedia Markdown + eBird taxonomy and pushed to MongoDB (images auto-skipped).';
       } else if (batchNo === 61) {
-        dataStatus = 'Pilot half-batch — 5/10 v3 verified (#0601–0605), #0606–0610 pending';
+        dataStatus = 'v3 verified — 10/10 stamped fb-pipeline-v3.0 in MongoDB (#0601–0610, no images yet)';
         dataColor = 'var(--status-v3)';
         isLight = false;
-        note = 'Includes Barnacle goose (#0601) through Baikal teal (#0605) pilot records.';
+        note = 'Full 10-species batch: Barnacle goose (#0601) through Rufous-backed dwarf kingfisher (#0610), pushed to MongoDB without images for now.';
       } else if (batchNo >= 41 && batchNo <= 50) {
         dataStatus = 'April v2 enriched — 10/10 legacy-v2-2026.04 (eligible for v3 re-audit)';
         dataColor = 'var(--status-v2)';
         isLight = false;
         note = 'Previously enriched in April 2026; can be re-audited later with --track reverify-legacy.';
-      } else if (batchNo >= 2 && batchNo <= 60) {
+      } else if (batchNo >= 11 && batchNo <= 60) {
         dataStatus = 'v1 baseline in MongoDB — 10/10 awaiting v3 enrichment';
         dataColor = 'var(--status-v1)';
         isLight = false;
-        note = batchNo === 2
-          ? 'Recommended next local enrichment batch (#0011–0020 -> data/birdsV2/2.json).'
+        note = batchNo === 11
+          ? 'Recommended next local enrichment batch (#0101–0110 -> data/birdsV2/11.json).'
           : 'Existing v1 MongoDB records with locked serials.';
       }
 
@@ -1749,8 +1777,55 @@
       renderDrawer(getBatchInfo(selectedBatch));
     }
 
+    // ── Recorded v3 Run Costs & Token Usage ──
+    const BATCH_RUN_COSTS = {
+      1: { label: 'Batch 01', serials: '#0001–0010', input: null, cache: null, output: null, total: '~282k*', cost: 0.68, note: 'Estimated from blended rate (prior session)' },
+      2: { label: 'Batch 02', serials: '#0011–0020', input: 234248, cache: 14708, output: 33293, total: 282249, cost: 0.76, note: '' },
+      3: { label: 'Batch 03', serials: '#0021–0030', input: 118559, cache: 132360, output: 30086, total: 281005, cost: 0.57, note: '' },
+      4: { label: 'Batch 04', serials: '#0031–0040', input: 97744, cache: 147066, output: 33598, total: 278408, cost: 0.57, note: '' },
+      5: { label: 'Batch 05', serials: '#0041–0050', input: 125164, cache: 117648, output: 32421, total: 275233, cost: 0.59, note: '' },
+      6: { label: 'Batch 06', serials: '#0051–0060', input: 123572, cache: 117644, output: 30007, total: 271223, cost: 0.57, note: '' },
+      7: { label: 'Batch 07', serials: '#0061–0070', input: 87507, cache: 147060, output: 33500, total: 268067, cost: 0.55, note: '' },
+      8: { label: 'Batch 08', serials: '#0071–0080', input: 87521, cache: 147068, output: 34470, total: 269059, cost: 0.56, note: '' },
+      9: { label: 'Batch 09', serials: '#0081–0090', input: 98015, cache: 147068, output: 35891, total: 280974, cost: 0.59, note: '' },
+      10: { label: 'Batch 10', serials: '#0091–0100', input: 93839, cache: 147058, output: 31424, total: 272321, cost: 0.54, note: '' },
+      61: { label: 'Batch 61', serials: '#0601–0610', input: 49062, cache: 77440, output: 17263, total: '~285k*', cost: 0.63, note: '#601–605 (~$0.34*) + #606–610 ($0.29 actual)' }
+    };
+
+    function renderRunCostTable() {
+      const tbody = document.getElementById('run-cost-tbody');
+      if (!tbody) return;
+      let totalCost = 0;
+      const rows = Object.keys(BATCH_RUN_COSTS).sort((a, b) => Number(a) - Number(b)).map((k) => {
+        const r = BATCH_RUN_COSTS[k];
+        totalCost += r.cost;
+        const fmt = (v) => (typeof v === 'number' ? v.toLocaleString() : '—');
+        const tot = typeof r.total === 'number' ? r.total.toLocaleString() : r.total;
+        return '<tr style="border-bottom: 1px solid var(--border);">' +
+          '<td style="padding: 8px 10px; font-weight: 600;">' + r.label + '</td>' +
+          '<td style="padding: 8px 10px;"><code>' + r.serials + '</code></td>' +
+          '<td style="padding: 8px 10px;">' + fmt(r.input) + '</td>' +
+          '<td style="padding: 8px 10px;">' + fmt(r.cache) + '</td>' +
+          '<td style="padding: 8px 10px;">' + fmt(r.output) + '</td>' +
+          '<td style="padding: 8px 10px;">' + tot + '</td>' +
+          '<td style="padding: 8px 10px; text-align: right; font-weight: 600; color: var(--status-img-ok);">$' + r.cost.toFixed(2) + '</td>' +
+        '</tr>';
+      });
+      rows.push(
+        '<tr style="font-weight: 600;">' +
+          '<td colspan="6" style="padding: 10px;">Total across 11 completed v3 batches (110 species)</td>' +
+          '<td style="padding: 10px; text-align: right; color: var(--accent);">~$' + totalCost.toFixed(2) + '</td>' +
+        '</tr>'
+      );
+      tbody.innerHTML = rows.join('');
+    }
+
     function renderDrawer(info) {
       const drawer = document.getElementById('batch-drawer');
+      const costInfo = BATCH_RUN_COSTS[info.batchNo];
+      const costLine = costInfo
+        ? '<br /><strong style="color:var(--ink);">Est. run cost:</strong> ~$' + costInfo.cost.toFixed(2) + ' (' + (typeof costInfo.total === 'number' ? costInfo.total.toLocaleString() : costInfo.total) + ' tokens)' + (costInfo.note ? ' — ' + costInfo.note : '')
+        : '<br /><strong style="color:var(--ink);">Est. run cost:</strong> ~$0.54–$0.76 (projected for 10 spp with Hydrogen + Neon)';
       drawer.innerHTML =
         '<div style="min-width:0;flex:1 1 360px;">' +
           '<div class="drawer-title">' +
@@ -1759,7 +1834,8 @@
           '</div>' +
           '<div class="drawer-meta">' +
             '<strong style="color:var(--ink);">Data:</strong> ' + info.dataStatus + '<br />' +
-            '<strong style="color:var(--ink);">Images:</strong> ' + info.imgStatus + '<br />' +
+            '<strong style="color:var(--ink);">Images:</strong> ' + info.imgStatus +
+            costLine + '<br />' +
             '<span>' + info.note + '</span>' +
           '</div>' +
         '</div>' +
@@ -1930,6 +2006,7 @@
     renderMatrix();
     inspectStage('stage0');
     updateCostSim();
+    renderRunCostTable();
   </script>
 </body>
 </html>

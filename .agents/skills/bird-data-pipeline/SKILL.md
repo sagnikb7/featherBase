@@ -78,7 +78,16 @@ Invoke `run_workflow` with [`scripts/run_species_batch.py`](./scripts/run_specie
    pnpm upsert-birds-v2 "61"
    pnpm verify-birds "601-612"
    ```
-4. Update [`DataCollector/PIPELINE_LEDGER.md`](../../../DataCollector/PIPELINE_LEDGER.md) with batch completion, token usage, and any `needs_review` flags.
+4. Update [`DataCollector/PIPELINE_LEDGER.md`](../../../DataCollector/PIPELINE_LEDGER.md) **and** [`docs/pipeline-explainer.html`](../../../docs/pipeline-explainer.html) (`BATCH_RUN_COSTS` + progress counts) with batch completion, **exact token usage (`input`, `cache_read`, `output`, `total`)**, **estimated API-equivalent cost** (`input × $1.875/1M + cache_read × $0.469/1M + output × $9.375/1M` for the 75/25 Hydrogen + Neon blend), and any `needs_review` flags.
+
+### Mandatory Post-Batch Wrap-Up Checklist
+
+Every time a batch finishes, complete all of the following without waiting to be reminded:
+1. Keep batches at **10 species** each (avoid leaving partial half-batches).
+2. Skip image scraping whenever `imageStatus` is `complete` or `no_images_available`.
+3. Record tokens (`input`, `cache_read`, `output`, `total`) and estimated API-equivalent cost in **both** `DataCollector/PIPELINE_LEDGER.md` and `docs/pipeline-explainer.html` (`BATCH_RUN_COSTS` + progress counts).
+4. Re-sync the local MongoDB snapshot (`pnpm db:sync-local`) after any DB write.
+5. With user authorization to push, stage and commit only the relevant pipeline files (`data/birdsV2/*.json`, `DataCollector/PIPELINE_LEDGER.md`, `DataCollector/verification_log.csv`, `DataCollector/india_birds_master.csv`, `DataCollector/wiki_archive/*.md`, `docs/pipeline-explainer.html`, and any updated skill/doc files) and push to the remote. Never commit `.env` or `data/local-dump/*`.
 
 ### Phase 4 — Conditional Image Collection & Compression (`has_images=false` Only)
 
