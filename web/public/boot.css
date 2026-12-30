@@ -1,8 +1,10 @@
 html {
+  color-scheme: light;
   background-color: #f5f3ec;
 }
 
 html.dark {
+  color-scheme: dark;
   background-color: #0c1210;
 }
 

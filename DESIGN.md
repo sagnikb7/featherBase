@@ -129,7 +129,7 @@ Use text-only headings for Diet and Habitat & Range and text-only labels for the
 
 `SiteNav.vue` renders Birds and Settings once. At 1024px and above, a 56px sticky top bar holds the brand at the left gutter and a bold Phosphor ellipsis at the right gutter. The button uses the input surface and the contrast-checked input border. The dropdown aligns to that gutter and closes on selection, Escape, or leaving it. Below 1024px, the same links stay in a fixed bottom bar that accounts for the safe area. Species pages keep the Birds section highlighted.
 
-On phones, place each icon beside its label in a 46px bar. Tuck the tabs away when scrolling down and restore them on upward scroll, at the page edges, or when they receive keyboard focus.
+On phones, place each icon beside its label in a 46px bar. Tuck the tabs away when scrolling down and restore them on upward scroll, at the page edges, or when they receive keyboard focus. Keep the bottom safe area filled with the active page background, including when the tabs are tucked. The root color scheme and browser theme color follow the selected appearance.
 
 The home mark, favicon, Apple touch icon, and 192px and 512px install icons use the same ivory bird on a forest green square. The install art extends the field to the edges for maskable crops.
 

@@ -161,6 +161,19 @@ html {
   outline-offset: -2px;
 }
 
+@media (width < 1024px) {
+  /* Keep the gesture area painted even when the tabs tuck away. */
+  .app-shell::after {
+    content: '';
+    position: fixed;
+    inset: auto 0 0;
+    height: env(safe-area-inset-bottom, 0px);
+    z-index: 99;
+    background: var(--color-bg);
+    pointer-events: none;
+  }
+}
+
 .site-nav-item.active .site-nav-label {
   font-weight: 700;
 }

@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs'
+import { runInNewContext } from 'node:vm'
 import { afterAll, describe, expect, it } from 'vitest'
 import { RARITY_TINT_PERCENT, getRarity } from '../src/composables/rarity'
 
 const style = document.createElement('style')
-style.textContent = readFileSync('src/styles/tokens.css', 'utf8')
+style.textContent = readFileSync('public/boot.css', 'utf8') + readFileSync('src/styles/tokens.css', 'utf8')
 document.head.append(style)
+
+const bootScript = readFileSync('public/boot.js', 'utf8')
 
 afterAll(() => {
   style.remove()
@@ -36,14 +39,34 @@ function contrast(foreground: number[], background: number[]) {
 }
 
 describe.each([
-  { theme: 'Light', classes: '' },
-  { theme: 'Dark', classes: 'dark' },
-  { theme: 'Midnight', classes: 'dark midnight' },
-])('$theme contrast', ({ classes }) => {
+  { theme: 'Light', classes: '', scheme: 'light' },
+  { theme: 'Dark', classes: 'dark', scheme: 'dark' },
+  { theme: 'Midnight', classes: 'dark midnight', scheme: 'dark' },
+])('$theme contrast', ({ theme, classes, scheme }) => {
   function color(token: string, background?: number[]) {
     const value = getComputedStyle(document.documentElement).getPropertyValue(`--color-${token}`).trim()
     return rgb(value, background)
   }
+
+  it('matches the installed app color and color scheme to the page at startup', () => {
+    const meta = document.createElement('meta')
+    meta.name = 'theme-color'
+    document.head.append(meta)
+    try {
+      runInNewContext(bootScript, {
+        document,
+        localStorage: { getItem: () => JSON.stringify({ theme: theme.toLowerCase() }) },
+        matchMedia: () => ({ matches: false }),
+      })
+      const rootStyle = getComputedStyle(document.documentElement)
+      expect(rootStyle.backgroundColor).toBe(`rgb(${color('bg').join(', ')})`)
+      expect(rootStyle.colorScheme).toBe(scheme)
+      expect(meta.content).toBe(rootStyle.getPropertyValue('--color-bg').trim())
+    }
+    finally {
+      meta.remove()
+    }
+  })
 
   it('keeps text readable across the theme surfaces', () => {
     document.documentElement.className = classes
