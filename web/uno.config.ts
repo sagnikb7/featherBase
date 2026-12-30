@@ -3,7 +3,6 @@ import {
   presetAttributify,
   presetIcons,
   presetUno,
-  presetWebFonts,
 } from 'unocss'
 
 export default defineConfig({
@@ -30,15 +29,6 @@ export default defineConfig({
     presetIcons({
       scale: 1.2,
       warn: true,
-    }),
-    presetWebFonts({
-      inlineImports: false,
-      fonts: {
-        sans: 'Manrope:400,500,600,700',
-        serif: 'Newsreader:300,400,500,600',
-        display: 'Newsreader:400,500,600',
-        mono: 'DM Mono',
-      },
     }),
   ],
 })

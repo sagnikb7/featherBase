@@ -14,6 +14,10 @@ html {
   background: var(--color-bg);
 }
 
+body {
+  font-family: var(--font-sans);
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -322,7 +326,6 @@ html {
     background: var(--color-bg);
     backdrop-filter: none;
     border: 0;
-    border-bottom: 1px solid var(--color-divider);
     border-radius: 0;
     box-shadow: none;
   }
