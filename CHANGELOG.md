@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+
+- Compacted the desktop homepage header and aligned the wordmark and subtitle with the bird mark.
+
 ## 0.3.1
 
 - Grouped Birds and Settings at the right edge of the desktop top bar.

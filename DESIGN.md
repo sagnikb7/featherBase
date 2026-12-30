@@ -115,7 +115,7 @@ Each font has a strict domain. Mixing them outside their domain is a bug.
 
 ### 3.1 Home Page Hero
 
-The home hero pairs the ivory bird mark with an upright Newsreader wordmark. Set “featherBase” in one weight and color. The subtitle, “Birds of the Indian Subcontinent,” uses the same Manrope style as other supporting text.
+The home hero pairs the ivory bird mark with an upright Newsreader wordmark. Set “featherBase” in one weight and color. The subtitle, “Birds of the Indian Subcontinent,” uses the same Manrope style as other supporting text. On desktop, fit the two text lines within the height of the 48px mark and center the search field alongside them.
 
 **Bird of the Day:** the API chooses from existing serials by UTC date. The feature pairs a real photograph with the common and scientific names and a single species link. A record without a usable image gets the same editorial treatment without the photo column. The loading placeholder uses the same surface and proportions with static blocks.
 

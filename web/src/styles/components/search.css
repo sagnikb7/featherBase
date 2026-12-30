@@ -439,23 +439,55 @@
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
     align-items: center;
-    gap: clamp(var(--space-8), 5vw, 80px);
-    padding-block: var(--space-6) var(--space-2);
+    gap: var(--space-6);
+    padding-block-start: var(--space-4);
+  }
+
+  .home-page > .search-container {
+    margin-bottom: var(--space-4);
   }
 
   .page-hero {
+    gap: var(--space-3);
     padding-block: 0;
+  }
+
+  .page-hero-mark {
+    width: var(--space-12);
+    height: var(--space-12);
+  }
+
+  .page-hero-title {
+    font-size: var(--text-3xl);
+  }
+
+  .page-hero-tagline {
+    margin-block-start: 0;
+    font-size: var(--text-xs);
+    line-height: 1.2;
   }
 
   .home-masthead .search-input-wrap {
     justify-self: end;
-    max-width: 640px;
+    max-width: 32rem;
+  }
+
+  .search-container input[type='text'] {
+    min-height: 44px;
+    padding-block: var(--space-2);
   }
 
   .group-chips {
     flex-wrap: wrap;
     overflow: visible;
     mask-image: none;
+    margin-top: var(--space-3);
+    padding-bottom: 0;
+  }
+
+  .group-chip {
+    min-height: 30px;
+    padding: var(--space-1) var(--space-3);
   }
 
   .bird-list {
