@@ -1,9 +1,7 @@
 import {
   getBirdById, getBirdNeighbors, getDailyBird, getAllBirds, getGroups, updateBird,
 } from '#services/birdService.js';
-import { CONSTANTS } from '#constants/common.js';
-
-const ALLOWED_IMAGE_HOSTS = [CONSTANTS.cdn.HOST];
+import { fetchCatalogImage, isCatalogImage } from '#utils/catalogImage.js';
 
 const getBirdsController = async (req, res, next) => {
   try {
@@ -62,26 +60,20 @@ const getGroupsController = async (req, res, next) => {
   }
 };
 
-const imageProxyController = async (req, res, next) => {
+const imageProxyController = async (req, res) => {
+  const { url } = req.query;
+  const parsed = typeof url === 'string' ? URL.parse(url) : null;
+  if (!parsed) return res.status(400).json({ error: 'A valid image URL is required' });
+  if (!isCatalogImage(parsed)) return res.status(403).json({ error: 'Image URL not allowed' });
+
   try {
-    const { url } = req.query;
-    if (!url) return res.status(400).json({ error: 'url param required' });
-
-    const parsed = new URL(url);
-    if (!ALLOWED_IMAGE_HOSTS.includes(parsed.hostname)) {
-      return res.status(403).json({ error: 'host not allowed' });
-    }
-
-    const response = await fetch(url);
-    if (!response.ok) return res.status(response.status).end();
-
-    const contentType = response.headers.get('content-type') || 'image/jpeg';
+    const { status, contentType, body } = await fetchCatalogImage(parsed);
+    if (status !== 200) return res.status(status).end();
     res.set('Content-Type', contentType);
     res.set('Cache-Control', 'public, max-age=86400');
-    const buffer = Buffer.from(await response.arrayBuffer());
-    res.send(buffer);
-  } catch (error) {
-    next(error);
+    return res.send(body);
+  } catch {
+    return res.status(502).json({ error: 'Could not load the catalog image' });
   }
 };
 

@@ -4,7 +4,7 @@ import lgr from '#logger';
 
 const logger = lgr('error mw');
 
-const errorMiddleware = (app, debug) => {
+const errorMiddleware = (app) => {
   logger.info('🔧 Registering error handlers');
 
   app.use((_req, res) => {
@@ -17,9 +17,9 @@ const errorMiddleware = (app, debug) => {
   app.use((err, _req, res, _next) => {
     logger.error(`${err.message} \n${err.stack || ''}`);
 
-    const errorResponse = { status: CONSTANTS.apiStatus.ERROR, error: { message: err.message } };
-    if (debug) errorResponse.errorStack = err.stack;
-    res.status(err.status || 500).json(errorResponse);
+    const status = err.status || 500;
+    const message = status >= 500 ? 'Internal server error' : err.message;
+    res.status(status).json({ status: CONSTANTS.apiStatus.ERROR, error: { message } });
   });
 };
 

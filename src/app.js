@@ -33,6 +33,6 @@ if (mode === 'server') {
 } else {
   throw new Error('server type not supported');
 }
-errorHandlerMW(app, config.get('debug'));
+errorHandlerMW(app);
 
 export default app;

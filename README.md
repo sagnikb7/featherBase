@@ -20,7 +20,7 @@ The installed app can open offline and show bird records it has already cached. 
 
 ## Run locally
 
-Use Node.js 22 or newer and pnpm 10.6.1. Install both sets of dependencies from the repository root.
+Use Node.js 22.13 or newer and pnpm 10.34.5. Install both sets of dependencies from the repository root.
 
 ```bash
 pnpm install --frozen-lockfile
@@ -33,14 +33,14 @@ For development against a MongoDB instance you control, copy `.env.template` to 
 pnpm dev
 ```
 
-Open [the Vite app](http://localhost:8418). Vite proxies API and local image requests to Express on port 8888. Use `pnpm dev:BE` for the watched API or `pnpm dev:FE` for Vite alone. To override the frontend port for one run, use `pnpm --dir web dev --port <port>`.
+Open [the Vite app](http://localhost:8418). Vite proxies API and local image requests to Express on port 8888. Use `pnpm dev:BE` for the watched API or `pnpm dev:FE` for Vite alone. The development server binds to loopback by default. To override the frontend port for one run, use `pnpm --dir web dev --port <port>`.
 
 | Setting | Where | Purpose |
 | --- | --- | --- |
 | `MONGO_DB` | Root `.env` or hosting environment | MongoDB connection string |
 | `PORT` | Root `.env` or hosting environment | Express port, defaults to 8888. Update the proxy target in `web/vite.config.ts` for a different local port |
 | `ADMIN_TOKEN` | Root `.env` or hosting environment | Secret used by the bird update API |
-| `DEBUG` | Root `.env` or hosting environment | Enables debug logs and detailed error responses. Defaults to false |
+| `DEBUG` | Root `.env` or hosting environment | Enables debug logging. Defaults to false |
 | `VITE_IMG_DELIVERY_MODE` | Vite environment or `web/.env.local` | Use `online` for the image CDN (default) or `offline` for locally supplied files in `public/images/birds/` |
 
 ## Develop and verify

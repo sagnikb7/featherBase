@@ -35,8 +35,8 @@ jspm_packages/
 
 # dotenv environment variables file
 .env
-.env.test
-.env.development
+.env.*
+!.env.template
 
 # Optional: IDE files
 .idea/
