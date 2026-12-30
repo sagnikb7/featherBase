@@ -30,7 +30,7 @@ function seededShuffle<T>(arr: T[], seed: number): T[] {
 }
 
 const PAGE_SIZE = 20
-const MOBILE_SEARCH_HINTS = [
+const SEARCH_HINTS = [
   'Search by name…',
   'Try a number: 0001',
   'Scientific name…',
@@ -44,16 +44,14 @@ const isPhone = useMediaQuery('(max-width: 640px)')
 const reducedMotion = usePreferredReducedMotion()
 const pageVisibility = useDocumentVisibility()
 const searchHintIndex = ref(0)
-const canRotateHint = computed(() => isPhone.value && reducedMotion.value !== 'reduce'
+const canRotateHint = computed(() => reducedMotion.value !== 'reduce'
   && pageVisibility.value === 'visible' && !searchFocused.value && !searchQuery.value)
 const { pause: pauseSearchHint, resume: resumeSearchHint } = useIntervalFn(() => {
-  searchHintIndex.value = (searchHintIndex.value + 1) % MOBILE_SEARCH_HINTS.length
+  searchHintIndex.value = (searchHintIndex.value + 1) % SEARCH_HINTS.length
 }, 4000, { immediate: false })
-const searchPlaceholder = computed(() => {
-  if (!isPhone.value)
-    return 'Search all birds…'
-  return reducedMotion.value === 'reduce' ? 'Name, ID, or group…' : MOBILE_SEARCH_HINTS[searchHintIndex.value]
-})
+const searchPlaceholder = computed(() =>
+  reducedMotion.value === 'reduce' ? 'Name, ID, or group…' : SEARCH_HINTS[searchHintIndex.value],
+)
 
 watch(canRotateHint, (rotate) => {
   if (rotate)

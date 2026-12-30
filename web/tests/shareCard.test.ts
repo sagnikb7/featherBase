@@ -60,7 +60,7 @@ describe('sharing a prepared bird card', () => {
   })
 })
 
-it('keeps a long name, conservation status, and facts above the card footer', async () => {
+function mockCardCanvas() {
   const context = {
     scale: vi.fn(),
     save: vi.fn(),
@@ -68,7 +68,7 @@ it('keeps a long name, conservation status, and facts above the card footer', as
     beginPath: vi.fn(),
     roundRect: vi.fn(),
     arc: vi.fn(),
-    clip: vi.fn(),
+    drawImage: vi.fn(),
     fill: vi.fn(),
     fillRect: vi.fn(),
     fillText: vi.fn<(text: string, x: number, y: number) => void>(),
@@ -79,7 +79,11 @@ it('keeps a long name, conservation status, and facts above the card footer', as
     expect([this.width, this.height, type]).toEqual([1260, 1760, 'image/png'])
     callback(new Blob(['card'], { type }))
   })
+  return context
+}
 
+it('keeps a long name, conservation status, and facts above the card footer', async () => {
+  const context = mockCardCanvas()
   const bird = {
     name: 'A deliberately long species name for checking two lines of card text',
     scientificName: 'Dendrocygna bicolor',
@@ -91,17 +95,47 @@ it('keeps a long name, conservation status, and facts above the card footer', as
     size: 'Large',
     lengthCm: 50,
     diet: ['Aquatic plants'],
-    bestSeenAt: ['Wetlands'],
+    bestSeenAt: ['Kumarakom Bird Sanctuary', 'Vembanad Lake'],
   } as Bird
   const blob = await generateCard(bird, '', true)
   expect(blob.type).toBe('image/png')
-  expect(context.roundRect).toHaveBeenCalledWith(28, 444, 76, 28, 4)
-  expect(context.fillText).toHaveBeenCalledWith('0001', 36, 464)
+  expect(context.fillText).toHaveBeenCalledWith('FeatherBase', 28, 39)
+  expect(context.fillText).toHaveBeenCalledWith('0001', 602, 39)
   expect(context.fillText).toHaveBeenCalledWith('No photo available', expect.any(Number), expect.any(Number))
   expect(context.fillText).toHaveBeenCalledWith('LC Least Concern', expect.any(Number), expect.any(Number))
   expect(context.fillText).toHaveBeenCalledWith('Bird of the Day', expect.any(Number), expect.any(Number))
-  const titleLines = context.fillText.mock.calls.filter(([, , y]) => y === 512 || y === 554)
+  const titleLines = context.fillText.mock.calls.filter(([, , y]) => y === 514 || y === 559)
   expect(titleLines).toHaveLength(2)
-  const bestSeenAt = context.fillText.mock.calls.find(([text]) => text === 'Best seen at')
-  expect(bestSeenAt?.[2]).toBeLessThan(822)
+  const [habitat, size, diet, locations] = ['Habitat', 'Size', 'Diet', 'Best seen at']
+    .map(label => context.fillText.mock.calls.find(([text]) => text === label)!)
+  expect(habitat[2]).toBe(size[2])
+  expect(habitat[1]).toBeLessThan(size[1])
+  expect(diet[2]).toBeGreaterThan(habitat[2])
+  const locationLines = context.fillText.mock.calls.filter(([, x, y]) => x === locations[1] && y > locations[2] && y < 822)
+  expect(locationLines).toHaveLength(2)
+  expect(locationLines[0][0]).toContain('Kumarakom')
+  expect(locationLines[1][0]).toContain('Sanctuary')
+})
+
+it.each([
+  { width: 630, height: 600, crop: [0, 100, 630, 400] },
+  { width: 830, height: 400, crop: [100, 0, 630, 400] },
+])('fills the photo panel for an image sized $width × $height', async ({ width, height, crop }) => {
+  const context = mockCardCanvas()
+  vi.stubGlobal('Image', class {
+    naturalWidth = width
+    naturalHeight = height
+    src = ''
+    onload?: () => void
+
+    constructor() {
+      queueMicrotask(() => this.onload?.())
+    }
+  })
+
+  const bird = { name: 'Red-breasted Goose', scientificName: 'Branta ruficollis', serialNumber: 3, commonGroup: 'Geese' } as Bird
+  await generateCard(bird, '/fixture.jpg')
+
+  expect(context.drawImage).toHaveBeenCalledTimes(1)
+  expect(context.drawImage).toHaveBeenCalledWith(expect.any(Object), ...crop, 0, 62, 630, 400)
 })

@@ -1,4 +1,4 @@
-import { formatSerial } from './format'
+import { formatBirdSize, formatSerial } from './format'
 import { getIucnStatusLabel } from './iucn'
 import { RARITY_TINT_PERCENT, getRarity } from './rarity'
 import type { Bird } from '~/types/common'
@@ -9,11 +9,21 @@ const HEIGHT = 880
 const SCALE = 2
 const GUTTER = 28
 const CONTENT_WIDTH = WIDTH - GUTTER * 2
-const PHOTO_HEIGHT = 404
+const MASTHEAD_HEIGHT = 62
+const PHOTO_HEIGHT = 400
+const NAME_BASELINE = MASTHEAD_HEIGHT + PHOTO_HEIGHT + 52
+const FOOTER_TOP = 822
+const NAME_FONT = '600 48px Newsreader, Georgia, serif'
+const SCIENTIFIC_NAME_FONT = 'italic 400 24px Newsreader, Georgia, serif'
+const LABEL_FONT = '600 17px Manrope, sans-serif'
+const VALUE_FONT = '500 20px Manrope, sans-serif'
+const SERIAL_FONT = '500 20px "DM Mono", monospace'
 
 // The exported card keeps FeatherBase's paper palette in every app theme.
 const PALETTE = {
   paper: '#f5f3ec',
+  forest: '#12392d',
+  mastheadText: '#fffefa',
   ink: '#17261f',
   muted: '#354a40',
   accent: '#17503d',
@@ -40,16 +50,16 @@ function ellipsis(ctx: CanvasRenderingContext2D, text: string, max: number): str
   return `${t}…`
 }
 
-function nameLines(ctx: CanvasRenderingContext2D, name: string) {
-  if (ctx.measureText(name).width <= CONTENT_WIDTH)
-    return [name]
+function twoLines(ctx: CanvasRenderingContext2D, text: string, width: number) {
+  if (ctx.measureText(text).width <= width)
+    return [text]
 
-  const words = name.split(/\s+/)
+  const words = text.trim().split(/\s+/)
   let firstLine = words.shift() ?? ''
-  while (words.length && ctx.measureText(`${firstLine} ${words[0]}`).width <= CONTENT_WIDTH)
+  while (words.length && ctx.measureText(`${firstLine} ${words[0]}`).width <= width)
     firstLine += ` ${words.shift()}`
 
-  return [firstLine, words.join(' ')].filter(Boolean).map(line => ellipsis(ctx, line, CONTENT_WIDTH))
+  return [firstLine, words.join(' ')].filter(Boolean).map(line => ellipsis(ctx, line, width))
 }
 
 function rule(ctx: CanvasRenderingContext2D, y: number) {
@@ -59,21 +69,20 @@ function rule(ctx: CanvasRenderingContext2D, y: number) {
 
 async function drawPhoto(ctx: CanvasRenderingContext2D, imageUrl: string) {
   ctx.save()
-  ctx.beginPath()
-  ctx.roundRect(GUTTER, GUTTER, CONTENT_WIDTH, PHOTO_HEIGHT, 16)
-  ctx.clip()
   ctx.fillStyle = PALETTE.photoSurface
-  ctx.fillRect(GUTTER, GUTTER, CONTENT_WIDTH, PHOTO_HEIGHT)
+  ctx.fillRect(0, MASTHEAD_HEIGHT, WIDTH, PHOTO_HEIGHT)
 
   if (imageUrl) {
     const paths = [imageUrl, `/v1.0/birds/image-proxy?url=${encodeURIComponent(imageUrl)}`]
     for (const path of paths) {
       try {
         const img = await loadImg(path)
-        const scale = Math.max(CONTENT_WIDTH / img.width, PHOTO_HEIGHT / img.height)
-        const width = img.width * scale
-        const height = img.height * scale
-        ctx.drawImage(img, GUTTER + (CONTENT_WIDTH - width) / 2, GUTTER + (PHOTO_HEIGHT - height) / 2, width, height)
+        const scale = Math.min(img.naturalWidth / WIDTH, img.naturalHeight / PHOTO_HEIGHT)
+        const width = WIDTH * scale
+        const height = PHOTO_HEIGHT * scale
+        const x = (img.naturalWidth - width) / 2
+        const y = (img.naturalHeight - height) / 2
+        ctx.drawImage(img, x, y, width, height, 0, MASTHEAD_HEIGHT, WIDTH, PHOTO_HEIGHT)
         ctx.restore()
         return
       }
@@ -83,33 +92,82 @@ async function drawPhoto(ctx: CanvasRenderingContext2D, imageUrl: string) {
 
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.font = '500 18px Manrope, sans-serif'
+  ctx.font = VALUE_FONT
   ctx.fillStyle = PALETTE.muted
-  ctx.fillText('No photo available', WIDTH / 2, GUTTER + PHOTO_HEIGHT / 2)
+  ctx.fillText('No photo available', WIDTH / 2, MASTHEAD_HEIGHT + PHOTO_HEIGHT / 2)
   ctx.restore()
 }
 
-function drawFacts(ctx: CanvasRenderingContext2D, bird: Bird, y: number) {
+function drawMasthead(ctx: CanvasRenderingContext2D, bird: Bird, botd: boolean) {
+  const baseline = 39
+  ctx.fillStyle = PALETTE.forest
+  ctx.fillRect(0, 0, WIDTH, MASTHEAD_HEIGHT)
+  ctx.fillStyle = PALETTE.mastheadText
+  ctx.font = '600 29px Newsreader, Georgia, serif'
+  ctx.fillText('FeatherBase', GUTTER, baseline)
+
+  ctx.textAlign = 'right'
+  ctx.font = SERIAL_FONT
+  const serial = formatSerial(bird.serialNumber)
+  const serialWidth = ctx.measureText(serial).width
+  ctx.fillText(serial, WIDTH - GUTTER, baseline)
+  if (botd) {
+    ctx.font = LABEL_FONT
+    ctx.fillText('Bird of the Day', WIDTH - GUTTER - serialWidth - 28, baseline)
+  }
+  ctx.textAlign = 'left'
+}
+
+function drawIdentity(ctx: CanvasRenderingContext2D, bird: Bird) {
+  ctx.font = NAME_FONT
+  ctx.fillStyle = PALETTE.ink
+  const name = twoLines(ctx, bird.name, CONTENT_WIDTH)
+  name.forEach((line, index) => ctx.fillText(line, GUTTER, NAME_BASELINE + index * 45))
+
+  const lastNameBaseline = NAME_BASELINE + (name.length - 1) * 45
+  ctx.font = SCIENTIFIC_NAME_FONT
+  ctx.fillStyle = PALETTE.muted
+  ctx.fillText(ellipsis(ctx, bird.scientificName, CONTENT_WIDTH), GUTTER, lastNameBaseline + 31)
+
+  const statusLabel = getIucnStatusLabel(bird.iucnStatus)
+  const status = statusLabel ? `${bird.iucnStatus} ${statusLabel}` : ''
+  const metaBaseline = lastNameBaseline + 65
+  ctx.font = LABEL_FONT
+  const statusWidth = status ? ctx.measureText(status).width + 20 : 0
+  ctx.fillText(ellipsis(ctx, bird.commonGroup, CONTENT_WIDTH - statusWidth), GUTTER, metaBaseline)
+  if (status) {
+    ctx.textAlign = 'right'
+    ctx.fillStyle = PALETTE.accent
+    ctx.fillText(status, WIDTH - GUTTER, metaBaseline)
+    ctx.textAlign = 'left'
+  }
+
+  rule(ctx, metaBaseline + 18)
+  return Math.max(613, metaBaseline + 42)
+}
+
+function drawFacts(ctx: CanvasRenderingContext2D, bird: Bird, top: number) {
   const bestSeenAt = Array.isArray(bird.bestSeenAt) ? bird.bestSeenAt.join(', ') : bird.bestSeenAt
+  const size = formatBirdSize(bird.size, bird.lengthCm, bird.sizeRange)
   const facts = [
     ['Habitat', bird.habitat?.join(', ')],
-    ['Size', bird.size && [bird.size, bird.lengthCm ? `${bird.lengthCm} cm` : bird.sizeRange].filter(Boolean).join(' · ')],
+    ['Size', [size.label, size.length].filter(Boolean).join(' · ')],
     ['Diet', bird.diet?.join(', ')],
     ['Best seen at', bestSeenAt],
-  ]
-  const valueOffset = GUTTER + 124
+  ].filter(([, value]) => value)
+  const gap = 28
+  const width = (CONTENT_WIDTH - gap) / 2
 
-  for (const [label, value] of facts) {
-    if (!value)
-      continue
-    ctx.font = '600 15px Manrope, sans-serif'
+  facts.forEach(([label, value], index) => {
+    const x = GUTTER + (index % 2) * (width + gap)
+    const y = top + Math.floor(index / 2) * 78
+    ctx.font = LABEL_FONT
     ctx.fillStyle = PALETTE.muted
-    ctx.fillText(label, GUTTER, y)
-    ctx.font = '400 17px Manrope, sans-serif'
+    ctx.fillText(label, x, y)
+    ctx.font = VALUE_FONT
     ctx.fillStyle = PALETTE.ink
-    ctx.fillText(ellipsis(ctx, value, WIDTH - valueOffset - GUTTER), valueOffset, y)
-    y += 29
-  }
+    twoLines(ctx, value, width).forEach((line, row) => ctx.fillText(line, x, y + 26 + row * 23))
+  })
 }
 
 export async function generateCard(bird: Bird, imageUrl: string, botd = false): Promise<Blob> {
@@ -123,53 +181,18 @@ export async function generateCard(bird: Bird, imageUrl: string, botd = false): 
   ctx.scale(SCALE, SCALE)
   ctx.fillStyle = PALETTE.paper
   ctx.fillRect(0, 0, WIDTH, HEIGHT)
-  await drawPhoto(ctx, imageUrl)
+  const fonts = [NAME_FONT, SCIENTIFIC_NAME_FONT, LABEL_FONT, VALUE_FONT, SERIAL_FONT]
+  await Promise.all([
+    drawPhoto(ctx, imageUrl),
+    Promise.allSettled(fonts.map(font => document.fonts?.load(font))),
+  ])
 
   ctx.textBaseline = 'alphabetic'
   ctx.textAlign = 'left'
-  ctx.font = '500 17px "DM Mono", monospace'
-  const serial = formatSerial(bird.serialNumber)
-  ctx.beginPath()
-  ctx.roundRect(GUTTER, 444, ctx.measureText(serial).width + 16, 28, 4)
-  ctx.fillStyle = PALETTE.photoSurface
-  ctx.fill()
-  ctx.fillStyle = PALETTE.muted
-  ctx.fillText(serial, GUTTER + 8, 464)
+  drawMasthead(ctx, bird, botd)
+  drawFacts(ctx, bird, drawIdentity(ctx, bird))
 
-  if (botd) {
-    ctx.textAlign = 'right'
-    ctx.font = '600 16px Manrope, sans-serif'
-    ctx.fillStyle = PALETTE.accent
-    ctx.fillText('Bird of the Day', WIDTH - GUTTER, 465)
-    ctx.textAlign = 'left'
-  }
-
-  ctx.font = '600 42px Newsreader, Georgia, serif'
-  ctx.fillStyle = PALETTE.ink
-  let y = 512
-  for (const line of nameLines(ctx, bird.name)) {
-    ctx.fillText(line, GUTTER, y)
-    y += 42
-  }
-
-  ctx.font = 'italic 400 21px Newsreader, Georgia, serif'
-  ctx.fillStyle = PALETTE.muted
-  ctx.fillText(ellipsis(ctx, bird.scientificName, CONTENT_WIDTH), GUTTER, y - 12)
-
-  const statusLabel = getIucnStatusLabel(bird.iucnStatus)
-  const status = statusLabel ? `${bird.iucnStatus} ${statusLabel}` : ''
-  ctx.font = '500 16px Manrope, sans-serif'
-  const statusWidth = status ? ctx.measureText(status).width + 16 : 0
-  ctx.fillText(ellipsis(ctx, bird.commonGroup, CONTENT_WIDTH - statusWidth), GUTTER, y + 19)
-  if (status) {
-    ctx.textAlign = 'right'
-    ctx.fillText(status, WIDTH - GUTTER, y + 19)
-    ctx.textAlign = 'left'
-  }
-  rule(ctx, y + 35)
-  drawFacts(ctx, bird, y + 63)
-
-  rule(ctx, 822)
+  rule(ctx, FOOTER_TOP)
   const rarity = getRarity(bird.rarity)
   ctx.font = '600 16px Manrope, sans-serif'
   ctx.save()

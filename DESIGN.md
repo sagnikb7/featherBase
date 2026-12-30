@@ -70,7 +70,7 @@ On phones, keep the Bird of the Day card and Field Index rows compact so more of
 
 A valid query shows a status message as soon as the debounce begins. A newer query cancels the old one, and clearing the field dismisses the dropdown. Keep the results anchored to the input and provide a retry action when the request fails.
 
-On phones, rotate short placeholder hints for names, catalog numbers, scientific names, and taxonomy. Pause while the field is focused, contains text, or the page is hidden. Use a fixed hint with reduced motion. Keep the field’s accessible name and instructions independent of the rotating text.
+Rotate short placeholder hints at all widths for names, catalog numbers, scientific names, and taxonomy. Pause while the field is focused, contains text, or the page is hidden. Use a fixed hint with reduced motion. Keep the field’s accessible name and instructions independent of the rotating text.
 
 ### 3.4 Detail Page — Image
 
@@ -196,8 +196,8 @@ Use the theme accent for a two-pixel keyboard focus outline. Place the outline i
 
 The exported card uses the Light theme’s warm paper, forest ink, and soft dividers across all app themes. It is a field-guide entry that can travel outside the app.
 
-- Render a 630 × 880 CSS pixel layout as a 1260 × 1760 PNG. Use a real species photo with rounded corners and a plain labeled fallback when the photo is missing.
+- Render a 630 × 880 CSS pixel layout as a 1260 × 1760 PNG. Place the FeatherBase name and catalog number in a forest masthead. Fill the photo area edge to edge with a centered crop. Use a plain labeled fallback when the photo is missing.
 - Keep the catalog number in DM Mono, the common name in Newsreader on up to two lines, and the scientific name in italic Newsreader. Use Manrope for the group, conservation status, and facts.
-- Record Habitat, Size, Diet, and Best seen at when available. For birds with a measured length, prefer it to the legacy range. Keep conservation legible even when a long group name needs truncation.
+- Record Habitat, Size, Diet, and Best seen at in two columns when available. Let each value wrap to two lines. For birds with a measured length, prefer it to the legacy range. Keep conservation legible even when a long group name needs truncation.
 - Show rarity as a tinted badge using the same Light theme colors as the app. Use a single Bird of the Day label where applicable. Keep the FeatherBase URL in the footer.
 - Generate with Canvas and share the PNG through the native share sheet where supported. Keep the download fallback. Preview the exported file at full size and at phone width.
