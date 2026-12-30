@@ -24,7 +24,7 @@ When the user asks to release, push a release, or deploy the app, the agent owns
 1. Use the root `package.json` as the source of truth for the app version. Choose a patch for fixes and maintenance, a minor for backward compatible features, or a major for a deliberate compatibility break or a `1.0` launch. Use the highest level needed by the release. Keep API route versions and bird data revisions independent.
 2. Bump the app version once per release and record the release in [CHANGELOG.md](CHANGELOG.md). Run the checks above and confirm the built **Settings → About** reflects the new version.
 3. Create an annotated `v<version>` tag on the verified release commit. With user authorization, push the commit and tag. Never reuse or move a published version tag.
-4. After the production branch deploys, confirm Netlify serves the version from that release and smoke-check `/_health`. If the deployed version cannot be verified, report the push and deployment separately.
+4. After a push, report the Git result. Check Netlify deployment status, served assets, the deployed version, or `/_health` only when the user explicitly requests production verification. This applies to routine pushes and releases.
 
 ## Operational boundaries
 
