@@ -45,7 +45,7 @@ Open [the Vite app](http://localhost:8418). Vite proxies API and local image req
 
 ## Develop and verify
 
-Use `pnpm check` from the root for the same checks used by [CI](.github/workflows/check.yml). The Node suite covers API routing, request validation, search, filtering, and the daily pick. Vitest covers the daily client and cache-date behavior. The suites run without MongoDB or application secrets.
+Use `pnpm check` from the root for the same checks used by [CI](.github/workflows/check.yml). The Node suite covers API routing, validation, search, admin updates, the daily pick, and catalog script logic. Vitest covers the daily client, species navigation, sharing, theme contrast, and service worker cache behavior. The suites run without MongoDB or application secrets.
 
 | Command | Scope |
 | --- | --- |

@@ -11,6 +11,7 @@ declare global {
   const autoResetRef: typeof import('@vueuse/core')['autoResetRef']
   const baseUrl: typeof import('./src/composables/index')['baseUrl']
   const birdImageUrl: typeof import('./src/composables/birdImageUrl')['birdImageUrl']
+  const birdLocationLinks: typeof import('./src/composables/birdDetail')['birdLocationLinks']
   const computed: typeof import('vue')['computed']
   const computedAsync: typeof import('@vueuse/core')['computedAsync']
   const computedEager: typeof import('@vueuse/core')['computedEager']
@@ -98,6 +99,7 @@ declare global {
   const refDefault: typeof import('@vueuse/core')['refDefault']
   const refThrottled: typeof import('@vueuse/core')['refThrottled']
   const refWithControl: typeof import('@vueuse/core')['refWithControl']
+  const resolveBirdNeighbors: typeof import('./src/composables/birdDetail')['resolveBirdNeighbors']
   const resolveComponent: typeof import('vue')['resolveComponent']
   const resolveRef: typeof import('@vueuse/core')['resolveRef']
   const resolveUnref: typeof import('@vueuse/core')['resolveUnref']
@@ -328,6 +330,7 @@ declare module 'vue' {
     readonly autoResetRef: UnwrapRef<typeof import('@vueuse/core')['autoResetRef']>
     readonly baseUrl: UnwrapRef<typeof import('./src/composables/index')['baseUrl']>
     readonly birdImageUrl: UnwrapRef<typeof import('./src/composables/birdImageUrl')['birdImageUrl']>
+    readonly birdLocationLinks: UnwrapRef<typeof import('./src/composables/birdDetail')['birdLocationLinks']>
     readonly computed: UnwrapRef<typeof import('vue')['computed']>
     readonly computedAsync: UnwrapRef<typeof import('@vueuse/core')['computedAsync']>
     readonly computedEager: UnwrapRef<typeof import('@vueuse/core')['computedEager']>
@@ -415,6 +418,7 @@ declare module 'vue' {
     readonly refDefault: UnwrapRef<typeof import('@vueuse/core')['refDefault']>
     readonly refThrottled: UnwrapRef<typeof import('@vueuse/core')['refThrottled']>
     readonly refWithControl: UnwrapRef<typeof import('@vueuse/core')['refWithControl']>
+    readonly resolveBirdNeighbors: UnwrapRef<typeof import('./src/composables/birdDetail')['resolveBirdNeighbors']>
     readonly resolveComponent: UnwrapRef<typeof import('vue')['resolveComponent']>
     readonly resolveRef: UnwrapRef<typeof import('@vueuse/core')['resolveRef']>
     readonly resolveUnref: UnwrapRef<typeof import('@vueuse/core')['resolveUnref']>
@@ -638,6 +642,7 @@ declare module '@vue/runtime-core' {
     readonly autoResetRef: UnwrapRef<typeof import('@vueuse/core')['autoResetRef']>
     readonly baseUrl: UnwrapRef<typeof import('./src/composables/index')['baseUrl']>
     readonly birdImageUrl: UnwrapRef<typeof import('./src/composables/birdImageUrl')['birdImageUrl']>
+    readonly birdLocationLinks: UnwrapRef<typeof import('./src/composables/birdDetail')['birdLocationLinks']>
     readonly computed: UnwrapRef<typeof import('vue')['computed']>
     readonly computedAsync: UnwrapRef<typeof import('@vueuse/core')['computedAsync']>
     readonly computedEager: UnwrapRef<typeof import('@vueuse/core')['computedEager']>
@@ -725,6 +730,7 @@ declare module '@vue/runtime-core' {
     readonly refDefault: UnwrapRef<typeof import('@vueuse/core')['refDefault']>
     readonly refThrottled: UnwrapRef<typeof import('@vueuse/core')['refThrottled']>
     readonly refWithControl: UnwrapRef<typeof import('@vueuse/core')['refWithControl']>
+    readonly resolveBirdNeighbors: UnwrapRef<typeof import('./src/composables/birdDetail')['resolveBirdNeighbors']>
     readonly resolveComponent: UnwrapRef<typeof import('vue')['resolveComponent']>
     readonly resolveRef: UnwrapRef<typeof import('@vueuse/core')['resolveRef']>
     readonly resolveUnref: UnwrapRef<typeof import('@vueuse/core')['resolveUnref']>

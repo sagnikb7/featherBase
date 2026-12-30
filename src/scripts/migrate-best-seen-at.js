@@ -1,6 +1,6 @@
 /* eslint-disable no-console */
 import { fileURLToPath } from 'url';
-import mongoose from 'mongoose';
+import { requireMongoURI, runCatalogScript } from './catalogScript.js';
 import birdBasicModel from '#models/birdBasicModel.js';
 
 const migratebestSeenAt = async () => {
@@ -35,20 +35,10 @@ const migratebestSeenAt = async () => {
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const mongoURI = process.env.MONGO_DB;
-  if (!mongoURI) {
-    console.error('[error] MONGO_DB environment variable is not set.');
-    process.exit(1);
-  }
+  const mongoURI = requireMongoURI();
 
-  mongoose.connect(mongoURI, { serverSelectionTimeoutMS: 30_000 })
-    .then(() => {
-      console.log('MongoDB connected\nMigrating bestSeenAt string → [String]...\n');
-      return migratebestSeenAt();
-    })
-    .then(() => mongoose.disconnect())
-    .catch((err) => {
-      console.error('[fatal]', err);
-      mongoose.disconnect().finally(() => process.exit(1));
-    });
+  await runCatalogScript(mongoURI, async () => {
+    console.log('Migrating bestSeenAt string → [String]...\n');
+    await migratebestSeenAt();
+  });
 }

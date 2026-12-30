@@ -10,7 +10,6 @@ declare module 'vue' {
     BirdImage: typeof import('./src/components/BirdImage.vue')['default']
     BirdListRow: typeof import('./src/components/BirdListRow.vue')['default']
     InstallBanner: typeof import('./src/components/InstallBanner.vue')['default']
-    NextSpecies: typeof import('./src/components/NextSpecies.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     SerialBadge: typeof import('./src/components/SerialBadge.vue')['default']

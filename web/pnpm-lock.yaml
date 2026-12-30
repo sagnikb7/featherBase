@@ -45,12 +45,6 @@ importers:
       '@vitejs/plugin-vue':
         specifier: ^5.1.2
         version: 5.1.2(vite@5.3.5(@types/node@22.1.0))(vue@3.4.35(typescript@5.5.4))
-      '@vue-macros/volar':
-        specifier: ^0.27.1
-        version: 0.27.1(@vue-macros/reactivity-transform@1.0.1(rollup@4.14.3)(vue@3.4.35(typescript@5.5.4)))(@vueuse/core@10.11.0(vue@3.4.35(typescript@5.5.4)))(rollup@4.14.3)(typescript@5.5.4)(vite@5.3.5(@types/node@22.1.0))(vue-tsc@2.0.29(typescript@5.5.4))(vue@3.4.35(typescript@5.5.4))
-      '@vue/test-utils':
-        specifier: ^2.4.6
-        version: 2.4.6
       eslint:
         specifier: ^9.8.0
         version: 9.8.0

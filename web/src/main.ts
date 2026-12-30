@@ -7,7 +7,7 @@ import { initPwaUpdates } from './composables/pwaUpdate'
 
 import '@unocss/reset/tailwind.css'
 import './styles/main.css'
-import 'uno.css'
+import 'virtual:uno.css'
 
 initPwaListeners()
 void initPwaUpdates()

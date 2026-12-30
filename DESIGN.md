@@ -12,7 +12,7 @@ Keep repeated interactions spatially stable. Hover, focus, and press should comm
 
 ## 2. Design tokens
 
-[`tokens.css`](web/src/styles/tokens.css) is the source of truth for app color, spacing, type, radius, and motion. Use its semantic roles when building a component. Check the component in Light, Dark, and Midnight before adding a token.
+[`tokens.css`](web/src/styles/tokens.css) is the source of truth for app color, spacing, type, radius, and motion. Use its semantic roles when building a component. Check the component in Light, Dark, and Midnight before adding a token. Choose corner radii from the shared radius scale so surfaces of the same role have a consistent shape. Round individual edges where the layout calls for it, and keep joined edges square. [Atlassian radius foundations](https://atlassian.design/foundations/radius/) · [Uber Base corner radius](https://base.uber.com/6d2425e9f/p/4420d2-corner-radius-20)
 
 ### 2.1 Surfaces and color
 
@@ -75,7 +75,7 @@ On phones, rotate short placeholder hints for names, catalog numbers, scientific
 ### 3.4 Detail Page — Image
 
 - Image tags: 10px → 11px, padding `3px 10px` → `4px 12px`
-- Photo tags show spaces in place of metadata underscores. Phone galleries use a 4:3 frame with rounded lower corners. Fit the entire photo on every screen so off-center beaks, tails, and wings remain visible. On short phones, shrink the frame in both dimensions. Keep the frame independent of leftover viewport height so tall screens cannot force a crop. Center the photo dots between the species controls, keep photo swipes horizontal, and preserve vertical scrolling.
+- Photo tags show spaces in place of metadata underscores. Phone galleries use a 4:3 frame with `--radius-lg` on the lower corners. Fit the entire photo on every screen so off-center beaks, tails, and wings remain visible. On short phones, shrink the frame in both dimensions. Keep the frame independent of leftover viewport height so tall screens cannot force a crop. Center the photo dots between the species controls, keep photo swipes horizontal, and preserve vertical scrolling.
 
 ### 3.5 Detail Page — Intro Panel
 
@@ -87,7 +87,7 @@ On phones, rotate short placeholder hints for names, catalog numbers, scientific
 
 On phones, keep the photo controls 8px from the identity block. Use any space left after sizing the photo to separate identification, measurements, and Diet. Diet closes the first viewport above the tabs, and Habitat & Range starts below the fold. The overview can grow and scroll when a short viewport or longer entry needs more room. Give the catalog badge and Phosphor share button 48px side columns and a fixed 52px height. Align both to the top of the name block so only the center column grows when a name wraps. Keep the scientific name at roughly half the common name’s size. Give the share button an accessible “Share bird card” label. Wider layouts keep Diet next to Habitat & Range and use labeled Previous and Next buttons.
 
-At the end of the phone detail page, show a tappable next-species cue. Start navigation only after a new upward swipe begins at the end of the page or the reader activates the cue. Keep the current species visible while loading and allow a retry on failure. Use the page transition for the handoff and respect reduced motion.
+On phones, place the species arrows and their catalog numbers on either side of the photo controls. Disable the corresponding arrow at each catalog boundary. Keep the current species visible during loading and failures, and show navigation feedback beside the controls.
 
 Below the photo on phones, flank the centered photo dots with quiet chevrons and four-digit catalog numbers for the actual previous and next entries. Keep both species controls at least 44px tall. Leave the number blank and disable the control at a catalog boundary.
 
@@ -111,13 +111,13 @@ Place five small marks beside the Size label. Fill one for Tiny, two for Small, 
 
 ### 3.6b Detail Page — Info Panels
 
-Use headings and vertical spacing in place of outlines or heading rules. On phones, leave 16px after the identification paragraph, 20px between the measurements and Diet, 8px from the Diet heading to its tags, and at least 24px after the last tag row. On screens up to 640px tall, use 12px between groups and leave at least 16px after Diet. Diet shares the overview’s surface, and Habitat & Range starts the raised surface below it. Let longer entries scroll so wrapped tags keep their closing space. On wider screens, both panels use raised surfaces.
+Use headings and vertical spacing in place of outlines or heading rules. On phones, leave 16px after the identification paragraph, 20px between the measurements and Diet, 8px from the Diet heading to its tags, and at least 24px after the last tag row. On screens up to 640px tall, use 12px between groups and leave at least 16px after Diet. Diet shares the overview’s surface and ends square. Use the same `--radius-lg` as the photo frame on the upper corners of Habitat & Range. Keep its lower edge square. Let longer entries scroll so wrapped tags keep their closing space. On wider screens, both panels use raised surfaces.
 
 Set identification and fact values in Manrope at 14px, with 13px sentence-case labels. Use 18px Newsreader for section headings in both the overview and the panels below it. Keep numeric measurements in DM Mono when shown separately from a text value.
 
 **Array field display pattern (established 2026.04):**
 
-Use `.tag-row` of `.detail-tag` pills for the habitat, diet, and location arrays. Place habitat tags immediately below “Habitat & Range”. Use “Where to look” for the locations and “Range size” for the recorded distribution category.
+Use `.tag-row` of `.detail-tag` pills for the habitat, diet, and location arrays. Place habitat tags immediately below “Habitat & Range”. Use “Where to look” for location links that open a Google search in a new tab. Mark them with an external-link icon. Use “Range size” for the recorded distribution category.
 
 Use text-only headings for Diet and Habitat & Range and text-only labels for the measurements. Keep all labels aligned with their content.
 
@@ -137,7 +137,7 @@ The home mark, favicon, Apple touch icon, and 192px and 512px install icons use 
 
 Route `/settings`. Layout uses a centered column up to 720px on smaller screens and two columns from 1024px.
 
-On phones, use compact spacing and omit the page subtitle. About opens on demand. Settings cards use raised surfaces in place of outlines. Selected themes use a tint and check marker.
+On phones, use compact spacing and omit the page subtitle. About is always visible. Settings cards use raised surfaces. The active theme uses a tinted surface, an inset accent outline, and accent ink for the icon and label.
 
 **Theme picker:** 3-column grid for light/dark/auto. Midnight is a full-width row (`grid-column: 1 / -1`) and appears after the user completes the “Spread the Word” action.
 

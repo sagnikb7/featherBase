@@ -1,6 +1,6 @@
 export type IUCNStatus = 'LC' | 'NT' | 'VU' | 'EN' | 'CR' | 'EW' | 'EX'
 
-export interface BirdNeighbors {
+interface BirdNeighbors {
   previous: number | null
   next: number | null
 }
@@ -48,7 +48,7 @@ export interface SingleBirdResponse {
   neighbors?: BirdNeighbors
 }
 
-export interface Meta {
+interface Meta {
   images: Image[]
 }
 

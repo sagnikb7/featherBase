@@ -68,6 +68,14 @@ describe.each([
     expect(contrast(color('danger-text'), color('danger-light', color('bg'))), 'error text').toBeGreaterThanOrEqual(4.5)
   })
 
+  it('distinguishes the selected theme card from its neighbors', () => {
+    document.documentElement.className = classes
+    const accent = color('accent')
+    const selectedFill = color('accent-light', color('bg'))
+    expect(contrast(accent, selectedFill), 'selected theme label').toBeGreaterThanOrEqual(4.5)
+    expect(contrast(accent, color('bg-raised')), 'selected outline beside unselected cards').toBeGreaterThanOrEqual(3)
+  })
+
   it('keeps every rarity label readable on its tinted badge', () => {
     document.documentElement.className = classes
     const surface = color('bg')

@@ -46,12 +46,6 @@ const schema = new mongoose.Schema(
   },
 );
 
-class BirdModel extends BaseRepository {
-  constructor() {
-    super(mongoose.model(NAME, schema));
-  }
-}
-
-const birdBasicModel = new BirdModel();
+const birdBasicModel = new BaseRepository(mongoose.model(NAME, schema));
 
 export default birdBasicModel;

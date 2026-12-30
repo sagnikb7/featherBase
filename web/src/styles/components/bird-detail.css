@@ -452,56 +452,6 @@
   background: var(--color-bg-raised);
 }
 
-.next-species-footer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-4);
-  background: var(--color-bg-raised);
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
-}
-
-.next-species-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: 44px;
-  padding-inline: var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--color-accent-light);
-  color: var(--color-accent);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.next-species-status {
-  display: grid;
-  align-items: center;
-  min-height: 44px;
-  margin: 0;
-}
-
-.next-species-icon {
-  transition: transform var(--transition-fast);
-}
-
-.next-species-button--pulled .next-species-icon {
-  transform: translateY(-4px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .next-species-icon {
-    transition: none;
-  }
-
-  .next-species-button--pulled .next-species-icon {
-    transform: none;
-  }
-}
-
 /* ── Metadata ── */
 .detail-meta {
   display: grid;
@@ -585,6 +535,13 @@
   .detail-tag.detail-tag--clickable:hover {
     background: var(--color-bg-muted);
   }
+}
+
+.location-chip {
+  min-height: 36px;
+  max-width: 100%;
+  text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
 .group-pill-arrow {
@@ -742,6 +699,10 @@
 }
 
 @media (max-width: 640px) {
+  .bird-habitat {
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
   .bird-overview {
     display: flex;
     flex-direction: column;

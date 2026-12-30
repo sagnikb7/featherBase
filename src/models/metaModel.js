@@ -16,12 +16,6 @@ const schema = new mongoose.Schema(
   },
 );
 
-class MetaModel extends BaseRepository {
-  constructor() {
-    super(mongoose.model(NAME, schema, NAME));
-  }
-}
-
-const metaModel = new MetaModel();
+const metaModel = new BaseRepository(mongoose.model(NAME, schema, NAME));
 
 export default metaModel;

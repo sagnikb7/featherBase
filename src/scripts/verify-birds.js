@@ -15,8 +15,10 @@
  */
 
 import path from 'path';
+import { fileURLToPath } from 'url';
 import { readFile, writeFile, mkdir } from 'fs/promises';
-import mongoose from 'mongoose';
+import { parseCatalogNumbers } from './catalogNumbers.js';
+import { requireMongoURI, runCatalogScript } from './catalogScript.js';
 
 import birdBasicModel from '#models/birdBasicModel.js';
 import { generateMD5Hash } from '#utils/common.js';
@@ -27,62 +29,6 @@ const CSV_PATH = path.join(process.cwd(), 'DataCollector/ebird.csv');
 const LOG_DIR = path.join(process.cwd(), 'DataCollector/logs');
 
 const TODAY = new Date().toISOString().split('T')[0]; // "2026-04-23"
-
-// ─── Input parsing ────────────────────────────────────────────────────────────
-
-/**
- * Parses the CLI argument into an array of serial numbers.
- * Accepts two forms:
- *   - Range string  "34-67"   → [34, 35, ..., 67]
- *   - JSON array    "[23,56]" → [23, 56]
- */
-function parseInput(raw) {
-  if (!raw) throw new Error('No input provided. Pass a range ("34-67") or array ("[23,56,67]").');
-
-  const trimmed = raw.trim();
-
-  // Detect range: digits - digits, no brackets
-  const rangeMatch = trimmed.match(/^(\d+)-(\d+)$/);
-  if (rangeMatch) {
-    const left = parseInt(rangeMatch[1], 10);
-    const right = parseInt(rangeMatch[2], 10);
-
-    if (left >= right) {
-      throw new Error(`Invalid range "${trimmed}": left value must be strictly less than right value.`);
-    }
-    if (left < 1) throw new Error(`Invalid range "${trimmed}": values must be positive integers.`);
-
-    const result = [];
-    for (let i = left; i <= right; i += 1) result.push(i);
-    return result;
-  }
-
-  // Detect array: starts with [
-  if (trimmed.startsWith('[')) {
-    let parsed;
-    try {
-      parsed = JSON.parse(trimmed);
-    } catch {
-      throw new Error(`Invalid array format: "${trimmed}". Example: "[23,56,67]"`);
-    }
-
-    if (!Array.isArray(parsed) || parsed.length === 0) {
-      throw new Error('Array must have at least one element.');
-    }
-
-    for (const item of parsed) {
-      if (!Number.isInteger(item) || item < 1) {
-        throw new Error(`Invalid serial number "${item}": must be a positive integer.`);
-      }
-    }
-
-    return [...new Set(parsed)].sort((a, b) => a - b); // deduplicate and sort
-  }
-
-  throw new Error(
-    `Unrecognised input format: "${trimmed}". Use a range ("34-67") or a JSON array ("[23,56,67]").`,
-  );
-}
 
 // ─── CSV loading ──────────────────────────────────────────────────────────────
 
@@ -153,13 +99,13 @@ async function loadCsv() {
     if (cols.length < headers.length) continue; // malformed line
 
     const row = {
-      scientificName: cols[COL.scientificName]?.trim() || '',
-      commonName: cols[COL.commonName]?.trim() || '',
-      speciesCode: cols[COL.speciesCode]?.trim() || '',
-      category: cols[COL.category]?.trim() || '',
-      order: cols[COL.order]?.trim() || '',
-      familyComName: cols[COL.familyComName]?.trim() || '',
-      familySciName: cols[COL.familySciName]?.trim() || '',
+      scientificName: cols[COL.scientificName],
+      commonName: cols[COL.commonName],
+      speciesCode: cols[COL.speciesCode],
+      category: cols[COL.category],
+      order: cols[COL.order],
+      familyComName: cols[COL.familyComName],
+      familySciName: cols[COL.familySciName],
     };
 
     if (row.scientificName) {
@@ -221,41 +167,110 @@ async function applyPatch(serialNumber, patch) {
 
 // ─── Per-bird processing ──────────────────────────────────────────────────────
 
-async function processBird(bird, scientificNameMap, commonNameMap) {
+function matchBird(bird, scientificNameMap, commonNameMap, entry, patch) {
+  const byScientificName = scientificNameMap.get(bird.scientificName?.toLowerCase());
+  if (byScientificName?.category === 'species') {
+    entry.matchMethod = 'scientificName';
+    return byScientificName;
+  }
+
+  const byCommonName = commonNameMap.get(bird.name?.toLowerCase());
+  if (byCommonName?.category !== 'species') {
+    entry.matchMethod = 'failed';
+    logOp(entry, {
+      field: 'match',
+      action: 'failed',
+      reason: 'No match in CSV by scientific name or common name (species category)',
+    });
+    return null;
+  }
+
+  entry.matchMethod = 'commonName';
+  if (byCommonName.scientificName && byCommonName.scientificName !== bird.scientificName) {
+    logOp(entry, {
+      field: 'scientificName',
+      action: 'corrected',
+      oldValue: bird.scientificName,
+      newValue: byCommonName.scientificName,
+      reason: 'matched via common name; adopting CSV scientific name',
+    });
+    patch.scientificName = byCommonName.scientificName;
+  }
+  return byCommonName;
+}
+
+function setVerification(patch, field, verification) {
+  patch.verification ??= {};
+  patch.verification[field] = verification;
+}
+
+function recordVerification(bird, entry, patch, field) {
+  const existing = bird.verification?.[field];
+  const logField = `verification.${field}`;
+  if (existing?.verified) {
+    logOp(entry, { field: logField, action: 'already_verified', date: existing.date });
+  } else {
+    logOp(entry, { field: logField, action: 'verified', date: TODAY });
+    setVerification(patch, field, { verified: true, date: TODAY });
+  }
+}
+
+function sameTaxonomyValue(dbValue, csvValue) {
+  return dbValue?.trim().toLowerCase() === csvValue.trim().toLowerCase();
+}
+
+function verifyOrder(bird, csvOrder, entry, patch) {
+  if (!csvOrder) return;
+  if (sameTaxonomyValue(bird.order, csvOrder)) {
+    recordVerification(bird, entry, patch, 'order');
+    return;
+  }
+
+  logOp(entry, {
+    field: 'order', action: 'mismatch', dbValue: bird.order, csvValue: csvOrder,
+    note: 'verification NOT set; manual review required',
+  });
+  setVerification(patch, 'order', {
+    verified: false, mismatch: { db: bird.order, csv: csvOrder }, date: TODAY,
+  });
+}
+
+function verifyFamily(bird, csvFamily, entry, patch) {
+  if (!csvFamily) return;
+  if (sameTaxonomyValue(bird.family, csvFamily)) {
+    recordVerification(bird, entry, patch, 'family');
+    return;
+  }
+
+  logOp(entry, {
+    field: 'family', action: 'corrected', oldValue: bird.family, newValue: csvFamily,
+    reason: 'CSV FAMILY_SCI_NAME is authoritative',
+  });
+  patch.family = csvFamily;
+  setVerification(patch, 'family', { verified: true, date: TODAY });
+}
+
+function verifyGroup(bird, csvGroup, entry, patch) {
+  if (!csvGroup) return;
+  if (bird.commonGroup === csvGroup) {
+    recordVerification(bird, entry, patch, 'commonGroup');
+    return;
+  }
+
+  logOp(entry, {
+    field: 'commonGroup', action: bird.commonGroup ? 'corrected' : 'set',
+    oldValue: bird.commonGroup || null, newValue: csvGroup, reason: 'CSV FAMILY_COM_NAME is authoritative',
+  });
+  patch.commonGroup = csvGroup;
+  setVerification(patch, 'commonGroup', { verified: true, date: TODAY });
+}
+
+export async function processBird(bird, scientificNameMap, commonNameMap) {
   const entry = makeBirdLog(bird);
   const patch = {};
 
-  // 1. CSV lookup: try scientific name first
-  let csvRow = scientificNameMap.get(bird.scientificName?.toLowerCase());
-  if (csvRow && csvRow.category === 'species') {
-    entry.matchMethod = 'scientificName' 
-  } else {
-    // Fallback: common name lookup (only species rows)
-    csvRow = commonNameMap.get(bird.name?.toLowerCase());
-    if (csvRow && csvRow.category === 'species') {
-      entry.matchMethod = 'commonName';
-
-      // If matched via common name, we need to update scientificName in DB
-      if (csvRow.scientificName && csvRow.scientificName !== bird.scientificName) {
-        logOp(entry, {
-          field: 'scientificName',
-          action: 'corrected',
-          oldValue: bird.scientificName,
-          newValue: csvRow.scientificName,
-          reason: 'matched via common name; adopting CSV scientific name',
-        });
-        patch.scientificName = csvRow.scientificName;
-      }
-    } else {
-      entry.matchMethod = 'failed';
-      logOp(entry, {
-        field: 'match',
-        action: 'failed',
-        reason: 'No match in CSV by scientific name or common name (species category)',
-      });
-      return entry; // nothing more to do
-    }
-  }
+  const csvRow = matchBird(bird, scientificNameMap, commonNameMap, entry, patch);
+  if (!csvRow) return entry;
 
   // Store the matched CSV row for traceability (strip empty fields)
   entry.matchedCsvRow = Object.fromEntries(
@@ -278,125 +293,13 @@ async function processBird(bird, scientificNameMap, commonNameMap) {
     logOp(entry, { field: 'speciesCode', action: 'unchanged', value: csvRow.speciesCode });
   }
 
-  // 3. verification.scientificName
-  const existingVerification = bird.verification || {};
-  if (!existingVerification.scientificName?.verified) {
-    logOp(entry, { field: 'verification.scientificName', action: 'verified', date: TODAY });
-    patch.verification = { ...patch.verification, scientificName: { verified: true, date: TODAY } };
-  } else {
-    logOp(entry, {
-      field: 'verification.scientificName',
-      action: 'already_verified',
-      date: existingVerification.scientificName.date,
-    });
-  }
+  recordVerification(bird, entry, patch, 'scientificName');
+  verifyOrder(bird, csvRow.order, entry, patch);
+  verifyFamily(bird, csvRow.familySciName, entry, patch);
+  verifyGroup(bird, csvRow.familyComName, entry, patch);
 
-  // 4. order — verify and log mismatch if any
-  if (csvRow.order) {
-    const dbOrder = bird.order?.trim().toLowerCase();
-    const csvOrder = csvRow.order.trim().toLowerCase();
-
-    if (dbOrder === csvOrder) {
-      if (!existingVerification.order?.verified) {
-        logOp(entry, { field: 'verification.order', action: 'verified', date: TODAY });
-        patch.verification = { ...patch.verification, order: { verified: true, date: TODAY } };
-      } else {
-        logOp(entry, {
-          field: 'verification.order',
-          action: 'already_verified',
-          date: existingVerification.order.date,
-        });
-      }
-    } else {
-      // Mismatch — log it, do NOT silently overwrite; human review needed
-      logOp(entry, {
-        field: 'order',
-        action: 'mismatch',
-        dbValue: bird.order,
-        csvValue: csvRow.order,
-        note: 'verification NOT set; manual review required',
-      });
-      patch.verification = {
-        ...patch.verification,
-        order: {
-          verified: false,
-          mismatch: { db: bird.order, csv: csvRow.order },
-          date: TODAY,
-        },
-      };
-    }
-  }
-
-  // 5. family — verify against FAMILY_SCI_NAME
-  if (csvRow.familySciName) {
-    const dbFamily = bird.family?.trim().toLowerCase();
-    const csvFamily = csvRow.familySciName.trim().toLowerCase();
-
-    if (dbFamily === csvFamily) {
-      if (!existingVerification.family?.verified) {
-        logOp(entry, { field: 'verification.family', action: 'verified', date: TODAY });
-        patch.verification = { ...patch.verification, family: { verified: true, date: TODAY } };
-      } else {
-        logOp(entry, {
-          field: 'verification.family',
-          action: 'already_verified',
-          date: existingVerification.family.date,
-        });
-      }
-    } else {
-      // CSV is the source of truth — correct the DB value and mark verified
-      logOp(entry, {
-        field: 'family',
-        action: 'corrected',
-        oldValue: bird.family,
-        newValue: csvRow.familySciName,
-        reason: 'CSV FAMILY_SCI_NAME is authoritative',
-      });
-      patch.family = csvRow.familySciName;
-      patch.verification = {
-        ...patch.verification,
-        family: { verified: true, date: TODAY },
-      };
-    }
-  }
-
-  // 6. commonGroup — sync from FAMILY_COM_NAME, preserving original CSV casing
-  if (csvRow.familyComName) {
-    const csvGroup = csvRow.familyComName; // keep original casing ("Ducks, Geese, and Waterfowl")
-    if (csvGroup !== bird.commonGroup) {
-      logOp(entry, {
-        field: 'commonGroup',
-        action: bird.commonGroup ? 'corrected' : 'set',
-        oldValue: bird.commonGroup || null,
-        newValue: csvGroup,
-        reason: 'CSV FAMILY_COM_NAME is authoritative',
-      });
-      patch.commonGroup = csvGroup;
-      patch.verification = {
-        ...patch.verification,
-        commonGroup: { verified: true, date: TODAY },
-      };
-    } else {
-      if (!existingVerification.commonGroup?.verified) {
-        logOp(entry, { field: 'verification.commonGroup', action: 'verified', date: TODAY });
-        patch.verification = { ...patch.verification, commonGroup: { verified: true, date: TODAY } };
-      } else {
-        logOp(entry, {
-          field: 'verification.commonGroup',
-          action: 'already_verified',
-          date: existingVerification.commonGroup.date,
-        });
-      }
-    }
-  }
-
-  // 7. Persist all collected changes in one DB call
-  if (Object.keys(patch).length > 0) {
-    await applyPatch(bird.serialNumber, patch);
-    logOp(entry, { field: 'db', action: 'patched', fields: Object.keys(patch) });
-  } else {
-    logOp(entry, { field: 'db', action: 'no_changes' });
-  }
+  await applyPatch(bird.serialNumber, patch);
+  logOp(entry, { field: 'db', action: 'patched', fields: Object.keys(patch) });
 
   return entry;
 }
@@ -408,7 +311,7 @@ async function main() {
   let serialNumbers;
 
   try {
-    serialNumbers = parseInput(rawArg);
+    serialNumbers = parseCatalogNumbers(rawArg);
   } catch (err) {
     console.error(`[input error] ${err.message}`);
     process.exit(1);
@@ -418,16 +321,10 @@ async function main() {
   const last = serialNumbers[serialNumbers.length - 1];
   console.log(`Processing ${serialNumbers.length} birds: ${first} → ${last}`);
 
-  // Connect to MongoDB
-  const mongoURI = process.env.MONGO_DB;
-  if (!mongoURI) {
-    console.error('[error] MONGO_DB environment variable is not set.');
-    process.exit(1);
-  }
+  await runCatalogScript(requireMongoURI(), () => verifyBirds(rawArg, serialNumbers));
+}
 
-  await mongoose.connect(mongoURI, { serverSelectionTimeoutMS: 30_000 });
-  console.log('MongoDB connected');
-
+async function verifyBirds(rawArg, serialNumbers) {
   const { scientificNameMap, commonNameMap } = await loadCsv();
 
   const runLog = {
@@ -480,11 +377,6 @@ async function main() {
   console.log(`  matched by common name     : ${runLog.results.matched_common}`);
   console.log(`  failed / not matched       : ${runLog.results.failed}`);
   console.log(`  log written to             : ${logFile}`);
-
-  await mongoose.disconnect();
 }
 
-main().catch((err) => {
-  console.error('[fatal]', err);
-  mongoose.disconnect().finally(() => process.exit(1));
-});
+if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

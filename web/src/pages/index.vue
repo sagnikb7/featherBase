@@ -242,6 +242,43 @@ function loadMore() {
   fetchBirds(currentPage.value + 1)
 }
 
+const fieldIndex = ref<HTMLElement | null>(null)
+
+watch([fieldIndex, birds, isPhone], ([list, , phone], _, onCleanup) => {
+  if (!list || !phone)
+    return
+
+  const tabs = document.querySelector<HTMLElement>('.site-nav')
+  if (!tabs)
+    return
+
+  const rows = Array.from(list.children)
+  let rowObserver: IntersectionObserver | undefined
+
+  // Account for the bottom tabs and the device's bottom safe area.
+  const observeRows = () => {
+    rowObserver?.disconnect()
+    rowObserver = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting, boundingClientRect, rootBounds } of entries) {
+        const clipped = isIntersecting && rootBounds !== null && boundingClientRect.bottom > rootBounds.bottom
+        target.classList.toggle('bird-row--clipped', clipped)
+      }
+    }, { rootMargin: `0px 0px -${tabs.offsetHeight}px 0px`, threshold: [0, 1] })
+    for (const row of rows)
+      rowObserver.observe(row)
+  }
+
+  observeRows()
+  const tabSizeObserver = new ResizeObserver(observeRows)
+  tabSizeObserver.observe(tabs)
+  onCleanup(() => {
+    tabSizeObserver.disconnect()
+    rowObserver?.disconnect()
+    for (const row of rows)
+      row.classList.remove('bird-row--clipped')
+  })
+}, { flush: 'post' })
+
 const sentinel = ref<HTMLElement | null>(null)
 let observer: IntersectionObserver | null = null
 
@@ -416,7 +453,7 @@ onUnmounted(() => {
       <span class="index-header-count">{{ totalCount }} species</span>
     </div>
 
-    <div v-if="!loading" class="bird-list">
+    <div v-if="!loading" ref="fieldIndex" class="bird-list">
       <BirdListRow v-for="bird in birds" :key="bird.id" :bird="bird" />
     </div>
 

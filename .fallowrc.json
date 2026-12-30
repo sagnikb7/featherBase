@@ -14,5 +14,5 @@
     "web/components.d.ts",
     "web/typed-router.d.ts"
   ],
-  "ignoreUnresolvedImports": ["vue-router/auto-routes", "uno.css"]
+  "ignoreUnresolvedImports": ["vue-router/auto-routes"]
 }

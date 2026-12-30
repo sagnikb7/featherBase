@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { prepareAdjacentBird, takePreparedBird } from '../src/composables/birdDetail'
+import { birdLocationLinks, prepareAdjacentBird, resolveBirdNeighbors, takePreparedBird } from '../src/composables/birdDetail'
 
 const fetchMock = vi.fn<typeof fetch>()
 
@@ -85,5 +85,51 @@ describe('preparing the next species', () => {
 
     await expect(prepareAdjacentBird(41, 1, new AbortController().signal)).rejects.toThrow('Could not load species')
     expect(takePreparedBird(42)).toBeNull()
+  })
+})
+
+describe('resolving missing neighbor labels', () => {
+  it('resolves consecutive species with one catalog request', async () => {
+    vi.stubGlobal('fetch', fetchMock)
+    page([8, 9, 10], 2)
+
+    expect(await resolveBirdNeighbors(9, new AbortController().signal)).toEqual({ previous: 8, next: 10 })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('skips gaps between pages and shares the lookup across both directions', async () => {
+    vi.stubGlobal('fetch', fetchMock)
+    page([1, 9], 2)
+    page([15, 21], 2)
+
+    expect(await resolveBirdNeighbors(9, new AbortController().signal)).toEqual({ previous: 1, next: 15 })
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('reports first and last even if the catalog starts late or has gaps', async () => {
+    vi.stubGlobal('fetch', fetchMock)
+    page([2, 9], 1)
+    page([2, 9], 1)
+
+    const signal = new AbortController().signal
+    expect(await resolveBirdNeighbors(2, signal)).toEqual({ previous: null, next: 9 })
+    expect(await resolveBirdNeighbors(9, signal)).toEqual({ previous: 2, next: null })
+  })
+})
+
+describe('where to look search links', () => {
+  it('encodes the complete location in a Google search', () => {
+    const [link] = birdLocationLinks(['  Campbell Bay, Nicobar Islands & nearby reefs  '])
+    const url = new URL(link.href)
+
+    expect(link.name).toBe('Campbell Bay, Nicobar Islands & nearby reefs')
+    expect(url.origin + url.pathname).toBe('https://www.google.com/search')
+    expect(Object.fromEntries(url.searchParams)).toEqual({ q: link.name })
+  })
+
+  it('handles legacy lists and omits empty or repeated locations', () => {
+    expect(birdLocationLinks('Nicobar Islands, , Great Nicobar, Nicobar Islands').map(link => link.name))
+      .toEqual(['Nicobar Islands', 'Great Nicobar'])
+    expect(birdLocationLinks()).toEqual([])
   })
 })

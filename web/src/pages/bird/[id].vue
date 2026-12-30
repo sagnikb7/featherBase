@@ -3,9 +3,8 @@ import type { BirdDirection, BirdNavigationStatus } from '~/composables/birdDeta
 import type { Bird, Image } from '~/types/common'
 import { getRarity, groupColor, isBotd, shareBirdCard, useIucnStatus } from '~/composables'
 import BirdImage from '~/components/BirdImage.vue'
-import NextSpecies from '~/components/NextSpecies.vue'
 import SerialBadge from '~/components/SerialBadge.vue'
-import { fetchBirdDetail, prepareAdjacentBird, takePreparedBird } from '~/composables/birdDetail'
+import { birdLocationLinks, fetchBirdDetail, prepareAdjacentBird, resolveBirdNeighbors, takePreparedBird } from '~/composables/birdDetail'
 import { birdImageUrl } from '~/composables/birdImageUrl'
 import { formatBirdSize, formatSerial } from '~/composables/format'
 import { RARITY_TINT_PERCENT } from '~/composables/rarity'
@@ -24,8 +23,10 @@ const changingSpecies = computed(() => navigationStatus[-1] === 'loading' || nav
 const galleryNotice = ref('')
 
 const currentBird = ref<Bird | undefined>()
+const locationLinks = computed(() => birdLocationLinks(currentBird.value?.bestSeenAt))
 const previousSerial = computed(() => currentBird.value?.neighbors?.previous)
 const nextSerial = computed(() => currentBird.value?.neighbors?.next)
+const nextStatus = computed(() => nextSerial.value === null ? 'end' : navigationStatus[1])
 const images = ref<Image[]>([])
 const activeImage = ref(0)
 const loading = ref(true)
@@ -81,7 +82,21 @@ async function share() {
 }
 
 const birdId = computed(() => currentBird.value?.serialNumber ?? routeBirdId.value)
-const hasPrev = computed(() => Number.isInteger(birdId.value) && birdId.value > 1)
+const previousUnavailable = computed(() => birdId.value <= 1 || previousSerial.value === null || navigationStatus[-1] === 'end')
+
+async function fillMissingNeighbors(bird: Bird) {
+  if (bird.neighbors)
+    return
+
+  try {
+    const neighbors = await resolveBirdNeighbors(bird.serialNumber, pageRequest.signal)
+    if (!pageRequest.signal.aborted)
+      currentBird.value = { ...bird, neighbors }
+  }
+  catch {
+    // The species stays readable if the catalog is unavailable.
+  }
+}
 
 const imageTags = computed(() => {
   const tags = images.value[activeImage.value]?.tags ?? []
@@ -104,8 +119,7 @@ async function getBirdData(id: number) {
     if (bird) {
       currentBird.value = bird
       images.value = bird.meta?.images ?? []
-      if (bird.neighbors?.next === null)
-        navigationStatus[1] = 'end'
+      void fillMissingNeighbors(bird)
       return true
     }
 
@@ -123,17 +137,8 @@ async function getBirdData(id: number) {
   }
 }
 
-async function navigate(id: number) {
-  if (id < 1)
-    return
-
-  const failure = await router.push(`/bird/${id}`)
-  if (!failure)
-    window.scrollTo(0, 0)
-}
-
-async function changeSpecies(direction: BirdDirection, fromGallery = false) {
-  if (changingSpecies.value || navigationStatus[direction] === 'end')
+async function changeSpecies(direction: BirdDirection) {
+  if (changingSpecies.value || (direction === -1 ? previousUnavailable.value : nextStatus.value === 'end'))
     return
   galleryNotice.value = ''
   navigationStatus[direction] = 'loading'
@@ -142,8 +147,7 @@ async function changeSpecies(direction: BirdDirection, fromGallery = false) {
     const neighbor = await prepareAdjacentBird(birdId.value, direction, pageRequest.signal, knownNeighbor)
     if (neighbor === null) {
       navigationStatus[direction] = 'end'
-      if (fromGallery)
-        galleryNotice.value = direction === -1 ? 'First species in the catalog.' : 'Last species in the catalog.'
+      galleryNotice.value = direction === -1 ? 'First species in the catalog.' : 'Last species in the catalog.'
       return
     }
     if (await router.push(`/bird/${neighbor}`))
@@ -153,8 +157,7 @@ async function changeSpecies(direction: BirdDirection, fromGallery = false) {
     if (pageRequest.signal.aborted)
       return
     navigationStatus[direction] = 'error'
-    if (fromGallery)
-      galleryNotice.value = 'Couldn’t load the species. Try again.'
+    galleryNotice.value = 'Couldn’t load the species. Try again.'
   }
 }
 
@@ -193,10 +196,10 @@ function onKeydown(e: KeyboardEvent) {
     return
   if (e.defaultPrevented || (e.target instanceof HTMLElement && e.target.closest('button, select, input, a')))
     return
-  if (e.key === 'ArrowUp' && hasPrev.value)
-    navigate(birdId.value - 1)
+  if (e.key === 'ArrowUp' && currentBird.value)
+    changeSpecies(-1)
   if (e.key === 'ArrowDown' && currentBird.value)
-    navigate(birdId.value + 1)
+    changeSpecies(1)
 }
 
 onMounted(() => {
@@ -253,8 +256,8 @@ void getBirdData(routeBirdId.value)
             type="button"
             :aria-label="previousSerial ? `Previous species, ${formatSerial(previousSerial)}` : 'Previous species'"
             :aria-busy="navigationStatus[-1] === 'loading'"
-            :disabled="!hasPrev || previousSerial === null || changingSpecies || navigationStatus[-1] === 'end'"
-            @click="changeSpecies(-1, true)"
+            :disabled="previousUnavailable || changingSpecies"
+            @click="changeSpecies(-1)"
           >
             <span v-if="navigationStatus[-1] === 'loading'" i-ph-hourglass-simple aria-hidden="true" />
             <span v-else i-ph-caret-left aria-hidden="true" />
@@ -303,8 +306,8 @@ void getBirdData(routeBirdId.value)
             type="button"
             :aria-label="nextSerial ? `Next species, ${formatSerial(nextSerial)}` : 'Next species'"
             :aria-busy="navigationStatus[1] === 'loading'"
-            :disabled="changingSpecies || navigationStatus[1] === 'end'"
-            @click="changeSpecies(1, true)"
+            :disabled="changingSpecies || nextStatus === 'end'"
+            @click="changeSpecies(1)"
           >
             <span v-if="nextSerial" aria-hidden="true">{{ formatSerial(nextSerial) }}</span>
             <span v-if="navigationStatus[1] === 'loading'" i-ph-hourglass-simple aria-hidden="true" />
@@ -402,9 +405,9 @@ void getBirdData(routeBirdId.value)
         <div v-if="!isPhone" class="bird-nav-row">
           <button
             class="bird-nav-btn"
-            :disabled="!hasPrev"
+            :disabled="previousUnavailable || changingSpecies"
             aria-label="Previous bird"
-            @click="navigate(birdId - 1)"
+            @click="changeSpecies(-1)"
           >
             <div i-ph-caret-left />
             <span>Prev</span>
@@ -412,13 +415,17 @@ void getBirdData(routeBirdId.value)
           <SerialBadge :serial="currentBird.serialNumber" />
           <button
             class="bird-nav-btn"
+            :disabled="changingSpecies || nextStatus === 'end'"
             aria-label="Next bird"
-            @click="navigate(birdId + 1)"
+            @click="changeSpecies(1)"
           >
             <span>Next</span>
             <div i-ph-caret-right />
           </button>
         </div>
+        <p v-if="!isPhone && galleryNotice" role="status">
+          {{ galleryNotice }}
+        </p>
       </div>
 
       <div class="intro-meta">
@@ -457,7 +464,7 @@ void getBirdData(routeBirdId.value)
       </div>
     </div>
 
-    <div class="bird-detail-panel" :class="{ 'bird-detail-panel--full': !currentBird.diet?.length }">
+    <div class="bird-detail-panel bird-habitat" :class="{ 'bird-detail-panel--full': !currentBird.diet?.length }">
       <h2 class="panel-title">
         Habitat & Range
       </h2>
@@ -465,12 +472,22 @@ void getBirdData(routeBirdId.value)
         <div v-if="currentBird.habitat?.length" class="tag-row">
           <span v-for="h in currentBird.habitat" :key="h" class="detail-tag capitalize">{{ h }}</span>
         </div>
-        <div v-if="currentBird.bestSeenAt?.length" class="detail-meta-item">
+        <div v-if="locationLinks.length" class="detail-meta-item">
           <span class="detail-meta-label">Where to look</span>
-          <div v-if="Array.isArray(currentBird.bestSeenAt) && currentBird.bestSeenAt.length" class="tag-row">
-            <span v-for="loc in currentBird.bestSeenAt" :key="loc" class="detail-tag">{{ loc }}</span>
+          <div class="tag-row">
+            <a
+              v-for="location in locationLinks"
+              :key="location.name"
+              :href="location.href"
+              :aria-label="`Search Google for ${location.name} (opens in a new tab)`"
+              class="detail-tag detail-tag--clickable location-chip"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>{{ location.name }}</span>
+              <span i-ph-arrow-square-out class="group-pill-arrow" aria-hidden="true" />
+            </a>
           </div>
-          <span v-else class="detail-meta-value">{{ currentBird.bestSeenAt }}</span>
         </div>
         <div class="detail-meta-item detail-meta-pair">
           <div>
@@ -488,8 +505,6 @@ void getBirdData(routeBirdId.value)
         </div>
       </div>
     </div>
-
-    <NextSpecies v-if="isPhone" :status="navigationStatus[1]" @continue="changeSpecies(1)" />
   </div>
   <div v-else class="not-found">
     <div i-ph-binoculars class="not-found-icon" />

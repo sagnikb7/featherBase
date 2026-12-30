@@ -6,7 +6,6 @@ import { setTheme, settings } from '~/composables/settings'
 import { prepareBirdCard, sharePreparedBirdCard } from '~/composables/shareCard'
 
 const { showInstallCard, isIOS, installApp } = usePwaInstall()
-const isPhone = useMediaQuery('(max-width: 640px)')
 const appVersion: string = import.meta.env.VITE_APP_VERSION
 const copyrightYear = new Date().getFullYear()
 
@@ -152,16 +151,12 @@ async function spreadTheWord() {
             v-for="opt in themeOptions"
             :key="opt.value"
             class="theme-option"
-            :class="{ active: settings.theme === opt.value }"
             :aria-pressed="settings.theme === opt.value"
             @click="setTheme(opt.value)"
           >
             <div :class="opt.icon" class="theme-option-icon" />
             <span class="theme-option-label">{{ opt.label }}</span>
             <span class="theme-option-desc">{{ opt.description }}</span>
-            <div class="theme-option-check">
-              <div i-ph-check-bold />
-            </div>
           </button>
         </div>
 
@@ -169,7 +164,7 @@ async function spreadTheWord() {
         <button
           v-if="settings.midnightUnlocked"
           class="theme-option theme-option--midnight"
-          :class="{ 'active': settings.theme === 'midnight', 'midnight-just-unlocked': spreadResult === 'success' }"
+          :class="{ 'midnight-just-unlocked': spreadResult === 'success' }"
           :aria-pressed="settings.theme === 'midnight'"
           @click="setTheme(midnightOption.value)"
         >
@@ -179,9 +174,6 @@ async function spreadTheWord() {
             <span class="theme-option-desc">{{ midnightOption.description }}</span>
           </div>
           <span class="midnight-badge">✦ Unlocked</span>
-          <div class="theme-option-check">
-            <div i-ph-check-bold />
-          </div>
         </button>
       </section>
 
@@ -205,30 +197,25 @@ async function spreadTheWord() {
                 Share today’s bird to unlock <strong>Midnight</strong>.
               </p>
             </div>
+            <button
+              v-if="spreadResult === 'pending'"
+              type="button"
+              class="settings-card-action settings-card-action--confirm"
+              @click="confirmShare"
+            >
+              Did you share it? Tap to unlock
+            </button>
+            <button
+              v-else
+              type="button"
+              class="settings-card-action"
+              :disabled="spreading"
+              @click="spreadTheWord"
+            >
+              {{ spreading ? 'Preparing card…' : spreadResult === 'ready' ? 'Share prepared card' : 'Share Today\'s Bird' }}
+            </button>
           </div>
 
-          <!-- No <Transition> — causes __vrv_devtools null vnode crash in dev -->
-          <div v-if="spreadResult === 'success'" class="spread-success spread-success--animate">
-            <div i-ph-shooting-star-duotone class="spread-success-icon" />
-            <span>Midnight theme unlocked</span>
-          </div>
-          <button
-            v-else-if="spreadResult === 'pending'"
-            class="spread-btn spread-btn--confirm"
-            @click="confirmShare"
-          >
-            <div i-ph-check-circle class="spread-btn-icon" />
-            Did you share it? Tap to unlock
-          </button>
-          <button
-            v-else
-            class="spread-btn"
-            :disabled="spreading"
-            @click="spreadTheWord"
-          >
-            <div i-ph-paper-plane-tilt class="spread-btn-icon" />
-            {{ spreading ? 'Preparing card…' : spreadResult === 'ready' ? 'Share prepared card' : 'Share Today\'s Bird' }}
-          </button>
           <p v-if="spreadResult === 'error'" class="spread-feedback" role="alert">
             Couldn’t prepare today’s card. Try again.
           </p>
@@ -284,24 +271,23 @@ async function spreadTheWord() {
                 Could not clear saved bird data. Try again.
               </p>
             </div>
+            <button
+              type="button"
+              class="settings-card-action settings-card-action--cache"
+              :disabled="clearing || !cacheSize"
+              @click="clearCache"
+            >
+              {{ clearing ? 'Clearing…' : 'Clear saved data' }}
+            </button>
           </div>
-          <button
-            class="spread-btn cache-btn"
-            :disabled="clearing || !cacheSize"
-            @click="clearCache"
-          >
-            <div i-ph-arrows-clockwise class="spread-btn-icon" :class="{ 'cache-btn-spinning': clearing }" />
-            {{ clearing ? 'Clearing…' : 'Clear saved data' }}
-          </button>
         </div>
       </section>
 
-      <details class="settings-about" :open="!isPhone">
-        <summary class="settings-section-title">
+      <section class="settings-section" aria-labelledby="settings-about-title">
+        <h2 id="settings-about-title" class="settings-section-title">
           <span i-ph-info-duotone class="settings-section-icon" aria-hidden="true" />
           About
-          <span i-ph-caret-down class="settings-about-caret" aria-hidden="true" />
-        </summary>
+        </h2>
         <div class="settings-card">
           <div class="settings-row">
             <span class="settings-row-label">App</span>
@@ -333,7 +319,7 @@ async function spreadTheWord() {
             </span>
           </a>
         </div>
-      </details>
+      </section>
     </div>
     <footer class="settings-footer">
       © 2025–{{ copyrightYear }} FeatherBase

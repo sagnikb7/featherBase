@@ -2,45 +2,14 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { readFile } from 'fs/promises';
-import mongoose from 'mongoose';
+import { parseCatalogNumbers } from './catalogNumbers.js';
+import { requireMongoURI, runCatalogScript } from './catalogScript.js';
 import birdBasicModel from '#models/birdBasicModel.js';
 import { generateMD5Hash } from '#utils/common.js';
 
 const BATCH_SIZE = 10;
 
 const BirdSchema = birdBasicModel;
-
-function parseInput(raw) {
-  if (!raw) throw new Error('No input provided. Pass a range ("34-67") or array ("[23,56,67]").');
-
-  const trimmed = raw.trim();
-
-  const rangeMatch = trimmed.match(/^(\d+)-(\d+)$/);
-  if (rangeMatch) {
-    const left = parseInt(rangeMatch[1], 10);
-    const right = parseInt(rangeMatch[2], 10);
-    if (left >= right) throw new Error(`Invalid range "${trimmed}": left must be less than right.`);
-    if (left < 1) throw new Error(`Invalid range "${trimmed}": values must be positive integers.`);
-    const result = [];
-    for (let i = left; i <= right; i += 1) result.push(i);
-    return result;
-  }
-
-  if (trimmed.startsWith('[')) {
-    let parsed;
-    try { parsed = JSON.parse(trimmed); } catch {
-      throw new Error(`Invalid array format: "${trimmed}". Example: "[23,56,67]"`);
-    }
-    if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('Array must have at least one element.');
-    for (const item of parsed) {
-      if (!Number.isInteger(item) || item < 1)
-        throw new Error(`Invalid file number "${item}": must be a positive integer.`);
-    }
-    return [...new Set(parsed)].sort((a, b) => a - b);
-  }
-
-  throw new Error(`Unrecognised input: "${trimmed}". Use a range ("34-67") or array ("[23,56,67]").`);
-}
 
 const makeArray = (rawText) => {
   const a = rawText.split(',')
@@ -105,15 +74,11 @@ export default insertBirds;
 // ESM equivalent of `require.main === module` — only runs when executed directly,
 // not when imported by another module (e.g. a future re-enable in routes/index.js).
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const mongoURI = process.env.MONGO_DB;
-  if (!mongoURI) {
-    console.error('[error] MONGO_DB environment variable is not set.');
-    process.exit(1);
-  }
+  const mongoURI = requireMongoURI();
 
   let fileNumbers;
   try {
-    fileNumbers = parseInput(process.argv[2]);
+    fileNumbers = parseCatalogNumbers(process.argv[2]);
   } catch (err) {
     console.error(`[error] ${err.message}`);
     process.exit(1);
@@ -121,17 +86,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 
   console.log(`File batches to insert: ${fileNumbers.join(', ')}`);
 
-  mongoose.connect(mongoURI, { serverSelectionTimeoutMS: 30_000 })
-    .then(() => {
-      console.log('MongoDB connected');
-      return insertBirds(fileNumbers);
-    })
-    .then(() => {
-      console.log('Done.');
-      return mongoose.disconnect();
-    })
-    .catch((err) => {
-      console.error('[fatal]', err);
-      mongoose.disconnect().finally(() => process.exit(1));
-    });
+  await runCatalogScript(mongoURI, async () => {
+    await insertBirds(fileNumbers);
+    console.log('Done.');
+  });
 }
