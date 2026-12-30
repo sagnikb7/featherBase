@@ -6,7 +6,7 @@
 - Redesigned species details and share cards with catalog badges, conservation explanations, and rarity colors. Added a five-step size scale beside the recorded measurements.
 - Fit whole photos in a 4:3 phone gallery and separated photo controls from numbered species navigation. At the bottom of a mobile detail page, swipe up again or tap to open the next species.
 - Added mobile search hints for common names, scientific names, catalog numbers, and taxonomy.
-- Simplified the Bird of the Day card and added mobile previews to the README.
+- Simplified the Bird of the Day card and flattened Field Index rows with straight separators. Added mobile previews to the README.
 
 ## 0.3.2
 

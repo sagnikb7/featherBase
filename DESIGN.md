@@ -46,7 +46,7 @@ Use Newsreader for bird names and editorial headings, Manrope for interface text
 
 The masthead pairs the ivory bird mark with an upright Newsreader wordmark. Set “featherBase” in one weight and color. The subtitle, “Birds of the Indian Subcontinent,” uses the same Manrope style as other supporting text. On desktop, fit the two text lines beside the 44px mark in the top bar and retain the homepage heading for screen readers.
 
-**Bird of the Day (BOTD):** the API chooses from existing serials by UTC date. The homepage card pairs a real photograph with the common name, catalog number, and a single species link. Show the scientific name in the species guide. Use a borderless raised surface with rounded corners. A record without a usable image gets the same treatment without the photo column. The loading placeholder uses the same surface and proportions with static blocks.
+**Bird of the Day (BOTD):** the API chooses from existing serials by UTC date. The homepage card pairs a photograph with the common name, catalog number, and a single species link. Show the scientific name in the species guide. Use a borderless raised surface and a plain text label. The edge-to-edge photograph and the common name carry the hierarchy. A record without a usable image gets the same treatment without the photo column. The loading placeholder uses the same surface and proportions with static blocks.
 
 **Group chips:** up to 8, seeded-shuffled daily using `seededShuffle()` (LCG with `todaySeed`). Each chip shows the group name and bird count. Consistent order within a day; rotates overnight without being random per visit.
 
@@ -54,7 +54,7 @@ Group names and counts share a baseline and typeface. Counts use smaller tabular
 
 ### 3.2 Bird list and search rows
 
-The field index and search dropdown share `BirdListRow.vue`. Rows keep their dividers and position through interaction. A quiet surface change shows hover and press. Keyboard focus adds a strong inset ring and underlines the common name. The visible trailing caret indicates a detail destination at rest. The taxonomy label uses theme text with a small optional group color dot.
+The field index and search dropdown share `BirdListRow.vue`. Use flat rows with straight separators only between entries. Inset the field-index rules to the content and start both desktop columns without a rule. A quiet surface change shows hover and press without shifting the row. Keyboard focus adds a strong inset ring and underlines the common name. The visible trailing caret indicates a detail destination at rest. The taxonomy label uses theme text with a small optional group color dot.
 
 Give the catalog number a compact rectangular badge in DM Mono. It spans the height of the adjacent name and supporting line. At 640px and below, show the taxonomy label beneath the common name and allow long names to wrap. Wider layouts show the scientific name beneath the common name.
 
