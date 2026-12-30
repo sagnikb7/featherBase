@@ -1,5 +1,4 @@
-import { formatBirdSize, formatSerial } from './format'
-import { getIucnStatusLabel } from './iucn'
+import { formatSerial } from './format'
 import { RARITY_TINT_PERCENT, getRarity } from './rarity'
 import type { Bird } from '~/types/common'
 
@@ -9,10 +8,10 @@ const HEIGHT = 880
 const SCALE = 2
 const GUTTER = 28
 const CONTENT_WIDTH = WIDTH - GUTTER * 2
-const MASTHEAD_HEIGHT = 62
-const PHOTO_HEIGHT = 400
-const NAME_BASELINE = MASTHEAD_HEIGHT + PHOTO_HEIGHT + 52
-const FOOTER_TOP = 822
+const PHOTO_TOP = 82
+const PHOTO_HEIGHT = 548
+const NAME_BASELINE = 684
+const FOOTER_TOP = 812
 const NAME_FONT = '600 48px Newsreader, Georgia, serif'
 const SCIENTIFIC_NAME_FONT = 'italic 400 24px Newsreader, Georgia, serif'
 const LABEL_FONT = '600 17px Manrope, sans-serif'
@@ -23,12 +22,12 @@ const SERIAL_FONT = '500 20px "DM Mono", monospace'
 const PALETTE = {
   paper: '#f5f3ec',
   forest: '#12392d',
-  mastheadText: '#fffefa',
   ink: '#17261f',
   muted: '#354a40',
   accent: '#17503d',
   divider: '#d3dbd0',
-  photoSurface: '#e1e8dd',
+  photoSurface: '#20382f',
+  inset: '#fffefa',
 }
 
 function loadImg(src: string): Promise<HTMLImageElement> {
@@ -70,19 +69,19 @@ function rule(ctx: CanvasRenderingContext2D, y: number) {
 async function drawPhoto(ctx: CanvasRenderingContext2D, imageUrl: string) {
   ctx.save()
   ctx.fillStyle = PALETTE.photoSurface
-  ctx.fillRect(0, MASTHEAD_HEIGHT, WIDTH, PHOTO_HEIGHT)
+  ctx.fillRect(GUTTER, PHOTO_TOP, CONTENT_WIDTH, PHOTO_HEIGHT)
 
   if (imageUrl) {
     const paths = [imageUrl, `/v1.0/birds/image-proxy?url=${encodeURIComponent(imageUrl)}`]
     for (const path of paths) {
       try {
         const img = await loadImg(path)
-        const scale = Math.min(img.naturalWidth / WIDTH, img.naturalHeight / PHOTO_HEIGHT)
-        const width = WIDTH * scale
-        const height = PHOTO_HEIGHT * scale
-        const x = (img.naturalWidth - width) / 2
-        const y = (img.naturalHeight - height) / 2
-        ctx.drawImage(img, x, y, width, height, 0, MASTHEAD_HEIGHT, WIDTH, PHOTO_HEIGHT)
+        const scale = Math.min(CONTENT_WIDTH / img.naturalWidth, PHOTO_HEIGHT / img.naturalHeight)
+        const width = img.naturalWidth * scale
+        const height = img.naturalHeight * scale
+        const x = (WIDTH - width) / 2
+        const y = PHOTO_TOP + (PHOTO_HEIGHT - height) / 2
+        ctx.drawImage(img, x, y, width, height)
         ctx.restore()
         return
       }
@@ -93,18 +92,17 @@ async function drawPhoto(ctx: CanvasRenderingContext2D, imageUrl: string) {
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.font = VALUE_FONT
-  ctx.fillStyle = PALETTE.muted
-  ctx.fillText('No photo available', WIDTH / 2, MASTHEAD_HEIGHT + PHOTO_HEIGHT / 2)
+  ctx.fillStyle = PALETTE.inset
+  ctx.fillText('No photo available', WIDTH / 2, PHOTO_TOP + PHOTO_HEIGHT / 2)
   ctx.restore()
 }
 
 function drawMasthead(ctx: CanvasRenderingContext2D, bird: Bird, botd: boolean) {
-  const baseline = 39
+  const baseline = 52
   ctx.fillStyle = PALETTE.forest
-  ctx.fillRect(0, 0, WIDTH, MASTHEAD_HEIGHT)
-  ctx.fillStyle = PALETTE.mastheadText
   ctx.font = '600 29px Newsreader, Georgia, serif'
   ctx.fillText('FeatherBase', GUTTER, baseline)
+  rule(ctx, 66)
 
   ctx.textAlign = 'right'
   ctx.font = SERIAL_FONT
@@ -128,46 +126,6 @@ function drawIdentity(ctx: CanvasRenderingContext2D, bird: Bird) {
   ctx.font = SCIENTIFIC_NAME_FONT
   ctx.fillStyle = PALETTE.muted
   ctx.fillText(ellipsis(ctx, bird.scientificName, CONTENT_WIDTH), GUTTER, lastNameBaseline + 31)
-
-  const statusLabel = getIucnStatusLabel(bird.iucnStatus)
-  const status = statusLabel ? `${bird.iucnStatus} ${statusLabel}` : ''
-  const metaBaseline = lastNameBaseline + 65
-  ctx.font = LABEL_FONT
-  const statusWidth = status ? ctx.measureText(status).width + 20 : 0
-  ctx.fillText(ellipsis(ctx, bird.commonGroup, CONTENT_WIDTH - statusWidth), GUTTER, metaBaseline)
-  if (status) {
-    ctx.textAlign = 'right'
-    ctx.fillStyle = PALETTE.accent
-    ctx.fillText(status, WIDTH - GUTTER, metaBaseline)
-    ctx.textAlign = 'left'
-  }
-
-  rule(ctx, metaBaseline + 18)
-  return Math.max(613, metaBaseline + 42)
-}
-
-function drawFacts(ctx: CanvasRenderingContext2D, bird: Bird, top: number) {
-  const bestSeenAt = Array.isArray(bird.bestSeenAt) ? bird.bestSeenAt.join(', ') : bird.bestSeenAt
-  const size = formatBirdSize(bird.size, bird.lengthCm, bird.sizeRange)
-  const facts = [
-    ['Habitat', bird.habitat?.join(', ')],
-    ['Size', [size.label, size.length].filter(Boolean).join(' · ')],
-    ['Diet', bird.diet?.join(', ')],
-    ['Best seen at', bestSeenAt],
-  ].filter(([, value]) => value)
-  const gap = 28
-  const width = (CONTENT_WIDTH - gap) / 2
-
-  facts.forEach(([label, value], index) => {
-    const x = GUTTER + (index % 2) * (width + gap)
-    const y = top + Math.floor(index / 2) * 78
-    ctx.font = LABEL_FONT
-    ctx.fillStyle = PALETTE.muted
-    ctx.fillText(label, x, y)
-    ctx.font = VALUE_FONT
-    ctx.fillStyle = PALETTE.ink
-    twoLines(ctx, value, width).forEach((line, row) => ctx.fillText(line, x, y + 26 + row * 23))
-  })
 }
 
 export async function generateCard(bird: Bird, imageUrl: string, botd = false): Promise<Blob> {
@@ -190,7 +148,7 @@ export async function generateCard(bird: Bird, imageUrl: string, botd = false): 
   ctx.textBaseline = 'alphabetic'
   ctx.textAlign = 'left'
   drawMasthead(ctx, bird, botd)
-  drawFacts(ctx, bird, drawIdentity(ctx, bird))
+  drawIdentity(ctx, bird)
 
   rule(ctx, FOOTER_TOP)
   const rarity = getRarity(bird.rarity)
@@ -210,7 +168,7 @@ export async function generateCard(bird: Bird, imageUrl: string, botd = false): 
   ctx.fillText(rarity.label, GUTTER + 23, 856)
   ctx.textAlign = 'right'
   ctx.fillStyle = PALETTE.accent
-  ctx.fillText(APP_URL, WIDTH - GUTTER, 856)
+  ctx.fillText(`${APP_URL}/bird/${bird.serialNumber}`, WIDTH - GUTTER, 856)
 
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
@@ -227,30 +185,39 @@ export async function prepareBirdCard(bird: Bird, imageUrl: string, botd = false
   const file = new File([blob], `featherbase-${bird.serialNumber}.png`, { type: 'image/png' })
   return {
     title: `${bird.name} — FeatherBase`,
-    text: `Check out ${bird.name} on FeatherBase`,
+    text: botd ? `Today’s bird on FeatherBase: ${bird.name}` : `Meet the ${bird.name} on FeatherBase`,
     url: `https://${APP_URL}/bird/${bird.serialNumber}`,
     files: [file],
   }
 }
 
-export async function sharePreparedBirdCard(card: Awaited<ReturnType<typeof prepareBirdCard>>, deferNative = false) {
-  if (typeof navigator.share === 'function' && navigator.canShare?.({ files: card.files })) {
-    if (deferNative && navigator.userActivation?.isActive === false)
-      return 'ready'
+export async function sharePreparedBirdCard(card: Awaited<ReturnType<typeof prepareBirdCard>>) {
+  if (navigator.userActivation?.isActive === false)
+    return 'ready'
 
+  const text = `${card.text}\n${card.url}`
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(text)}`
+  const payload = { title: card.title, text, files: card.files }
+  if (typeof navigator.share === 'function' && navigator.canShare?.(payload)) {
     try {
-      await navigator.share(card)
+      await navigator.share(payload)
       return 'shared'
     }
     catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError')
         return 'cancelled'
-      if (deferNative && error instanceof DOMException && error.name === 'NotAllowedError')
+      if (error instanceof DOMException && error.name === 'NotAllowedError')
         return 'ready'
-      // Browsers that reject native sharing can still save a PNG.
+      window.location.assign(whatsappUrl)
+      return 'whatsapp'
     }
   }
 
+  window.open(whatsappUrl, '_blank', 'noopener,noreferrer')
+  return 'whatsapp'
+}
+
+export function saveBirdCard(card: Awaited<ReturnType<typeof prepareBirdCard>>) {
   const [file] = card.files
   const url = URL.createObjectURL(file)
   const link = document.createElement('a')
@@ -260,9 +227,4 @@ export async function sharePreparedBirdCard(card: Awaited<ReturnType<typeof prep
   link.click()
   link.remove()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
-  return 'downloaded'
-}
-
-export async function shareBirdCard(bird: Bird, imageUrl: string, botd = false) {
-  return sharePreparedBirdCard(await prepareBirdCard(bird, imageUrl, botd))
 }

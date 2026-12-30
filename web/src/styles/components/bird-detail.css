@@ -289,6 +289,11 @@
 }
 
 /* ── Status badges ── */
+.bird-share-note {
+  color: var(--color-text-faint);
+  font-size: var(--text-xs);
+}
+
 .iucn-chip,
 .rarity-chip,
 .unverified-chip,

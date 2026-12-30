@@ -3,7 +3,7 @@ import type { Theme } from '~/composables'
 import { fetchDailyBird, fireUnlockConfetti, unlockMidnight, usePwaInstall } from '~/composables'
 import { birdImageUrl } from '~/composables/birdImageUrl'
 import { setTheme, settings } from '~/composables/settings'
-import { prepareBirdCard, sharePreparedBirdCard } from '~/composables/shareCard'
+import { prepareBirdCard, saveBirdCard, sharePreparedBirdCard } from '~/composables/shareCard'
 
 const { showInstallCard, isIOS, installApp } = usePwaInstall()
 const appVersion: string = import.meta.env.VITE_APP_VERSION
@@ -19,6 +19,7 @@ const midnightOption = { value: 'midnight' as Theme, label: 'Midnight', descript
 
 const spreading = ref(false)
 const spreadResult = ref<'idle' | 'ready' | 'pending' | 'success' | 'error'>('idle')
+const whatsappCard = shallowRef<Awaited<ReturnType<typeof prepareBirdCard>>>()
 let preparedDay = ''
 let preparedCard: ReturnType<typeof prepareBirdCard> | undefined
 
@@ -110,13 +111,15 @@ function getPreparedDailyCard() {
 async function spreadTheWord() {
   if (spreading.value)
     return
-  const alreadyPrepared = spreadResult.value === 'ready'
   spreading.value = true
   spreadResult.value = 'idle'
+  whatsappCard.value = undefined
   try {
     const card = await getPreparedDailyCard()
     // If preparation outlasts the click, the ready state provides a fresh gesture.
-    const result = await sharePreparedBirdCard(card, !alreadyPrepared)
+    const result = await sharePreparedBirdCard(card)
+    if (result === 'whatsapp')
+      whatsappCard.value = card
     if (result === 'ready')
       spreadResult.value = 'ready'
     else if (result !== 'cancelled')
@@ -191,31 +194,36 @@ async function spreadTheWord() {
             </div>
             <div class="spread-text">
               <p class="spread-title">
-                Spread the Word
+                Bird of the Day
               </p>
               <p class="spread-desc">
-                Share today’s bird to unlock <strong>Midnight</strong>.
+                Share it to unlock <strong>Midnight</strong>.
               </p>
             </div>
             <button
-              v-if="spreadResult === 'pending'"
-              type="button"
-              class="settings-card-action settings-card-action--confirm"
-              @click="confirmShare"
-            >
-              Did you share it? Tap to unlock
-            </button>
-            <button
-              v-else
               type="button"
               class="settings-card-action"
               :disabled="spreading"
+              :aria-label="spreading ? 'Preparing card' : 'Share today’s bird'"
+              title="Share today’s bird"
               @click="spreadTheWord"
             >
-              {{ spreading ? 'Preparing card…' : spreadResult === 'ready' ? 'Share prepared card' : 'Share Today\'s Bird' }}
+              <span v-if="spreading" i-ph-hourglass-simple aria-hidden="true" />
+              <span v-else i-ph-export-bold aria-hidden="true" />
             </button>
           </div>
 
+          <p v-if="spreadResult === 'ready'" class="settings-card-note" role="status">
+            Card ready. Tap Share again.
+          </p>
+          <div v-if="spreadResult === 'pending'" class="settings-card-note">
+            <button type="button" class="share-text-action" @click="confirmShare">
+              I shared it · Unlock Midnight
+            </button>
+            <button v-if="whatsappCard" type="button" class="share-text-action" @click="saveBirdCard(whatsappCard)">
+              Save image
+            </button>
+          </div>
           <p v-if="spreadResult === 'error'" class="spread-feedback" role="alert">
             Couldn’t prepare today’s card. Try again.
           </p>
@@ -259,25 +267,28 @@ async function spreadTheWord() {
             </div>
             <div class="spread-text">
               <p class="spread-title">
-                Saved bird data
+                Offline catalog
               </p>
               <p class="spread-desc">
-                Catalog records available offline.
+                Saved species for offline browsing.
               </p>
               <p v-if="cacheSize" class="cache-size-label">
                 {{ cacheSize }} cached
               </p>
               <p v-if="cacheClearFailed" class="spread-desc" role="status">
-                Could not clear saved bird data. Try again.
+                Couldn’t clear offline data. Try again.
               </p>
             </div>
             <button
               type="button"
-              class="settings-card-action settings-card-action--cache"
+              class="settings-card-action"
+              :aria-label="clearing ? 'Clearing offline data' : 'Clear offline data'"
+              title="Clear offline data"
               :disabled="clearing || !cacheSize"
               @click="clearCache"
             >
-              {{ clearing ? 'Clearing…' : 'Clear saved data' }}
+              <span v-if="clearing" i-ph-hourglass-simple aria-hidden="true" />
+              <span v-else i-ph-trash-bold aria-hidden="true" />
             </button>
           </div>
         </div>

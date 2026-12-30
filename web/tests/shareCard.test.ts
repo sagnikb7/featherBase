@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { generateCard, sharePreparedBirdCard } from '../src/composables/shareCard'
+import { generateCard, prepareBirdCard, saveBirdCard, sharePreparedBirdCard } from '../src/composables/shareCard'
 import type { Bird } from '../src/types/common'
 
 function cardData() {
@@ -25,12 +25,16 @@ describe('sharing a prepared bird card', () => {
     vi.stubGlobal('navigator', { share, canShare: () => true, userActivation })
     const card = cardData()
 
-    expect(await sharePreparedBirdCard(card, true)).toBe('ready')
+    expect(await sharePreparedBirdCard(card)).toBe('ready')
     expect(share).not.toHaveBeenCalled()
 
     userActivation.isActive = true
     expect(await sharePreparedBirdCard(card)).toBe('shared')
-    expect(share).toHaveBeenCalledWith(card)
+    expect(share).toHaveBeenCalledWith({
+      title: card.title,
+      text: `${card.text}\n${card.url}`,
+      files: card.files,
+    })
   })
 
   it('lets the user retry after cancelling the native share sheet', async () => {
@@ -39,7 +43,18 @@ describe('sharing a prepared bird card', () => {
     expect(await sharePreparedBirdCard(cardData())).toBe('cancelled')
   })
 
-  it('downloads on the first action when sharing files is unsupported', async () => {
+  it('opens WhatsApp with a caption and species URL when file sharing is unsupported', async () => {
+    vi.stubGlobal('navigator', { canShare: () => false })
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    const card = cardData()
+
+    expect(await sharePreparedBirdCard(card)).toBe('whatsapp')
+    const [url, target, features] = open.mock.calls[0]
+    expect(url).toBe(`https://wa.me/?text=${encodeURIComponent(`${card.text}\n${card.url}`)}`)
+    expect([target, features]).toEqual(['_blank', 'noopener,noreferrer'])
+  })
+
+  it('saves the PNG on a separate action', () => {
     vi.useFakeTimers()
     vi.stubGlobal('navigator', { canShare: () => false })
     const createObjectURL = vi.fn().mockReturnValue('blob:card')
@@ -51,7 +66,7 @@ describe('sharing a prepared bird card', () => {
     })
     const card = cardData()
 
-    expect(await sharePreparedBirdCard(card, true)).toBe('downloaded')
+    saveBirdCard(card)
     expect(createObjectURL).toHaveBeenCalledWith(card.files[0])
     expect(downloadedName).toBe(card.files[0].name)
     expect(revokeObjectURL).not.toHaveBeenCalled()
@@ -82,7 +97,18 @@ function mockCardCanvas() {
   return context
 }
 
-it('keeps a long name, conservation status, and facts above the card footer', async () => {
+it('prepares a caption, a direct species link, and a named image', async () => {
+  mockCardCanvas()
+  const bird = { name: 'Bar-headed Goose', scientificName: 'Anser indicus', serialNumber: 4 } as Bird
+  const card = await prepareBirdCard(bird, '', true)
+
+  expect(card.text).toBe('Today’s bird on FeatherBase: Bar-headed Goose')
+  expect(card.url).toBe('https://featherbase.netlify.app/bird/4')
+  expect(card.files[0].name).toBe('featherbase-4.png')
+  expect(card.files[0].type).toBe('image/png')
+})
+
+it('keeps long names above the footer and leaves detailed facts on the species page', async () => {
   const context = mockCardCanvas()
   const bird = {
     name: 'A deliberately long species name for checking two lines of card text',
@@ -99,28 +125,21 @@ it('keeps a long name, conservation status, and facts above the card footer', as
   } as Bird
   const blob = await generateCard(bird, '', true)
   expect(blob.type).toBe('image/png')
-  expect(context.fillText).toHaveBeenCalledWith('FeatherBase', 28, 39)
-  expect(context.fillText).toHaveBeenCalledWith('0001', 602, 39)
-  expect(context.fillText).toHaveBeenCalledWith('No photo available', expect.any(Number), expect.any(Number))
-  expect(context.fillText).toHaveBeenCalledWith('LC Least Concern', expect.any(Number), expect.any(Number))
-  expect(context.fillText).toHaveBeenCalledWith('Bird of the Day', expect.any(Number), expect.any(Number))
-  const titleLines = context.fillText.mock.calls.filter(([, , y]) => y === 514 || y === 559)
+  const labels = context.fillText.mock.calls.map(([label]) => label)
+  expect(labels).toEqual(expect.arrayContaining(['FeatherBase', '0001', 'Bird of the Day', 'No photo available', 'Dendrocygna bicolor']))
+  expect(labels).toContain('featherbase.netlify.app/bird/1')
+  expect(labels).not.toContain('Habitat')
+  expect(labels).not.toContain('Diet')
+  const titleLines = context.fillText.mock.calls.filter(([, , y]) => y === 684 || y === 729)
+  const scientificName = context.fillText.mock.calls.find(([text]) => text === bird.scientificName)!
   expect(titleLines).toHaveLength(2)
-  const [habitat, size, diet, locations] = ['Habitat', 'Size', 'Diet', 'Best seen at']
-    .map(label => context.fillText.mock.calls.find(([text]) => text === label)!)
-  expect(habitat[2]).toBe(size[2])
-  expect(habitat[1]).toBeLessThan(size[1])
-  expect(diet[2]).toBeGreaterThan(habitat[2])
-  const locationLines = context.fillText.mock.calls.filter(([, x, y]) => x === locations[1] && y > locations[2] && y < 822)
-  expect(locationLines).toHaveLength(2)
-  expect(locationLines[0][0]).toContain('Kumarakom')
-  expect(locationLines[1][0]).toContain('Sanctuary')
+  expect(scientificName[2]).toBeLessThan(812)
 })
 
 it.each([
-  { width: 630, height: 600, crop: [0, 100, 630, 400] },
-  { width: 830, height: 400, crop: [100, 0, 630, 400] },
-])('fills the photo panel for an image sized $width × $height', async ({ width, height, crop }) => {
+  { width: 630, height: 900 },
+  { width: 830, height: 400 },
+])('fits the entire photo for an image sized $width × $height', async ({ width, height }) => {
   const context = mockCardCanvas()
   vi.stubGlobal('Image', class {
     naturalWidth = width
@@ -137,5 +156,11 @@ it.each([
   await generateCard(bird, '/fixture.jpg')
 
   expect(context.drawImage).toHaveBeenCalledTimes(1)
-  expect(context.drawImage).toHaveBeenCalledWith(expect.any(Object), ...crop, 0, 62, 630, 400)
+  const [, x, y, drawnWidth, drawnHeight] = context.drawImage.mock.calls[0]
+  expect(context.drawImage.mock.calls[0]).toHaveLength(5)
+  expect(drawnWidth / drawnHeight).toBeCloseTo(width / height)
+  expect(x).toBeGreaterThanOrEqual(28)
+  expect(y).toBeGreaterThanOrEqual(82)
+  expect(x + drawnWidth).toBeLessThanOrEqual(602)
+  expect(y + drawnHeight).toBeLessThanOrEqual(630)
 })

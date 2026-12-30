@@ -55,6 +55,14 @@ body {
   outline-offset: 3px;
 }
 
+.share-text-action {
+  min-height: 44px;
+  color: var(--color-accent);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
 /* ── App Shell ── */
 .app-shell {
   --desktop-gutter: clamp(20px, 2.5vw, 48px);

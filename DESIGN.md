@@ -139,9 +139,9 @@ Route `/settings`. Layout uses a centered column up to 720px on smaller screens 
 
 On phones, use compact spacing and omit the page subtitle. About is always visible. Settings cards use raised surfaces. The active theme uses a tinted surface, an inset accent outline, and accent ink for the icon and label.
 
-**Theme picker:** 3-column grid for light/dark/auto. Midnight is a full-width row (`grid-column: 1 / -1`) and appears after the user completes the “Spread the Word” action.
+**Theme picker:** 3-column grid for light/dark/auto. Midnight is a full-width row (`grid-column: 1 / -1`) and appears after the user completes the Bird of the Day share action.
 
-**Spread the Word card:** Settings prepares the daily card on open. A ready card shares on the click. If a slow generation outlasts the original click, “Share prepared card” provides a fresh gesture. Browsers without file sharing save a PNG. After sharing or saving, the user can confirm to unlock Midnight.
+**Bird of the Day and Offline catalog:** Use matching 44px icon buttons in the right column. Settings prepares the daily card on open. If preparation outlasts the first tap, show a short prompt for a fresh share gesture. The user confirms they shared the bird to unlock Midnight.
 
 The copyright footer follows the Settings content and sits at the bottom of short pages. Its closing year follows the current calendar year.
 
@@ -196,8 +196,6 @@ Use the theme accent for a two-pixel keyboard focus outline. Place the outline i
 
 The exported card uses the Light theme’s warm paper, forest ink, and soft dividers across all app themes. It is a field-guide entry that can travel outside the app.
 
-- Render a 630 × 880 CSS pixel layout as a 1260 × 1760 PNG. Place the FeatherBase name and catalog number in a forest masthead. Fill the photo area edge to edge with a centered crop. Use a plain labeled fallback when the photo is missing.
-- Keep the catalog number in DM Mono, the common name in Newsreader on up to two lines, and the scientific name in italic Newsreader. Use Manrope for the group, conservation status, and facts.
-- Record Habitat, Size, Diet, and Best seen at in two columns when available. Let each value wrap to two lines. For birds with a measured length, prefer it to the legacy range. Keep conservation legible even when a long group name needs truncation.
-- Show rarity as a tinted badge using the same Light theme colors as the app. Use a single Bird of the Day label where applicable. Keep the FeatherBase URL in the footer.
-- Generate with Canvas and share the PNG through the native share sheet where supported. Keep the download fallback. Preview the exported file at full size and at phone width.
+- Render a 630 × 880 CSS pixel layout as a 1260 × 1760 PNG. Place the FeatherBase wordmark and catalog number above an inset forest mat. Fit the entire source photo inside it at its original aspect ratio, and use a plain labeled fallback when the photo is missing.
+- Set the common name on up to two lines in Newsreader and the scientific name in italic Newsreader. Keep rarity and the FeatherBase URL in the footer. Leave detailed facts on the linked species page.
+- Share the PNG through the native share sheet when supported, with a caption and a species link. Otherwise open WhatsApp with the caption and link, and provide a separate image download action for manual attachment.

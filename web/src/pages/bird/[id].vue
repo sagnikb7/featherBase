@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import type { BirdDirection, BirdNavigationStatus } from '~/composables/birdDetail'
 import type { Bird, Image } from '~/types/common'
-import { getRarity, groupColor, isBotd, shareBirdCard, useIucnStatus } from '~/composables'
+import { getRarity, groupColor, isBotd, useIucnStatus } from '~/composables'
 import BirdImage from '~/components/BirdImage.vue'
 import SerialBadge from '~/components/SerialBadge.vue'
 import { birdLocationLinks, fetchBirdDetail, prepareAdjacentBird, resolveBirdNeighbors, takePreparedBird } from '~/composables/birdDetail'
 import { birdImageUrl } from '~/composables/birdImageUrl'
 import { formatBirdSize, formatSerial } from '~/composables/format'
 import { RARITY_TINT_PERCENT } from '~/composables/rarity'
+import { prepareBirdCard, saveBirdCard, sharePreparedBirdCard } from '~/composables/shareCard'
 
 const route = useRoute()
 const router = useRouter()
@@ -34,6 +35,9 @@ const loading = ref(true)
 const { iucnStatus, iucnStatusLabel, iucnStatusExplanation, iucnChipClass } = useIucnStatus(currentBird)
 const rarity = computed(() => currentBird.value?.rarity ? getRarity(currentBird.value.rarity) : null)
 const sharing = ref(false)
+const shareNotice = ref('')
+const whatsappCard = shallowRef<Awaited<ReturnType<typeof prepareBirdCard>>>()
+let preparedShare: Awaited<ReturnType<typeof prepareBirdCard>> | undefined
 const primaryBadges = ref<HTMLElement | null>(null)
 const conservationOpen = ref(false)
 
@@ -67,13 +71,35 @@ const currentImageUrl = computed(() => {
   return img ? birdImageUrl(img) : ''
 })
 
+watch([activeImage, routeBirdId], () => {
+  preparedShare = undefined
+  shareNotice.value = ''
+  whatsappCard.value = undefined
+})
+
 async function share() {
-  if (!currentBird.value || sharing.value)
+  const bird = currentBird.value
+  if (!bird || sharing.value)
     return
 
+  const photo = currentImageUrl.value
   sharing.value = true
+  shareNotice.value = ''
+  whatsappCard.value = undefined
   try {
-    await shareBirdCard(currentBird.value, currentImageUrl.value, isBotd(currentBird.value.serialNumber))
+    const card = preparedShare ?? await prepareBirdCard(bird, photo, isBotd(bird.serialNumber))
+    if (pageRequest.signal.aborted || currentImageUrl.value !== photo)
+      return
+
+    preparedShare = card
+    const result = await sharePreparedBirdCard(card)
+    if (result === 'ready')
+      shareNotice.value = 'Card ready. Tap Share again.'
+    else if (result === 'whatsapp')
+      whatsappCard.value = card
+  }
+  catch {
+    shareNotice.value = 'Couldn’t prepare the card. Try again.'
   }
   finally {
     sharing.value = false
@@ -316,6 +342,13 @@ void getBirdData(routeBirdId.value)
             <span v-else i-ph-export-bold class="bird-share-cta-icon" aria-hidden="true" />
           </button>
         </div>
+
+        <p v-if="shareNotice" class="bird-share-note" role="status">
+          {{ shareNotice }}
+        </p>
+        <button v-if="whatsappCard" type="button" class="share-text-action" @click="saveBirdCard(whatsappCard)">
+          Save card image
+        </button>
 
         <div class="bird-badges">
           <div ref="primaryBadges" class="bird-badges-primary" @keydown.esc="closeConservationDetails">
