@@ -6,6 +6,7 @@
 export {}
 declare global {
   const EffectScope: typeof import('vue')['EffectScope']
+  const RARITY_TINT_PERCENT: typeof import('./src/composables/rarity')['RARITY_TINT_PERCENT']
   const asyncComputed: typeof import('@vueuse/core')['asyncComputed']
   const autoResetRef: typeof import('@vueuse/core')['autoResetRef']
   const baseUrl: typeof import('./src/composables/index')['baseUrl']
@@ -34,14 +35,16 @@ declare global {
   const eagerComputed: typeof import('@vueuse/core')['eagerComputed']
   const effectScope: typeof import('vue')['effectScope']
   const extendRef: typeof import('@vueuse/core')['extendRef']
+  const fetchBirdDetail: typeof import('./src/composables/birdDetail')['fetchBirdDetail']
   const fetchDailyBird: typeof import('./src/composables/botd')['fetchDailyBird']
   const fireUnlockConfetti: typeof import('./src/composables/confetti')['fireUnlockConfetti']
+  const formatBirdSize: typeof import('./src/composables/format')['formatBirdSize']
   const formatSerial: typeof import('./src/composables/format')['formatSerial']
   const generateCard: typeof import('./src/composables/shareCard')['generateCard']
   const getCurrentInstance: typeof import('vue')['getCurrentInstance']
   const getCurrentScope: typeof import('vue')['getCurrentScope']
+  const getIucnStatusLabel: typeof import('./src/composables/iucn')['getIucnStatusLabel']
   const getRarity: typeof import('./src/composables/rarity')['getRarity']
-  const getRarityDark: typeof import('./src/composables/rarity')['getRarityDark']
   const groupColor: typeof import('./src/composables/groupColor')['groupColor']
   const h: typeof import('vue')['h']
   const ignorableWatch: typeof import('@vueuse/core')['ignorableWatch']
@@ -50,7 +53,6 @@ declare global {
   const inject: typeof import('vue')['inject']
   const injectLocal: typeof import('@vueuse/core')['injectLocal']
   const isBotd: typeof import('./src/composables/botd')['isBotd']
-  const isDark: typeof import('./src/composables/settings')['isDark']
   const isDefined: typeof import('@vueuse/core')['isDefined']
   const isProxy: typeof import('vue')['isProxy']
   const isReactive: typeof import('vue')['isReactive']
@@ -79,6 +81,7 @@ declare global {
   const onUnmounted: typeof import('vue')['onUnmounted']
   const onUpdated: typeof import('vue')['onUpdated']
   const pausableWatch: typeof import('@vueuse/core')['pausableWatch']
+  const prepareAdjacentBird: typeof import('./src/composables/birdDetail')['prepareAdjacentBird']
   const prepareBirdCard: typeof import('./src/composables/shareCard')['prepareBirdCard']
   const provide: typeof import('vue')['provide']
   const provideLocal: typeof import('@vueuse/core')['provideLocal']
@@ -98,7 +101,6 @@ declare global {
   const resolveComponent: typeof import('vue')['resolveComponent']
   const resolveRef: typeof import('@vueuse/core')['resolveRef']
   const resolveUnref: typeof import('@vueuse/core')['resolveUnref']
-  const saveBotdSerial: typeof import('./src/composables/botd')['saveBotdSerial']
   const setTheme: typeof import('./src/composables/settings')['setTheme']
   const settings: typeof import('./src/composables/settings')['settings']
   const shallowReactive: typeof import('vue')['shallowReactive']
@@ -108,6 +110,7 @@ declare global {
   const sharePreparedBirdCard: typeof import('./src/composables/shareCard')['sharePreparedBirdCard']
   const syncRef: typeof import('@vueuse/core')['syncRef']
   const syncRefs: typeof import('@vueuse/core')['syncRefs']
+  const takePreparedBird: typeof import('./src/composables/birdDetail')['takePreparedBird']
   const templateRef: typeof import('@vueuse/core')['templateRef']
   const throttledRef: typeof import('@vueuse/core')['throttledRef']
   const throttledWatch: typeof import('@vueuse/core')['throttledWatch']
@@ -320,6 +323,7 @@ declare module 'vue' {
   interface GlobalComponents {}
   interface ComponentCustomProperties {
     readonly EffectScope: UnwrapRef<typeof import('vue')['EffectScope']>
+    readonly RARITY_TINT_PERCENT: UnwrapRef<typeof import('./src/composables/rarity')['RARITY_TINT_PERCENT']>
     readonly asyncComputed: UnwrapRef<typeof import('@vueuse/core')['asyncComputed']>
     readonly autoResetRef: UnwrapRef<typeof import('@vueuse/core')['autoResetRef']>
     readonly baseUrl: UnwrapRef<typeof import('./src/composables/index')['baseUrl']>
@@ -348,14 +352,16 @@ declare module 'vue' {
     readonly eagerComputed: UnwrapRef<typeof import('@vueuse/core')['eagerComputed']>
     readonly effectScope: UnwrapRef<typeof import('vue')['effectScope']>
     readonly extendRef: UnwrapRef<typeof import('@vueuse/core')['extendRef']>
+    readonly fetchBirdDetail: UnwrapRef<typeof import('./src/composables/birdDetail')['fetchBirdDetail']>
     readonly fetchDailyBird: UnwrapRef<typeof import('./src/composables/botd')['fetchDailyBird']>
     readonly fireUnlockConfetti: UnwrapRef<typeof import('./src/composables/confetti')['fireUnlockConfetti']>
+    readonly formatBirdSize: UnwrapRef<typeof import('./src/composables/format')['formatBirdSize']>
     readonly formatSerial: UnwrapRef<typeof import('./src/composables/format')['formatSerial']>
     readonly generateCard: UnwrapRef<typeof import('./src/composables/shareCard')['generateCard']>
     readonly getCurrentInstance: UnwrapRef<typeof import('vue')['getCurrentInstance']>
     readonly getCurrentScope: UnwrapRef<typeof import('vue')['getCurrentScope']>
+    readonly getIucnStatusLabel: UnwrapRef<typeof import('./src/composables/iucn')['getIucnStatusLabel']>
     readonly getRarity: UnwrapRef<typeof import('./src/composables/rarity')['getRarity']>
-    readonly getRarityDark: UnwrapRef<typeof import('./src/composables/rarity')['getRarityDark']>
     readonly groupColor: UnwrapRef<typeof import('./src/composables/groupColor')['groupColor']>
     readonly h: UnwrapRef<typeof import('vue')['h']>
     readonly ignorableWatch: UnwrapRef<typeof import('@vueuse/core')['ignorableWatch']>
@@ -392,6 +398,7 @@ declare module 'vue' {
     readonly onUnmounted: UnwrapRef<typeof import('vue')['onUnmounted']>
     readonly onUpdated: UnwrapRef<typeof import('vue')['onUpdated']>
     readonly pausableWatch: UnwrapRef<typeof import('@vueuse/core')['pausableWatch']>
+    readonly prepareAdjacentBird: UnwrapRef<typeof import('./src/composables/birdDetail')['prepareAdjacentBird']>
     readonly prepareBirdCard: UnwrapRef<typeof import('./src/composables/shareCard')['prepareBirdCard']>
     readonly provide: UnwrapRef<typeof import('vue')['provide']>
     readonly provideLocal: UnwrapRef<typeof import('@vueuse/core')['provideLocal']>
@@ -420,6 +427,7 @@ declare module 'vue' {
     readonly sharePreparedBirdCard: UnwrapRef<typeof import('./src/composables/shareCard')['sharePreparedBirdCard']>
     readonly syncRef: UnwrapRef<typeof import('@vueuse/core')['syncRef']>
     readonly syncRefs: UnwrapRef<typeof import('@vueuse/core')['syncRefs']>
+    readonly takePreparedBird: UnwrapRef<typeof import('./src/composables/birdDetail')['takePreparedBird']>
     readonly templateRef: UnwrapRef<typeof import('@vueuse/core')['templateRef']>
     readonly throttledRef: UnwrapRef<typeof import('@vueuse/core')['throttledRef']>
     readonly throttledWatch: UnwrapRef<typeof import('@vueuse/core')['throttledWatch']>
@@ -625,6 +633,7 @@ declare module '@vue/runtime-core' {
   interface GlobalComponents {}
   interface ComponentCustomProperties {
     readonly EffectScope: UnwrapRef<typeof import('vue')['EffectScope']>
+    readonly RARITY_TINT_PERCENT: UnwrapRef<typeof import('./src/composables/rarity')['RARITY_TINT_PERCENT']>
     readonly asyncComputed: UnwrapRef<typeof import('@vueuse/core')['asyncComputed']>
     readonly autoResetRef: UnwrapRef<typeof import('@vueuse/core')['autoResetRef']>
     readonly baseUrl: UnwrapRef<typeof import('./src/composables/index')['baseUrl']>
@@ -653,14 +662,16 @@ declare module '@vue/runtime-core' {
     readonly eagerComputed: UnwrapRef<typeof import('@vueuse/core')['eagerComputed']>
     readonly effectScope: UnwrapRef<typeof import('vue')['effectScope']>
     readonly extendRef: UnwrapRef<typeof import('@vueuse/core')['extendRef']>
+    readonly fetchBirdDetail: UnwrapRef<typeof import('./src/composables/birdDetail')['fetchBirdDetail']>
     readonly fetchDailyBird: UnwrapRef<typeof import('./src/composables/botd')['fetchDailyBird']>
     readonly fireUnlockConfetti: UnwrapRef<typeof import('./src/composables/confetti')['fireUnlockConfetti']>
+    readonly formatBirdSize: UnwrapRef<typeof import('./src/composables/format')['formatBirdSize']>
     readonly formatSerial: UnwrapRef<typeof import('./src/composables/format')['formatSerial']>
     readonly generateCard: UnwrapRef<typeof import('./src/composables/shareCard')['generateCard']>
     readonly getCurrentInstance: UnwrapRef<typeof import('vue')['getCurrentInstance']>
     readonly getCurrentScope: UnwrapRef<typeof import('vue')['getCurrentScope']>
+    readonly getIucnStatusLabel: UnwrapRef<typeof import('./src/composables/iucn')['getIucnStatusLabel']>
     readonly getRarity: UnwrapRef<typeof import('./src/composables/rarity')['getRarity']>
-    readonly getRarityDark: UnwrapRef<typeof import('./src/composables/rarity')['getRarityDark']>
     readonly groupColor: UnwrapRef<typeof import('./src/composables/groupColor')['groupColor']>
     readonly h: UnwrapRef<typeof import('vue')['h']>
     readonly ignorableWatch: UnwrapRef<typeof import('@vueuse/core')['ignorableWatch']>
@@ -697,6 +708,7 @@ declare module '@vue/runtime-core' {
     readonly onUnmounted: UnwrapRef<typeof import('vue')['onUnmounted']>
     readonly onUpdated: UnwrapRef<typeof import('vue')['onUpdated']>
     readonly pausableWatch: UnwrapRef<typeof import('@vueuse/core')['pausableWatch']>
+    readonly prepareAdjacentBird: UnwrapRef<typeof import('./src/composables/birdDetail')['prepareAdjacentBird']>
     readonly prepareBirdCard: UnwrapRef<typeof import('./src/composables/shareCard')['prepareBirdCard']>
     readonly provide: UnwrapRef<typeof import('vue')['provide']>
     readonly provideLocal: UnwrapRef<typeof import('@vueuse/core')['provideLocal']>
@@ -725,6 +737,7 @@ declare module '@vue/runtime-core' {
     readonly sharePreparedBirdCard: UnwrapRef<typeof import('./src/composables/shareCard')['sharePreparedBirdCard']>
     readonly syncRef: UnwrapRef<typeof import('@vueuse/core')['syncRef']>
     readonly syncRefs: UnwrapRef<typeof import('@vueuse/core')['syncRefs']>
+    readonly takePreparedBird: UnwrapRef<typeof import('./src/composables/birdDetail')['takePreparedBird']>
     readonly templateRef: UnwrapRef<typeof import('@vueuse/core')['templateRef']>
     readonly throttledRef: UnwrapRef<typeof import('@vueuse/core')['throttledRef']>
     readonly throttledWatch: UnwrapRef<typeof import('@vueuse/core')['throttledWatch']>

@@ -100,6 +100,28 @@ describe('birds HTTP routes', () => {
     assert.equal(get.mock.callCount(), 0);
   });
 
+  it('announces the closest existing serials and both catalog boundaries', async (t) => {
+    const { get } = useCatalog(t);
+    get.mock.mockImplementation(async ({ serialNumber }, sort, projection, { limit } = {}) => {
+      if (typeof serialNumber === 'number') {
+        return birds.filter((bird) => bird.serialNumber === serialNumber);
+      }
+      assert.deepEqual(projection, { _id: 0, serialNumber: 1 });
+      assert.equal(limit, 1);
+      const matching = birds.filter((bird) => sort.serialNumber === 1
+        ? bird.serialNumber > serialNumber.$gt
+        : bird.serialNumber >= serialNumber.$gte && bird.serialNumber < serialNumber.$lt);
+      return sort.serialNumber === 1 ? matching.slice(0, 1) : matching.slice(-1);
+    });
+
+    for (const [serial, previous, next] of [[3, null, 12], [24, 12, 39], [39, 24, null]]) {
+      const response = await request(`/v1.0/birds/${serial}`);
+      assert.equal(response.status, 200);
+      assert.deepEqual(response.body.neighbors, { previous, next });
+    }
+    assert.deepEqual((await request('/v1.0/birds/4')).body, { success: false, data: {} });
+  });
+
   it('rejects invalid detail IDs and pagination before reading the catalog', async (t) => {
     const { get } = useCatalog(t);
     const detail = await request('/v1.0/birds/0');

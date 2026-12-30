@@ -1,9 +1,13 @@
 /* ── Settings page ── */
 
 .settings-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
   max-width: 720px;
   margin: 0 auto;
-  padding: var(--space-6) var(--space-4) var(--space-12);
+  padding: var(--space-6) var(--space-4) var(--space-4);
 }
 
 .settings-hero {
@@ -17,12 +21,6 @@
   color: var(--color-text);
   margin: 0 0 var(--space-1);
   letter-spacing: -0.02em;
-}
-
-.settings-subtitle {
-  font-size: var(--text-sm);
-  color: var(--color-text-faint);
-  margin: 0;
 }
 
 .settings-body {
@@ -45,10 +43,6 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
-  }
-
-  .settings-made-with {
-    grid-column: 1 / -1;
   }
 }
 
@@ -91,23 +85,17 @@
   gap: var(--space-2);
   padding: var(--space-5) var(--space-3) var(--space-4);
   background: var(--color-bg-raised);
-  border: 1.5px solid var(--color-border);
   border-radius: var(--radius-md);
   cursor: pointer;
   text-align: center;
-  transition:
-    border-color var(--transition-fast),
-    background var(--transition-fast),
-    box-shadow var(--transition-fast);
+  transition: background var(--transition-fast);
 }
 
 .theme-option:hover {
   background: var(--color-bg-muted);
-  border-color: var(--color-accent-light);
 }
 
 .theme-option.active {
-  border-color: var(--color-accent);
   background: var(--color-accent-light);
 }
 
@@ -161,9 +149,38 @@
 /* ── Settings card (about section) ── */
 .settings-card {
   background: var(--color-bg-raised);
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   overflow: hidden;
+}
+
+.settings-about > summary {
+  min-height: 44px;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-raised);
+  list-style: none;
+  cursor: pointer;
+}
+
+.settings-about > summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-about > summary:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.settings-about-caret {
+  margin-inline-start: auto;
+}
+
+.settings-about[open] .settings-about-caret {
+  transform: rotate(180deg);
+}
+
+.settings-about[open] > summary {
+  margin-bottom: var(--space-2);
 }
 
 .settings-row {
@@ -224,7 +241,6 @@
   padding: var(--space-4) var(--space-4);
   position: relative;
   overflow: hidden;
-  border-color: rgba(167, 139, 250, 0.25);
 }
 
 .theme-option--midnight .theme-option-icon {
@@ -252,7 +268,6 @@
 }
 
 .theme-option--midnight.active {
-  border-color: var(--color-violet-ink);
   background: rgba(167, 139, 250, 0.08);
 }
 
@@ -279,14 +294,8 @@
 /* ── Spread the Word card ── */
 .spread-card {
   background: var(--color-bg-raised);
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   overflow: hidden;
-  transition: border-color var(--transition-base);
-}
-
-.spread-card--done {
-  border-color: rgba(167, 139, 250, 0.35);
 }
 
 .spread-card-body {
@@ -501,16 +510,94 @@
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--color-text-faint);
-  opacity: 0.7;
 }
 
-/* ── Made with love footer ── */
-.settings-made-with {
+.settings-footer {
+  margin-block-start: auto;
+  padding-block-start: var(--space-8);
   text-align: center;
   font-size: var(--text-xs);
   color: var(--color-text-faint);
-  margin: var(--space-4) 0 0;
   letter-spacing: 0.03em;
+}
+
+@media (max-width: 640px) {
+  .settings-page {
+    padding-block-start: var(--space-4);
+  }
+
+  .settings-hero {
+    padding: 0 0 var(--space-4);
+  }
+
+  .settings-body {
+    gap: var(--space-4);
+  }
+
+  .settings-section {
+    gap: var(--space-2);
+  }
+
+  .theme-option {
+    gap: var(--space-1);
+    padding: var(--space-2);
+  }
+
+  .theme-option-icon {
+    font-size: var(--text-xl);
+  }
+
+  .theme-option-desc,
+  .midnight-badge {
+    display: none;
+  }
+
+  .theme-option--midnight {
+    gap: var(--space-2);
+    min-height: 44px;
+    padding-inline: var(--space-3);
+  }
+
+  .spread-card-body {
+    gap: var(--space-2);
+    padding: var(--space-3);
+  }
+
+  .spread-icon-wrap {
+    width: var(--space-8);
+    height: var(--space-8);
+  }
+
+  .spread-icon {
+    font-size: var(--text-lg);
+  }
+
+  .spread-btn {
+    min-height: 44px;
+    padding-block: var(--space-2);
+  }
+
+  .settings-footer {
+    padding-block-start: var(--space-4);
+  }
+}
+
+@media (max-width: 640px) and (max-height: 640px) {
+  .settings-page {
+    padding-block-start: var(--space-2);
+  }
+
+  .settings-hero {
+    padding-block-end: var(--space-3);
+  }
+
+  .settings-body {
+    gap: var(--space-3);
+  }
+
+  .spread-card-body {
+    padding-block: var(--space-2);
+  }
 }
 
 .spread-feedback {

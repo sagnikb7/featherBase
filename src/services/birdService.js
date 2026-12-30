@@ -25,6 +25,16 @@ const getBirdById = async (id) => {
   return { ...data, meta: { images } };
 };
 
+const getBirdNeighbors = async (serialNumber) => {
+  const projection = { _id: 0, serialNumber: 1 };
+  const limit = { limit: 1 };
+  const [[previous], [next]] = await Promise.all([
+    birdModel.get({ serialNumber: { $gte: 1, $lt: serialNumber } }, { serialNumber: -1 }, projection, limit),
+    birdModel.get({ serialNumber: { $gt: serialNumber } }, { serialNumber: 1 }, projection, limit),
+  ]);
+  return { previous: previous?.serialNumber ?? null, next: next?.serialNumber ?? null };
+};
+
 const getDailyBird = async (day) => {
   const serials = await birdModel.distinct('serialNumber', { serialNumber: { $gte: 1 } });
   if (!serials.length) return null;
@@ -195,6 +205,6 @@ const updateBird = async (serialNumber, patch) => {
 };
 
 export {
-  getBirdById, getDailyBird, getAllBirds, getGroups, updateBird,
+  getBirdById, getBirdNeighbors, getDailyBird, getAllBirds, getGroups, updateBird,
   buildSearchFilterFromLists,
 };

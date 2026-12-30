@@ -6,7 +6,9 @@ import { setTheme, settings } from '~/composables/settings'
 import { prepareBirdCard, sharePreparedBirdCard } from '~/composables/shareCard'
 
 const { showInstallCard, isIOS, installApp } = usePwaInstall()
+const isPhone = useMediaQuery('(max-width: 640px)')
 const appVersion: string = import.meta.env.VITE_APP_VERSION
+const copyrightYear = new Date().getFullYear()
 
 const themeOptions: { value: Theme, label: string, description: string, icon: string }[] = [
   { value: 'light', label: 'Light', description: 'Always use light mode', icon: 'i-ph-sun-duotone' },
@@ -136,9 +138,6 @@ async function spreadTheWord() {
       <h1 class="settings-title">
         Settings
       </h1>
-      <p class="settings-subtitle">
-        Customise your FeatherBase experience
-      </p>
     </header>
 
     <div class="settings-body">
@@ -154,6 +153,7 @@ async function spreadTheWord() {
             :key="opt.value"
             class="theme-option"
             :class="{ active: settings.theme === opt.value }"
+            :aria-pressed="settings.theme === opt.value"
             @click="setTheme(opt.value)"
           >
             <div :class="opt.icon" class="theme-option-icon" />
@@ -170,6 +170,7 @@ async function spreadTheWord() {
           v-if="settings.midnightUnlocked"
           class="theme-option theme-option--midnight"
           :class="{ 'active': settings.theme === 'midnight', 'midnight-just-unlocked': spreadResult === 'success' }"
+          :aria-pressed="settings.theme === 'midnight'"
           @click="setTheme(midnightOption.value)"
         >
           <div :class="midnightOption.icon" class="theme-option-icon" />
@@ -201,7 +202,7 @@ async function spreadTheWord() {
                 Spread the Word
               </p>
               <p class="spread-desc">
-                Share today's featured bird as a card. Unlock the <strong>Midnight</strong> theme as a thank you.
+                Share today’s bird to unlock <strong>Midnight</strong>.
               </p>
             </div>
           </div>
@@ -274,7 +275,7 @@ async function spreadTheWord() {
                 Saved bird data
               </p>
               <p class="spread-desc">
-                Remove catalog records saved for offline use.
+                Catalog records available offline.
               </p>
               <p v-if="cacheSize" class="cache-size-label">
                 {{ cacheSize }} cached
@@ -295,11 +296,12 @@ async function spreadTheWord() {
         </div>
       </section>
 
-      <section class="settings-section">
-        <h2 class="settings-section-title">
-          <div i-ph-info-duotone class="settings-section-icon" />
+      <details class="settings-about" :open="!isPhone">
+        <summary class="settings-section-title">
+          <span i-ph-info-duotone class="settings-section-icon" aria-hidden="true" />
           About
-        </h2>
+          <span i-ph-caret-down class="settings-about-caret" aria-hidden="true" />
+        </summary>
         <div class="settings-card">
           <div class="settings-row">
             <span class="settings-row-label">App</span>
@@ -331,11 +333,10 @@ async function spreadTheWord() {
             </span>
           </a>
         </div>
-      </section>
-
-      <p class="settings-made-with">
-        Crafted with care · © 2025–2026 FeatherBase
-      </p>
+      </details>
     </div>
+    <footer class="settings-footer">
+      © 2025–{{ copyrightYear }} FeatherBase
+    </footer>
   </div>
 </template>

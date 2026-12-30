@@ -3,7 +3,8 @@ import type { Bird, BirdListEntry } from '~/types/common'
 import BirdImage from '~/components/BirdImage.vue'
 import BirdListRow from '~/components/BirdListRow.vue'
 import InstallBanner from '~/components/InstallBanner.vue'
-import { baseUrl, fetchDailyBird, formatSerial } from '~/composables'
+import { baseUrl, fetchDailyBird } from '~/composables'
+import SerialBadge from '~/components/SerialBadge.vue'
 import { birdImageUrl } from '~/composables/birdImageUrl'
 
 const route = useRoute()
@@ -29,8 +30,38 @@ function seededShuffle<T>(arr: T[], seed: number): T[] {
 }
 
 const PAGE_SIZE = 20
+const MOBILE_SEARCH_HINTS = [
+  'Search by name…',
+  'Try a number: 0001',
+  'Scientific name…',
+  'Group, family, order…',
+]
 
 const searchQuery = ref('')
+const searchInput = ref<HTMLInputElement | null>(null)
+const { focused: searchFocused } = useFocus(searchInput)
+const isPhone = useMediaQuery('(max-width: 640px)')
+const reducedMotion = usePreferredReducedMotion()
+const pageVisibility = useDocumentVisibility()
+const searchHintIndex = ref(0)
+const canRotateHint = computed(() => isPhone.value && reducedMotion.value !== 'reduce'
+  && pageVisibility.value === 'visible' && !searchFocused.value && !searchQuery.value)
+const { pause: pauseSearchHint, resume: resumeSearchHint } = useIntervalFn(() => {
+  searchHintIndex.value = (searchHintIndex.value + 1) % MOBILE_SEARCH_HINTS.length
+}, 4000, { immediate: false })
+const searchPlaceholder = computed(() => {
+  if (!isPhone.value)
+    return 'Search all birds…'
+  return reducedMotion.value === 'reduce' ? 'Name, ID, or group…' : MOBILE_SEARCH_HINTS[searchHintIndex.value]
+})
+
+watch(canRotateHint, (rotate) => {
+  if (rotate)
+    resumeSearchHint()
+  else
+    pauseSearchHint()
+}, { immediate: true })
+
 const selectedGroup = ref('')
 const groups = ref<GroupEntry[]>([])
 const birds = ref<BirdListEntry[]>([])
@@ -59,7 +90,8 @@ function minSearchLen(q: string) {
   return isNumericQuery(q) ? 1 : 3
 }
 
-const isSearchActive = computed(() => searchQuery.value.length >= minSearchLen(searchQuery.value))
+const normalizedSearch = computed(() => searchQuery.value.trim().replace(/^#(?=\d+$)/, ''))
+const isSearchActive = computed(() => normalizedSearch.value.length >= minSearchLen(normalizedSearch.value))
 
 const todaySeed = Math.floor(Date.now() / 86400000)
 
@@ -170,7 +202,7 @@ function onSearchInput() {
     return
 
   const request = new AbortController()
-  const query = searchQuery.value
+  const query = normalizedSearch.value
   searchRequest = request
   searching.value = true
   searchTimer = setTimeout(() => searchBirds(query, request), 300)
@@ -265,13 +297,19 @@ onUnmounted(() => {
 
         <div class="search-input-wrap" @focusout="dismissDropdown">
           <label class="sr-only" for="bird-search">Search all birds</label>
+          <span id="bird-search-hint" class="sr-only">
+            Enter a catalog number, or at least three characters of a common or scientific name, group, family, or order.
+          </span>
           <div i-ph-magnifying-glass class="search-icon" />
           <input
             id="bird-search"
+            ref="searchInput"
             v-model="searchQuery"
             type="text"
-            placeholder="Search all birds…"
+            :placeholder="searchPlaceholder"
+            aria-describedby="bird-search-hint"
             autocomplete="off"
+            maxlength="100"
             @input="onSearchInput"
             @focus="openDropdown"
           >
@@ -343,7 +381,7 @@ onUnmounted(() => {
       <div class="botd-copy">
         <div class="botd-skeleton-label" />
         <div class="botd-skeleton-name" />
-        <div class="botd-skeleton-meta" />
+        <div class="botd-footer botd-skeleton-footer" />
       </div>
       <div class="botd-media" />
     </div>
@@ -357,9 +395,8 @@ onUnmounted(() => {
       <div class="botd-copy">
         <p class="botd-label">Bird of the Day</p>
         <h2 class="botd-name">{{ birdOfTheDay.name }}</h2>
-        <p class="botd-scientific">{{ birdOfTheDay.scientificName }}</p>
         <div class="botd-footer">
-          <span class="botd-serial">{{ formatSerial(birdOfTheDay.serialNumber) }}</span>
+          <SerialBadge :serial="birdOfTheDay.serialNumber" />
           <span class="botd-cta">
             View species <span i-ph-arrow-right aria-hidden="true" />
           </span>

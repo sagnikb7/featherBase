@@ -1,10 +1,16 @@
 export type IUCNStatus = 'LC' | 'NT' | 'VU' | 'EN' | 'CR' | 'EW' | 'EX'
 
+export interface BirdNeighbors {
+  previous: number | null
+  next: number | null
+}
+
 export interface Bird {
   _id: string
   name: string
   scientificName: string
   serialNumber: number
+  neighbors?: BirdNeighbors
   hash: string
   iucnStatus: string
   habitat: string[]
@@ -39,6 +45,7 @@ export interface Bird {
 export interface SingleBirdResponse {
   success: boolean
   data: Bird
+  neighbors?: BirdNeighbors
 }
 
 export interface Meta {

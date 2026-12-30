@@ -16,10 +16,11 @@ const { isOffline } = useNetworkStatus()
           <span>No connection · showing cached data</span>
         </div>
       </Transition>
-      <div v-if="updateAvailable && !isOffline" class="update-banner" role="status">
-        <span>FeatherBase update ready</span>
-        <button type="button" class="pwa-action" @click="applyUpdate">
-          Reload
+      <div v-if="updateAvailable && !isOffline" class="update-banner">
+        <span i-ph-arrows-clockwise class="update-icon" aria-hidden="true" />
+        <span role="status">Update ready</span>
+        <button type="button" class="update-action pwa-action" @click="applyUpdate">
+          Reload app
         </button>
       </div>
       <SiteNav />

@@ -31,17 +31,16 @@ const STATUS_META: Record<IUCNStatus, { label: string, explanation: string }> = 
   },
 }
 
+export function getIucnStatusLabel(status: string | null) {
+  return status ? STATUS_META[status as IUCNStatus]?.label ?? '' : ''
+}
+
 export function useIucnStatus(bird: Ref<Bird | undefined>) {
   const iucnStatus = computed(() => {
     return (bird.value?.iucnStatus as IUCNStatus) || null
   })
 
-  const iucnStatusLabel = computed(() => {
-    if (!iucnStatus.value)
-      return ''
-
-    return STATUS_META[iucnStatus.value]?.label || ''
-  })
+  const iucnStatusLabel = computed(() => getIucnStatusLabel(iucnStatus.value))
 
   const iucnStatusExplanation = computed(() => {
     if (!iucnStatus.value) {

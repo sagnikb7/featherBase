@@ -6,6 +6,12 @@ FeatherBase is a Pokédex-style field guide to Indian birds. Browse by species o
 
 [![Hosted on Netlify](https://img.shields.io/badge/Hosted%20on-Netlify-16735F?logo=netlify&logoColor=white)](https://featherbase.netlify.app)
 
+## Preview
+
+![FeatherBase on mobile showing Bird of the Day and the Field Index, kingfisher search results, the White-winged Duck species guide, and Settings](docs/screenshots/mobile-preview.png)
+
+Captured for v0.4.0 at 390 × 844 in Light mode with local bird records. View the full-size [Field Index](docs/screenshots/mobile-field-index.png), [search](docs/screenshots/mobile-search.png), [species guide](docs/screenshots/mobile-species.png), or [Settings](docs/screenshots/mobile-settings.png).
+
 ## Install FeatherBase
 
 Open FeatherBase in your browser and choose **Install** when offered. On iPhone or iPad, open the Share menu, choose **Add to Home Screen**, and leave **Open as Web App** enabled if shown.

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { BirdListEntry } from '~/types/common'
-import { formatSerial } from '~/composables/format'
+import SerialBadge from '~/components/SerialBadge.vue'
 import { groupColor } from '~/composables/groupColor'
 
 defineProps<{ bird: BirdListEntry }>()
@@ -8,12 +8,10 @@ defineProps<{ bird: BirdListEntry }>()
 
 <template>
   <a :href="`/bird/${bird.id}`" class="bird-row">
+    <SerialBadge class="bird-row-serial" :serial="bird.serialNumber" />
     <div class="bird-row-info">
       <span class="bird-row-name">{{ bird.name }}</span>
-      <span class="bird-row-scientific">
-        <span class="bird-row-serial">{{ formatSerial(bird.serialNumber) }}</span>
-        · {{ bird.scientificName }}
-      </span>
+      <span class="bird-row-scientific">{{ bird.scientificName }}</span>
       <span
         v-if="bird.commonGroup"
         class="bird-row-group bird-row-group--mobile capitalize"

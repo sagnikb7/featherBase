@@ -1,4 +1,6 @@
-import { getBirdById, getDailyBird, getAllBirds, getGroups, updateBird } from '#services/birdService.js';
+import {
+  getBirdById, getBirdNeighbors, getDailyBird, getAllBirds, getGroups, updateBird,
+} from '#services/birdService.js';
 import { CONSTANTS } from '#constants/common.js';
 
 const ALLOWED_IMAGE_HOSTS = [CONSTANTS.cdn.HOST];
@@ -10,6 +12,7 @@ const getBirdsController = async (req, res, next) => {
     res.json({
       success: !!result,
       data: result || {},
+      ...(result && { neighbors: await getBirdNeighbors(result.serialNumber) }),
     });
   } catch (error) {
     next(error);

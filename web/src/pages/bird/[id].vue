@@ -1,34 +1,49 @@
 <script setup lang="ts">
-import type { Bird, Image, SingleBirdResponse } from '~/types/common'
-import { baseUrl, formatSerial, getRarity, groupColor, isBotd, shareBirdCard, useIucnStatus } from '~/composables'
+import type { BirdDirection, BirdNavigationStatus } from '~/composables/birdDetail'
+import type { Bird, Image } from '~/types/common'
+import { getRarity, groupColor, isBotd, shareBirdCard, useIucnStatus } from '~/composables'
 import BirdImage from '~/components/BirdImage.vue'
+import NextSpecies from '~/components/NextSpecies.vue'
+import SerialBadge from '~/components/SerialBadge.vue'
+import { fetchBirdDetail, prepareAdjacentBird, takePreparedBird } from '~/composables/birdDetail'
 import { birdImageUrl } from '~/composables/birdImageUrl'
+import { formatBirdSize, formatSerial } from '~/composables/format'
+import { RARITY_TINT_PERCENT } from '~/composables/rarity'
 
 const route = useRoute()
 const router = useRouter()
+const isPhone = useMediaQuery('(max-width: 640px)')
 const routeBirdId = computed(() => {
   const match = route.path.match(/^\/bird\/(\d+)$/)
   return match ? Number.parseInt(match[1], 10) : Number.NaN
 })
+const preparedBird = takePreparedBird(routeBirdId.value)
+const pageRequest = new AbortController()
+const navigationStatus = reactive<Record<BirdDirection, BirdNavigationStatus>>({ [-1]: 'ready', 1: 'ready' })
+const changingSpecies = computed(() => navigationStatus[-1] === 'loading' || navigationStatus[1] === 'loading')
+const galleryNotice = ref('')
 
 const currentBird = ref<Bird | undefined>()
+const previousSerial = computed(() => currentBird.value?.neighbors?.previous)
+const nextSerial = computed(() => currentBird.value?.neighbors?.next)
 const images = ref<Image[]>([])
 const activeImage = ref(0)
 const loading = ref(true)
 
 const { iucnStatus, iucnStatusLabel, iucnStatusExplanation, iucnChipClass } = useIucnStatus(currentBird)
+const rarity = computed(() => currentBird.value?.rarity ? getRarity(currentBird.value.rarity) : null)
 const sharing = ref(false)
+const primaryBadges = ref<HTMLElement | null>(null)
+const conservationOpen = ref(false)
 
-// TODO: retire version check and sizeRange fallback once all birds are updated to v2 data
-const sizeDetail = computed(() => {
-  const b = currentBird.value
-  if (!b)
-    return null
-  const isV2 = b.version && b.version >= '2026.04'
-  if (isV2)
-    return b.lengthCm ? `${b.lengthCm} cm` : null
-  return b.sizeRange ?? null
-})
+function closeConservationDetails() {
+  conservationOpen.value = false
+}
+
+onClickOutside(primaryBadges, closeConservationDetails)
+watch(isPhone, closeConservationDetails)
+
+const birdSize = computed(() => formatBirdSize(currentBird.value?.size, currentBird.value?.lengthCm, currentBird.value?.sizeRange))
 
 const weightDisplay = computed(() => {
   const w = currentBird.value?.weightG
@@ -85,13 +100,12 @@ async function getBirdData(id: number) {
   loading.value = true
   activeImage.value = 0
   try {
-    const res = (await (
-      await fetch(`${baseUrl}/v1.0/birds/${id}`)
-    ).json()) as SingleBirdResponse
-
-    if (res?.data?.name) {
-      currentBird.value = res.data
-      images.value = res.data.meta?.images || []
+    const bird = preparedBird ?? await fetchBirdDetail(id, pageRequest.signal)
+    if (bird) {
+      currentBird.value = bird
+      images.value = bird.meta?.images ?? []
+      if (bird.neighbors?.next === null)
+        navigationStatus[1] = 'end'
       return true
     }
 
@@ -113,7 +127,35 @@ async function navigate(id: number) {
   if (id < 1)
     return
 
-  await router.push(`/bird/${id}`)
+  const failure = await router.push(`/bird/${id}`)
+  if (!failure)
+    window.scrollTo(0, 0)
+}
+
+async function changeSpecies(direction: BirdDirection, fromGallery = false) {
+  if (changingSpecies.value || navigationStatus[direction] === 'end')
+    return
+  galleryNotice.value = ''
+  navigationStatus[direction] = 'loading'
+  try {
+    const knownNeighbor = direction === -1 ? previousSerial.value : nextSerial.value
+    const neighbor = await prepareAdjacentBird(birdId.value, direction, pageRequest.signal, knownNeighbor)
+    if (neighbor === null) {
+      navigationStatus[direction] = 'end'
+      if (fromGallery)
+        galleryNotice.value = direction === -1 ? 'First species in the catalog.' : 'Last species in the catalog.'
+      return
+    }
+    if (await router.push(`/bird/${neighbor}`))
+      navigationStatus[direction] = 'ready'
+  }
+  catch {
+    if (pageRequest.signal.aborted)
+      return
+    navigationStatus[direction] = 'error'
+    if (fromGallery)
+      galleryNotice.value = 'Couldn’t load the species. Try again.'
+  }
 }
 
 function prevImage() {
@@ -126,13 +168,19 @@ function nextImage() {
     activeImage.value++
 }
 
-let touchStartX = 0
+let touchStart: Touch | undefined
 function onTouchStart(e: TouchEvent) {
-  touchStartX = e.touches[0].clientX
+  touchStart = e.touches.length === 1 ? e.touches[0] : undefined
 }
 function onTouchEnd(e: TouchEvent) {
-  const dx = e.changedTouches[0].clientX - touchStartX
-  if (Math.abs(dx) < 40)
+  const start = touchStart
+  touchStart = undefined
+  const end = e.changedTouches[0]
+  if (!start || end?.identifier !== start.identifier)
+    return
+  const dx = end.clientX - start.clientX
+  const dy = end.clientY - start.clientY
+  if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy) * 1.4)
     return
   if (dx < 0)
     nextImage()
@@ -141,22 +189,26 @@ function onTouchEnd(e: TouchEvent) {
 }
 
 function onKeydown(e: KeyboardEvent) {
+  if (isPhone.value)
+    return
+  if (e.defaultPrevented || (e.target instanceof HTMLElement && e.target.closest('button, select, input, a')))
+    return
   if (e.key === 'ArrowUp' && hasPrev.value)
     navigate(birdId.value - 1)
   if (e.key === 'ArrowDown' && currentBird.value)
     navigate(birdId.value + 1)
 }
 
-onMounted(() => window.addEventListener('keydown', onKeydown))
-onUnmounted(() => window.removeEventListener('keydown', onKeydown))
-
-watch(
-  routeBirdId,
-  (id) => {
-    getBirdData(id)
-  },
-  { immediate: true },
-)
+onMounted(() => {
+  window.addEventListener('keydown', onKeydown)
+  if (preparedBird)
+    window.scrollTo(0, 0)
+})
+onUnmounted(() => {
+  window.removeEventListener('keydown', onKeydown)
+  pageRequest.abort()
+})
+void getBirdData(routeBirdId.value)
 </script>
 
 <template>
@@ -168,158 +220,221 @@ watch(
     </div>
   </div>
   <div v-else-if="currentBird" class="bird-detail">
-    <div class="bird-gallery" :class="{ 'bird-gallery--with-controls': images.length > 1 }">
-      <div
-        class="bird-detail-image"
-        @touchstart.passive="onTouchStart"
-        @touchend.passive="onTouchEnd"
-      >
-        <BirdImage
-          v-if="images.length"
-          :src="birdImageUrl(images[activeImage])"
-          :alt="currentBird.name"
-          :colors="currentBird.colors"
-          class="bird-detail-img-contain"
-        />
-        <div v-else class="bird-no-photo">
-          <div i-ph-camera-slash class="bird-no-photo-icon" />
-          <span class="bird-no-photo-label">No photo</span>
+    <div class="bird-overview">
+      <div class="bird-gallery" :class="{ 'bird-gallery--with-controls': images.length > 1 }">
+        <div
+          class="bird-detail-image"
+          @touchstart.passive="onTouchStart"
+          @touchend.passive="onTouchEnd"
+          @touchcancel="touchStart = undefined"
+        >
+          <BirdImage
+            v-if="images.length"
+            :src="birdImageUrl(images[activeImage])"
+            :alt="currentBird.name"
+            :colors="currentBird.colors"
+          />
+          <div v-else class="bird-no-photo">
+            <div i-ph-camera-slash class="bird-no-photo-icon" />
+            <span class="bird-no-photo-label">No photo</span>
+          </div>
+
+          <div v-if="imageTags.length" class="image-tags">
+            <span v-for="tag in imageTags" :key="tag" class="image-tag">
+              {{ tag }}
+            </span>
+          </div>
         </div>
 
-        <div v-if="imageTags.length" class="image-tags">
-          <span v-for="tag in imageTags" :key="tag" class="image-tag">
-            {{ tag }}
+        <div v-if="isPhone || images.length > 1" class="bird-gallery-toolbar">
+          <button
+            v-if="isPhone"
+            class="gallery-species-button gallery-species-button--previous"
+            type="button"
+            :aria-label="previousSerial ? `Previous species, ${formatSerial(previousSerial)}` : 'Previous species'"
+            :aria-busy="navigationStatus[-1] === 'loading'"
+            :disabled="!hasPrev || previousSerial === null || changingSpecies || navigationStatus[-1] === 'end'"
+            @click="changeSpecies(-1, true)"
+          >
+            <span v-if="navigationStatus[-1] === 'loading'" i-ph-hourglass-simple aria-hidden="true" />
+            <span v-else i-ph-caret-left aria-hidden="true" />
+            <span v-if="previousSerial" aria-hidden="true">{{ formatSerial(previousSerial) }}</span>
+          </button>
+          <div v-if="images.length > 1" class="carousel-controls" role="group" aria-label="Photo gallery">
+            <button
+              class="carousel-arrow"
+              type="button"
+              :aria-disabled="activeImage === 0"
+              aria-label="Previous photo"
+              @click="prevImage"
+            >
+              <span i-ph-caret-left aria-hidden="true" />
+            </button>
+            <select v-model="activeImage" class="carousel-picker" aria-label="Choose photo">
+              <option v-for="(_, i) in images" :key="i" :value="i">
+                {{ i + 1 }} of {{ images.length }}
+              </option>
+            </select>
+            <button
+              class="carousel-arrow"
+              type="button"
+              :aria-disabled="activeImage === images.length - 1"
+              aria-label="Next photo"
+              @click="nextImage"
+            >
+              <span i-ph-caret-right aria-hidden="true" />
+            </button>
+            <div class="carousel-dots">
+              <button
+                v-for="(_, i) in images"
+                :key="i"
+                class="carousel-dot"
+                type="button"
+                :aria-label="`Photo ${i + 1} of ${images.length}`"
+                :aria-pressed="activeImage === i"
+                @click="activeImage = i"
+              />
+            </div>
+            <span class="sr-only" aria-live="polite">Photo {{ activeImage + 1 }} of {{ images.length }}</span>
+          </div>
+          <button
+            v-if="isPhone"
+            class="gallery-species-button gallery-species-button--next"
+            type="button"
+            :aria-label="nextSerial ? `Next species, ${formatSerial(nextSerial)}` : 'Next species'"
+            :aria-busy="navigationStatus[1] === 'loading'"
+            :disabled="changingSpecies || navigationStatus[1] === 'end'"
+            @click="changeSpecies(1, true)"
+          >
+            <span v-if="nextSerial" aria-hidden="true">{{ formatSerial(nextSerial) }}</span>
+            <span v-if="navigationStatus[1] === 'loading'" i-ph-hourglass-simple aria-hidden="true" />
+            <span v-else i-ph-caret-right aria-hidden="true" />
+          </button>
+          <p v-if="isPhone && galleryNotice" class="gallery-navigation-notice" role="status">
+            {{ galleryNotice }}
+          </p>
+        </div>
+      </div>
+
+      <div class="bird-detail-intro">
+        <div class="bird-identity">
+          <SerialBadge class="bird-serial--mobile" :serial="currentBird.serialNumber" />
+          <div class="bird-identity-names">
+            <h1 class="bird-name">
+              {{ currentBird.name }}
+            </h1>
+            <p class="bird-scientific">
+              {{ currentBird.scientificName }}
+            </p>
+          </div>
+        </div>
+
+        <div class="bird-badges">
+          <div ref="primaryBadges" class="bird-badges-primary" @keydown.esc="closeConservationDetails">
+            <button
+              class="detail-tag detail-tag--clickable capitalize"
+              :style="{ '--group-ink': groupColor(currentBird.commonGroup).text }"
+              :title="`Browse all ${currentBird.commonGroup}`"
+              @click="router.push({ path: '/', query: { group: currentBird.commonGroup } })"
+            >
+              <span class="bird-badge-group-name">{{ currentBird.commonGroup }}</span>
+              <span i-ph-caret-right class="group-pill-arrow" />
+            </button>
+            <component
+              :is="isPhone ? 'button' : 'span'"
+              v-if="iucnStatus"
+              :type="isPhone ? 'button' : undefined"
+              :title="isPhone ? undefined : iucnStatusExplanation"
+              :aria-label="isPhone ? `Conservation status: ${iucnStatusLabel || iucnStatus}` : undefined"
+              :aria-expanded="isPhone ? conservationOpen : undefined"
+              :aria-controls="isPhone ? 'conservation-details' : undefined"
+              :aria-describedby="isPhone && conservationOpen ? 'conservation-details' : undefined"
+              class="iucn-chip"
+              :class="iucnChipClass"
+              @click="isPhone && (conservationOpen = !conservationOpen)"
+            >
+              <span class="iucn-dot" aria-hidden="true" />
+              <span class="iucn-code">{{ iucnStatus }}</span>
+              <span v-if="!isPhone" class="iucn-label">{{ iucnStatusLabel }}</span>
+            </component>
+            <span
+              v-if="rarity"
+              class="rarity-chip"
+              :style="{
+                '--rarity-color': rarity.color,
+                '--rarity-dark-color': rarity.darkColor,
+                '--rarity-tint': `${RARITY_TINT_PERCENT}%`,
+              }"
+            >
+              <span i-ph-star-fill class="rarity-star" aria-hidden="true" />
+              {{ rarity.label }}
+            </span>
+            <p v-if="isPhone && iucnStatus" v-show="conservationOpen" id="conservation-details" class="conservation-details">
+              {{ iucnStatusExplanation }}
+            </p>
+          </div>
+          <span v-if="isBotd(currentBird.serialNumber)" class="botd-chip">
+            <span i-ph-sun-horizon-duotone class="botd-chip-icon" />
+            Bird of the Day
+          </span>
+          <span v-if="!currentBird.verification" class="unverified-chip" title="This record hasn't been cross-checked against eBird yet">
+            <span i-ph-warning class="unverified-icon" />
+            Unverified
           </span>
         </div>
-      </div>
 
-      <div v-if="images.length > 1" class="carousel-controls" role="group" aria-label="Photo gallery">
         <button
-          class="carousel-arrow"
-          type="button"
-          :aria-disabled="activeImage === 0"
-          aria-label="Previous photo"
-          @click="prevImage"
+          class="bird-share-cta"
+          :class="{ 'bird-share-cta--loading': sharing }"
+          :disabled="sharing"
+          :aria-label="sharing ? 'Creating bird card' : 'Share bird card'"
+          @click="share"
         >
-          <span i-ph-caret-left aria-hidden="true" />
+          <span i-ph-export-bold class="bird-share-cta-icon" aria-hidden="true" />
+          <span class="bird-share-label">{{ sharing ? 'Creating card…' : 'Share Bird Card' }}</span>
+          <div i-ph-arrow-right class="bird-share-cta-arrow" />
         </button>
-        <select v-model="activeImage" class="carousel-picker" aria-label="Choose photo">
-          <option v-for="(_, i) in images" :key="i" :value="i">
-            {{ i + 1 }} of {{ images.length }}
-          </option>
-        </select>
-        <button
-          class="carousel-arrow"
-          type="button"
-          :aria-disabled="activeImage === images.length - 1"
-          aria-label="Next photo"
-          @click="nextImage"
-        >
-          <span i-ph-caret-right aria-hidden="true" />
-        </button>
-        <span class="sr-only" aria-live="polite">Photo {{ activeImage + 1 }} of {{ images.length }}</span>
-      </div>
-    </div>
 
-    <div class="bird-detail-intro">
-      <div class="bird-nav-row">
-        <button
-          class="bird-nav-btn"
-          :disabled="!hasPrev"
-          aria-label="Previous bird"
-          @click="navigate(birdId - 1)"
-        >
-          <div i-ph-caret-left />
-          <span>Prev</span>
-        </button>
-        <span class="bird-serial">
-          {{ formatSerial(currentBird.serialNumber) }}
-        </span>
-        <button
-          class="bird-nav-btn"
-          aria-label="Next bird"
-          @click="navigate(birdId + 1)"
-        >
-          <span>Next</span>
-          <div i-ph-caret-right />
-        </button>
-      </div>
-
-      <div class="bird-identity">
-        <h1 class="bird-name">
-          {{ currentBird.name }}
-        </h1>
-        <p class="bird-scientific">
-          {{ currentBird.scientificName }}
+        <p class="detail-callout">
+          {{ currentBird.identification }}
         </p>
+
+        <div v-if="!isPhone" class="bird-nav-row">
+          <button
+            class="bird-nav-btn"
+            :disabled="!hasPrev"
+            aria-label="Previous bird"
+            @click="navigate(birdId - 1)"
+          >
+            <div i-ph-caret-left />
+            <span>Prev</span>
+          </button>
+          <SerialBadge :serial="currentBird.serialNumber" />
+          <button
+            class="bird-nav-btn"
+            aria-label="Next bird"
+            @click="navigate(birdId + 1)"
+          >
+            <span>Next</span>
+            <div i-ph-caret-right />
+          </button>
+        </div>
       </div>
-
-      <div class="bird-badges">
-        <button
-          class="detail-tag detail-tag--clickable capitalize"
-          :style="{ '--group-ink': groupColor(currentBird.commonGroup).text }"
-          :title="`Browse all ${currentBird.commonGroup}`"
-          @click="router.push({ path: '/', query: { group: currentBird.commonGroup } })"
-        >
-          {{ currentBird.commonGroup }}
-          <span i-ph-caret-right class="group-pill-arrow" />
-        </button>
-        <span
-          v-if="iucnStatus"
-          :title="iucnStatusExplanation"
-          class="iucn-chip"
-          :class="iucnChipClass"
-        >
-          <span class="iucn-dot" />
-          <span class="iucn-code">{{ iucnStatus }}</span>
-          <span class="iucn-label">{{ iucnStatusLabel }}</span>
-        </span>
-        <span
-          v-if="currentBird.rarity"
-          class="rarity-chip"
-          :style="{ 'background': getRarity(currentBird.rarity).bg, '--rarity-ink': getRarity(currentBird.rarity).color }"
-        >
-          <span i-ph-star-fill class="rarity-star" />
-          {{ getRarity(currentBird.rarity).label }}
-        </span>
-        <span v-if="isBotd(currentBird.serialNumber)" class="botd-chip">
-          <span i-ph-sun-horizon-duotone class="botd-chip-icon" />
-          Bird of the Day
-        </span>
-        <span v-if="!currentBird.verification" class="unverified-chip" title="This record hasn't been cross-checked against eBird yet">
-          <span i-ph-warning class="unverified-icon" />
-          Unverified
-        </span>
-      </div>
-
-      <button
-        class="bird-share-cta"
-        :class="{ 'bird-share-cta--loading': sharing }"
-        :disabled="sharing"
-        aria-label="Share bird card"
-        @click="share"
-      >
-        <div i-ph-paper-plane-tilt-duotone class="bird-share-cta-icon" />
-        <span>{{ sharing ? 'Creating card…' : 'Share Bird Card' }}</span>
-        <div i-ph-arrow-right class="bird-share-cta-arrow" />
-      </button>
-
-      <p class="detail-callout">
-        {{ currentBird.identification }}
-      </p>
-
-      <span class="bird-version-badge">v{{ currentBird.version ?? '2025.01' }}</span>
 
       <div class="intro-meta">
         <div class="detail-meta-item">
           <span class="detail-meta-label">Colors</span>
           <span class="detail-meta-value">{{ currentBird.colors }}</span>
         </div>
-        <div class="detail-meta-item">
-          <span class="detail-meta-label">Size</span>
-          <span class="size-display" :style="{ '--accent': groupColor(currentBird.commonGroup).text }">
-            <span class="size-display-category">{{ currentBird.size }}</span>
-            <span v-if="sizeDetail" class="size-display-detail"> · {{ sizeDetail }}</span>
+        <div v-if="birdSize.label || birdSize.length" class="detail-meta-item">
+          <span class="detail-meta-label bird-size-label">
+            Size
+            <span v-if="birdSize.rank" class="bird-size-scale" aria-hidden="true">
+              <span v-for="step in birdSize.steps" :key="step" class="bird-size-dot" :class="{ 'bird-size-dot--filled': step <= birdSize.rank }" />
+            </span>
+          </span>
+          <span class="detail-meta-value">
+            {{ birdSize.label }}<template v-if="birdSize.label && birdSize.length"> · </template><span v-if="birdSize.length" class="size-display-detail">{{ birdSize.length }}</span>
           </span>
         </div>
         <div v-if="weightDisplay" class="detail-meta-item">
@@ -331,22 +446,27 @@ watch(
           <span class="detail-meta-value">{{ wingspanDisplay }}</span>
         </div>
       </div>
+
+      <div v-if="currentBird.diet?.length" class="bird-detail-panel bird-diet">
+        <h2 class="panel-title">
+          Diet
+        </h2>
+        <div class="tag-row">
+          <span v-for="d in currentBird.diet" :key="d" class="detail-tag capitalize">{{ d }}</span>
+        </div>
+      </div>
     </div>
 
-    <div class="bird-detail-panel">
-      <p class="panel-title">
-        <span i-ph-tree-evergreen class="panel-icon" />
+    <div class="bird-detail-panel" :class="{ 'bird-detail-panel--full': !currentBird.diet?.length }">
+      <h2 class="panel-title">
         Habitat & Range
-      </p>
+      </h2>
       <div class="detail-meta detail-meta--stacked">
-        <div class="detail-meta-item">
-          <span class="detail-meta-label">Habitat</span>
-          <div class="tag-row">
-            <span v-for="h in currentBird.habitat" :key="h" class="detail-tag capitalize">{{ h }}</span>
-          </div>
+        <div v-if="currentBird.habitat?.length" class="tag-row">
+          <span v-for="h in currentBird.habitat" :key="h" class="detail-tag capitalize">{{ h }}</span>
         </div>
-        <div class="detail-meta-item">
-          <span class="detail-meta-label">Best seen at</span>
+        <div v-if="currentBird.bestSeenAt?.length" class="detail-meta-item">
+          <span class="detail-meta-label">Where to look</span>
           <div v-if="Array.isArray(currentBird.bestSeenAt) && currentBird.bestSeenAt.length" class="tag-row">
             <span v-for="loc in currentBird.bestSeenAt" :key="loc" class="detail-tag">{{ loc }}</span>
           </div>
@@ -354,7 +474,7 @@ watch(
         </div>
         <div class="detail-meta-item detail-meta-pair">
           <div>
-            <span class="detail-meta-label">Distribution</span>
+            <span class="detail-meta-label">Range size</span>
             <span class="detail-meta-value capitalize">{{ currentBird.distributionRangeSize }}</span>
           </div>
           <div>
@@ -363,29 +483,24 @@ watch(
           </div>
         </div>
         <div v-if="currentBird.seasonalityInIndia" class="detail-meta-item">
-          <span class="detail-meta-label">Seasonality</span>
+          <span class="detail-meta-label">Seasonal status in India</span>
           <span class="detail-meta-value capitalize">{{ currentBird.seasonalityInIndia }}</span>
         </div>
       </div>
     </div>
 
-    <div v-if="currentBird.diet?.length" class="bird-detail-panel">
-      <p class="panel-title">
-        <span i-ph-bowl-food class="panel-icon" />
-        <span>Diet</span>
-      </p>
-      <div class="tag-row">
-        <span v-for="d in currentBird.diet" :key="d" class="detail-tag capitalize">{{ d }}</span>
-      </div>
-    </div>
+    <NextSpecies v-if="isPhone" :status="navigationStatus[1]" @continue="changeSpecies(1)" />
   </div>
   <div v-else class="not-found">
     <div i-ph-binoculars class="not-found-icon" />
     <h1 class="not-found-title">
       Bird not found
     </h1>
-    <p class="not-found-text">
-      No species matched ID #{{ Number.isInteger(routeBirdId) ? routeBirdId : '???' }}.
+    <p v-if="Number.isInteger(routeBirdId)" class="not-found-text">
+      No match for <SerialBadge :serial="routeBirdId" />.
+    </p>
+    <p v-else class="not-found-text">
+      The species number in this link is invalid.
     </p>
     <a href="/" class="not-found-link">
       <span i-ph-arrow-left />

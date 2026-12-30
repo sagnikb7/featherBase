@@ -10,104 +10,33 @@ Keep repeated interactions spatially stable. Hover, focus, and press should comm
 
 ---
 
-## 2. Revised Design Tokens
+## 2. Design tokens
 
-### 2.1 Color Palette
+[`tokens.css`](web/src/styles/tokens.css) is the source of truth for app color, spacing, type, radius, and motion. Use its semantic roles when building a component. Check the component in Light, Dark, and Midnight before adding a token.
 
-#### Light theme
+### 2.1 Surfaces and color
 
-Light uses paper (`#f5f3ec`), ivory panels (`#fffefa`), pale botanical greens for inputs and hover states, and forest ink (`#17261f`). The search boundary uses `--color-input-border`, visibly stronger than decorative dividers. Violet and amber text have dedicated light-theme ink tokens.
+| Role | Light | Dark | Midnight |
+| --- | --- | --- | --- |
+| Canvas | Paper `#f5f3ec` | Forest `#0c1210` | Indigo `#09091a` |
+| Raised surface | Ivory `#fffefa` | `#162220` | `#0f0f26` |
+| Primary ink | `#17261f` | `#e8eae5` | `#e8e6f6` |
+| Accent | Pine `#17503d` | Sea green `#7ecdb7` | Violet `#a78bfa` |
 
-Check rendered light-theme pairs against [WCAG text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) and [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html). The homepage and Settings review measured 6.71:1 for the search placeholder, 7.50:1 for selected filters, 3.89:1 for the search boundary against the field, and 8.40:1 for the focus accent against paper.
+- Put body copy in `--color-text`, supporting copy in `--color-text-muted`, and quiet labels or placeholder text in `--color-text-faint`. Keep readable text at full opacity.
+- Use `--color-input-border` for a field boundary and `--color-divider` for decorative separation. Give selected or focused controls a visible change in shape, outline, or weight as well as color.
+- Use accent ink on `--color-accent-light` for the main action in a banner or panel. Render error and offline text in `--color-danger-text` against a theme surface. Keep taxonomy and conservation hues on small markers with readable labels beside them.
+- Reserve the deeper shadow for an independent surface such as a dropdown. Use subtle borders and surface changes for cards, filters, and navigation.
 
-#### Dark theme (primary — significant rework)
+### 2.2 Contrast and review
 
-| Token | Before | After | Why |
-|---|---|---|---|
-| `--color-bg` | `#0d1512` | `#0c1210` | Deeper true-dark base |
-| `--color-bg-raised` | `#141e1a` | `#162220` | More contrast from bg |
-| `--color-bg-input` | `#1a2824` | `#1e2e29` | Wider separation from raised |
-| `--color-bg-muted` | `#253530` | `#2a3b35` | Interactive states need visibility |
-| `--color-text` | `#e1e3de` | `#e8eae5` | Brighter — 92% vs 88% luminance |
-| `--color-text-muted` | `#8a9b94` | `#96a9a1` | +8% brightness for mobile readability |
-| `--color-text-faint` | `#5e6f68` | `#6d7f77` | Was too faint, especially on mobile |
-| `--color-border` | `rgba(193,200,196,0.1)` | `rgba(160,190,178,0.14)` | Borders need to read |
-| `--color-divider` | `rgba(193,200,196,0.06)` | `rgba(160,190,178,0.12)` | Row dividers must be visible |
-| `--color-accent` | `#86d4be` | `#7ecdb7` | Slightly desaturated, easier on eyes |
-| `--color-accent-light` | `rgba(134,212,190,0.1)` | `rgba(126,205,183,0.13)` | Slightly more visible hover states |
-| `--glass-bg` | `rgba(13,21,18,0.7)` | `rgba(12,18,16,0.80)` | More opaque for text readability |
+Follow WCAG 2.2 AA. Normal text and placeholders need at least **4.5:1** contrast. Large text can use **3:1** at 24 CSS px regular or about 18.7 CSS px bold. Required control boundaries, icons, and state indicators need at least **3:1** against adjacent colors. Measure translucent colors after compositing them over the actual surface. [Text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html), [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
 
-### 2.2 Elevation System (New)
+The [theme contrast tests](web/tests/themeContrast.test.ts) guard the shared token pairs. For UI changes, verify the rendered component in all three themes, including focus, selection, hover, and status states. Check a narrow viewport and a desktop viewport. Use labels or shape with color to communicate meaning.
 
-Replace `--shadow-card: none` with a proper elevation scale:
+### 2.3 Typography and spacing
 
-```css
-:root {
-  --shadow-xs: 0 1px 2px rgba(0,0,0,0.05);
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
-  --shadow-md: 0 4px 12px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.05);
-  --shadow-lg: 0 8px 32px rgba(0,0,0,0.10), 0 2px 6px rgba(0,0,0,0.05);
-  --shadow-up-sm: 0 -1px 6px rgba(0,0,0,0.06);
-}
-
-.dark {
-  --shadow-xs: 0 1px 2px rgba(0,0,0,0.20);
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.24), 0 1px 2px rgba(0,0,0,0.14);
-  --shadow-md: 0 4px 12px rgba(0,0,0,0.28), 0 1px 3px rgba(0,0,0,0.18);
-  --shadow-lg: 0 8px 32px rgba(0,0,0,0.35), 0 2px 6px rgba(0,0,0,0.18);
-  --shadow-up-sm: 0 -1px 6px rgba(0,0,0,0.18);
-}
-```
-
-Subtle surface gradient for panels (adds dimensionality without a second color):
-```css
-:root {
-  --surface-gradient: linear-gradient(180deg, rgba(255,255,255,0.04) 0%, transparent 100%);
-}
-.dark {
-  --surface-gradient: linear-gradient(180deg, rgba(255,255,255,0.025) 0%, transparent 100%);
-}
-```
-
-### 2.3 Typography
-
-#### Scale
-
-| Token | Before | After | Why |
-|---|---|---|---|
-| `--text-xs` | `0.75rem` (12px) | `0.8125rem` (13px) | 12px is below comfortable mobile minimum |
-| `--text-display` | `2.75rem` (44px) | `2.5rem` (40px) | Let weight do the work, not size |
-
-All other scale values unchanged.
-
-#### Weight corrections
-
-| Element | Before | After | Why |
-|---|---|---|---|
-| Header brand title | 300 | 400 | 300 is ghostly for nav branding |
-| Bird name (list row) | 400 | 500 | Must anchor the row visually |
-| Bird name (detail hero) | 500 | 600 | Hero element needs presence |
-| Scientific name (everywhere) | italic 300 | italic 400 | 300 italic nearly invisible in dark mode |
-| Group chips text | 600 @ 10px | 600 @ 11px | Below minimum readable size |
-| Meta labels (detail) | 600 @ 10px | 700 @ 11px | Same — must be legible |
-| Detail callout text | 300 | 400 | 300 on mobile dark mode is unreadable |
-| Panel title icons | opacity 0.6 | opacity 0.8 | Icons should guide, not hide |
-
-#### Rule: no weight below 400 in dark mode, no text below 11px anywhere.
-
-#### Font role assignments
-
-Each font has a strict domain. Mixing them outside their domain is a bug.
-
-| Font | Token | Domain |
-|---|---|---|
-| Manrope | `--font-sans` | Labels, buttons, chips, meta labels, UI chrome, section headers |
-| Newsreader | `--font-serif` / `--font-display` | Bird names, scientific names, body text, the hero title "feather" word |
-| DM Mono | `--font-mono` | **Data only** — serial numbers, species counts, numerical values |
-
-**DM Mono is for data, not labels.** "Bird of the Day", "Field Index", section headings — these are labels, not data. They use `--font-sans`. Only use `--font-mono` when the value is a number, code, or identifier that benefits from fixed-width rendering (serials like `#0042`, counts like `600`).
-
-**`--font-display` and `--font-serif` are the same font (Newsreader).** The distinction is semantic — display for large hero text, serif for body. Do not introduce a different display font without updating both tokens.
+Use Newsreader for bird names and editorial headings, Manrope for interface text, and DM Mono for species numbers and measurements. Prefer `--text-xs` or larger for supporting labels. Let bird names wrap on phones. Start with the shared spacing and radius tokens and keep related controls aligned without adding a separate panel around every group.
 
 ---
 
@@ -115,9 +44,9 @@ Each font has a strict domain. Mixing them outside their domain is a bug.
 
 ### 3.1 Home Page Hero
 
-The home hero pairs the ivory bird mark with an upright Newsreader wordmark. Set “featherBase” in one weight and color. The subtitle, “Birds of the Indian Subcontinent,” uses the same Manrope style as other supporting text. On desktop, fit the two text lines within the height of the 48px mark and center the search field alongside them.
+The masthead pairs the ivory bird mark with an upright Newsreader wordmark. Set “featherBase” in one weight and color. The subtitle, “Birds of the Indian Subcontinent,” uses the same Manrope style as other supporting text. On desktop, fit the two text lines beside the 44px mark in the top bar and retain the homepage heading for screen readers.
 
-**Bird of the Day:** the API chooses from existing serials by UTC date. The feature pairs a real photograph with the common and scientific names and a single species link. A record without a usable image gets the same editorial treatment without the photo column. The loading placeholder uses the same surface and proportions with static blocks.
+**Bird of the Day (BOTD):** the API chooses from existing serials by UTC date. The homepage card pairs a real photograph with the common name, catalog number, and a single species link. Show the scientific name in the species guide. Use a borderless raised surface with rounded corners. A record without a usable image gets the same treatment without the photo column. The loading placeholder uses the same surface and proportions with static blocks.
 
 **Group chips:** up to 8, seeded-shuffled daily using `seededShuffle()` (LCG with `todaySeed`). Each chip shows the group name and bird count. Consistent order within a day; rotates overnight without being random per visit.
 
@@ -127,20 +56,26 @@ Group names and counts share a baseline and typeface. Counts use smaller tabular
 
 The field index and search dropdown share `BirdListRow.vue`. Rows keep their dividers and position through interaction. A quiet surface change shows hover and press. Keyboard focus adds a strong inset ring and underlines the common name. The visible trailing caret indicates a detail destination at rest. The taxonomy label uses theme text with a small optional group color dot.
 
+Give the catalog number a compact rectangular badge in DM Mono. It spans the height of the adjacent name and supporting line. At 640px and below, show the taxonomy label beneath the common name and allow long names to wrap. Wider layouts show the scientific name beneath the common name.
+
+Use the same number badge on the daily feature, species details, and missing-species messages. Display the four-digit number without a prefix. The exported PNG uses the Light theme’s badge colors and the same number format.
+
 ### 3.3 Search
 
 Homepage search covers the full catalog. Group chips filter only the Field Index and its pagination. Clearing search keeps the current group, and changing groups keeps the search text.
 
-From 1024px, search sits alongside the home wordmark. From 641px through 1023px, the wordmark and search stack. At 640px and below, a 44px logo sits beside the search field and the page title stays available to screen readers. The filter strip is always below search.
+From 1024px, put the group filters on the left and the search field at the right gutter on the row below the top bar. Let filters wrap within their column at narrower laptop widths. From 641px through 1023px, the wordmark, search, and filters stack. At 640px and below, a 44px logo sits beside search, with the filters on the next row.
 
 On phones, keep the Bird of the Day card and Field Index rows compact so more of the catalog fits on the first screen. Bottom tabs and the gesture inset share the page background, with a divider above the tabs and at least 44px of height for each target. Use the active theme background for browser chrome.
 
 A valid query shows a status message as soon as the debounce begins. A newer query cancels the old one, and clearing the field dismisses the dropdown. Keep the results anchored to the input and provide a retry action when the request fails.
 
+On phones, rotate short placeholder hints for names, catalog numbers, scientific names, and taxonomy. Pause while the field is focused, contains text, or the page is hidden. Use a fixed hint with reduced motion. Keep the field’s accessible name and instructions independent of the rotating text.
+
 ### 3.4 Detail Page — Image
 
 - Image tags: 10px → 11px, padding `3px 10px` → `4px 12px`
-- Photo tags show spaces in place of metadata underscores. Multiple photos get a compact control row below the image with arrows and a position picker. The image still supports swipe.
+- Photo tags show spaces in place of metadata underscores. Phone galleries use a 4:3 frame with rounded lower corners. Fit the entire photo on every screen so off-center beaks, tails, and wings remain visible. On short phones, shrink the frame in both dimensions. Keep the frame independent of leftover viewport height so tall screens cannot force a crop. Center the photo dots between the species controls, keep photo swipes horizontal, and preserve vertical scrolling.
 
 ### 3.5 Detail Page — Intro Panel
 
@@ -149,10 +84,12 @@ A valid query shows a status message as soon as the debounce begins. A newer que
 | Bird name weight | 500 | 600 |
 | Scientific name weight | 300 | 400 |
 | Serial number size | `--text-sm` | `--text-base` |
-| Mobile overlap | `margin-top: -20px` | `margin-top: -24px` |
-| Shadow (mobile) | none | `0 -4px 20px rgba(0,0,0,0.08)` light / `0 -4px 20px rgba(0,0,0,0.25)` dark |
 
-The upward shadow sells the overlap illusion and creates the single biggest "depth" improvement in the app.
+On phones, keep the photo controls 8px from the identity block. Use any space left after sizing the photo to separate identification, measurements, and Diet. Diet closes the first viewport above the tabs, and Habitat & Range starts below the fold. The overview can grow and scroll when a short viewport or longer entry needs more room. Give the catalog badge and Phosphor share button 48px side columns and a fixed 52px height. Align both to the top of the name block so only the center column grows when a name wraps. Keep the scientific name at roughly half the common name’s size. Give the share button an accessible “Share bird card” label. Wider layouts keep Diet next to Habitat & Range and use labeled Previous and Next buttons.
+
+At the end of the phone detail page, show a tappable next-species cue. Start navigation only after a new upward swipe begins at the end of the page or the reader activates the cue. Keep the current species visible while loading and allow a retry on failure. Use the page transition for the handoff and respect reduced motion.
+
+Below the photo on phones, flank the centered photo dots with quiet chevrons and four-digit catalog numbers for the actual previous and next entries. Keep both species controls at least 44px tall. Leave the number blank and disable the control at a catalog boundary.
 
 ### 3.6 Detail Page — Data Fields (v2 schema, 2026.04+)
 
@@ -162,25 +99,27 @@ Birds updated via `upsert-birds-v2.js` carry a `version` field (`"YYYY.MM"` stri
 
 | Field | Display | Notes |
 |---|---|---|
-| `lengthCm` | Size typography `LARGE · 75 cm` | Replaces `sizeRange` string for v2 birds. `sizeRange` kept for backward compat — TODO: retire once all birds updated. |
+| `lengthCm` | Size measurement `Large · 75 cm` | Prefer a recorded `lengthCm`. Fall back to the recorded range when needed. |
 | `weightG` / `wingspanCm` | `intro-meta` grid rows 3+4 — `715–1015 g` / `85–95 cm`. Conditional on field presence (v2 only). |
-| `seasonalityInIndia` | Habitat & Range panel — standalone `detail-meta-item` below the Distribution/Migration pair. Conditional. |
+| `seasonalityInIndia` | Habitat & Range panel, labeled “Seasonal status in India” below Range size and Migration when recorded. |
 | `callDescription` | Not yet surfaced — prior attempt broke layout | Needs isolated panel with careful mobile testing |
 | `juvenileDescription` / `similarSpecies` | Not yet surfaced | Reserved for next detail page phase |
 
 **Rule:** Never surface a new v2 field without testing on mobile (6.1" target). The call description panel was reverted because it disrupted layout — add a `v-if` guard and test panel height on mobile before re-adding.
 
-**Size display rule:** `LARGE · 75 cm` — category in small-caps (`text-transform: uppercase`, `letter-spacing: 0.07em`, `font-weight: 700`, `--font-sans`), separator `·`, measurement in `--font-mono` in group accent color. No visual indicator (ruler, pip dots, etc.) — the word is self-explanatory.
+Place five small marks beside the Size label. Fill one for Tiny, two for Small, three for Medium, four for Large, and five for Very large. Use the theme accent for filled marks and a muted text outline for open marks. The marks represent the catalog category because recorded lengths overlap across categories. Keep the plain-language category and recorded measurement in the value row, with the measurement in DM Mono. The marks are decorative for assistive technology. Hide the marks when the category is unknown and show any available length.
 
 ### 3.6b Detail Page — Info Panels
 
-Habitat and diet sit on a raised theme surface with an even, neutral border. The section heading and content provide the hierarchy.
+Use headings and vertical spacing in place of outlines or heading rules. On phones, leave 16px after the identification paragraph, 20px between the measurements and Diet, 8px from the Diet heading to its tags, and at least 24px after the last tag row. On screens up to 640px tall, use 12px between groups and leave at least 16px after Diet. Diet shares the overview’s surface, and Habitat & Range starts the raised surface below it. Let longer entries scroll so wrapped tags keep their closing space. On wider screens, both panels use raised surfaces.
+
+Set identification and fact values in Manrope at 14px, with 13px sentence-case labels. Use 18px Newsreader for section headings in both the overview and the panels below it. Keep numeric measurements in DM Mono when shown separately from a text value.
 
 **Array field display pattern (established 2026.04):**
 
-All three array fields — Habitat, Diet, Best seen at — use the same visual treatment: `.tag-row` of `.detail-tag` pills. One pattern, no exceptions.
+Use `.tag-row` of `.detail-tag` pills for the habitat, diet, and location arrays. Place habitat tags immediately below “Habitat & Range”. Use “Where to look” for the locations and “Range size” for the recorded distribution category.
 
-The panel title (`i-ph-tree-evergreen` for Habitat, `i-ph-bowl-food` for Diet) carries the semantic meaning for the whole section. Individual items are text; they do not need icons.
+Use text-only headings for Diet and Habitat & Range and text-only labels for the measurements. Keep all labels aligned with their content.
 
 **Why no per-item icons:** The dataset has 190+ unique habitat values and 87+ diet values. No icon set can meaningfully represent that vocabulary — any mapping either repeats the same icon (decoration, not information) or gets the wrong icon (noise). Regex-based mapping was tried and removed. Static lookup maps would require 280+ maintained entries. The text is already descriptive: "mangrove creeks", "large fish", "wasp larvae" need no icon gloss.
 
@@ -188,7 +127,9 @@ The panel title (`i-ph-tree-evergreen` for Habitat, `i-ph-bowl-food` for Diet) c
 
 ### 3.7 Primary navigation
 
-`SiteNav.vue` renders Birds and Settings once. At 1024px and above, the two links sit together at the right gutter of a 58px sticky top bar. It uses a solid theme surface and a neutral bottom divider. Below 1024px, the same links stay in a fixed bottom bar that accounts for the safe area. Species pages keep the Birds section highlighted.
+`SiteNav.vue` renders Birds and Settings once. At 1024px and above, a 64px sticky top bar holds the brand at the left gutter and a bold Phosphor ellipsis at the right gutter. The button uses the input surface and the contrast-checked input border. The dropdown aligns to that gutter and closes on selection, Escape, or leaving it. Below 1024px, the same links stay in a fixed bottom bar that accounts for the safe area. Species pages keep the Birds section highlighted.
+
+On phones, place each icon beside its label in a 46px bar. Tuck the tabs away when scrolling down and restore them on upward scroll, at the page edges, or when they receive keyboard focus.
 
 The home mark, favicon, Apple touch icon, and 192px and 512px install icons use the same ivory bird on a forest green square. The install art extends the field to the edges for maskable crops.
 
@@ -196,17 +137,21 @@ The home mark, favicon, Apple touch icon, and 192px and 512px install icons use 
 
 Route `/settings`. Layout uses a centered column up to 720px on smaller screens and two columns from 1024px.
 
+On phones, use compact spacing and omit the page subtitle. About opens on demand. Settings cards use raised surfaces in place of outlines. Selected themes use a tint and check marker.
+
 **Theme picker:** 3-column grid for light/dark/auto. Midnight is a full-width row (`grid-column: 1 / -1`) and appears after the user completes the “Spread the Word” action.
 
 **Spread the Word card:** Settings prepares the daily card on open. A ready card shares on the click. If a slow generation outlasts the original click, “Share prepared card” provides a fresh gesture. Browsers without file sharing save a PNG. After sharing or saving, the user can confirm to unlock Midnight.
 
-**Midnight theme tokens** (`.dark.midnight` in `tokens.css`): deep violet base `#09091a`, accent `#a78bfa`, surface gradient uses violet at 2.5%. All elevation shadows are tuned for the violet palette. The `midnight` class is applied to `<html>` alongside `dark`.
+The copyright footer follows the Settings content and sits at the bottom of short pages. Its closing year follows the current calendar year.
 
 ### 3.9 IUCN / Rarity Chips
 
-- Font size: 11px → 12px
-- Add `box-shadow: var(--shadow-xs)` for subtle lift
-- IUCN dot: 8px → 9px
+Use a dot and supporting ink for conservation. Rarity uses a tinted badge and a star with the color for its tier. Common uses sage, Uncommon blue, Rare violet, Very Rare copper, and Legendary gold. Keep the text label so rarity remains clear without color.
+
+On phones, keep category, conservation code, and rarity on one line with an 8px gap and 28px minimum badge height. Ellipsize a long category name visually while keeping its full accessible label. Show only the conservation code in its badge and reveal the full category and explanation on tap. Extra badges such as Bird of the Day and Unverified can use a second line.
+
+Leave 20px between the badge area and the identification paragraph, or 16px on short phone screens.
 
 ---
 
@@ -218,7 +163,7 @@ Home and Settings use a centered single column up to 720px below the desktop bre
 
 ### Detail mode
 
-Above 768px, the species page uses fluid side gutters and puts the gallery beside the identification. The gallery scales with the viewport, and the introduction can grow with its contents. Habitat and diet sit below in the same grid and the page scrolls as a whole. At 768px and below, the page stacks the gallery, overlapping intro, and facts panels.
+Above 768px, the species page uses fluid side gutters and puts the gallery beside the identification. The gallery scales with the viewport, and the introduction can grow with its contents. Habitat and diet sit below in the same grid and the page scrolls as a whole. At 768px and below, the page stacks the gallery, intro, and facts panels. Phone layouts keep the rounded image and intro separate.
 
 ---
 
@@ -238,164 +183,21 @@ Use the theme accent for a two-pixel keyboard focus outline. Place the outline i
 
 ---
 
-## 6. Mobile-Specific (6.1" target)
+## 6. Mobile review
 
-### Touch targets
-- Bird row: minimum 48px total height (increase padding to `14px 16px`)
-- Carousel arrows: 44px touch targets below the image
-- Bird nav buttons (prev/next): padding `8px 12px` + `min-height: 44px` — padding alone gives ~35px, min-height enforces the touch target floor
-- Bottom nav items: ensure 48px tap square
-
-### Typography floors
-- No text below 11px anywhere
-- No `font-weight: 300` in dark mode (minimum 400)
-- Bird name on list: 16px weight 500
-
-### Spacing
-- Bird row gap: 12px (up from 8px on mobile)
-- Search container margin-top: 24px (up from 20px)
-- Detail intro overlap: -24px (up from -20px)
-- Search dropdown max-height: 45vh (down from 50vh — bottom nav occludes last items)
-
-### Visual density
-- ~8 rows visible on 6.1" screen. This is comfortable — do not try to cram more.
+- Give primary touch controls at least 44 CSS px of height. Photo dots can sit closer together if each hit area is at least 24 by 24 CSS px. Verify taps and keyboard focus separately. [WCAG target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)
+- Keep the gallery clear of overlapping controls. Photo dots and swipes change photos, and labeled species links change entries. When changing gallery framing, measure a sample of 10–20 local source photos. Review photos with off-center subjects at short and tall phone sizes, including Mandarin Duck and White-winged Duck. Check an unusual aspect ratio too.
+- Keep the bottom tabs above the safe area, and reveal them when focus enters the tab bar. Respect reduced motion.
+- Let the entry name wrap before reducing text size. Use dividers and consistent padding to separate rows.
 
 ---
 
-## 7. Before → After Summary
+## 7. Share Card System
 
-### Bird list row (dark mode)
-```
-BEFORE                              AFTER
-──────                              ─────
-divider: 6% opacity (invisible)     divider: 12% opacity (visible)
-name: Newsreader 16px/400 (thin)    name: Newsreader 16px/500 (anchored)
-sci: 12px/italic/300 (invisible)    sci: 14px/italic/400 (readable)
-chip: 10px (tiny)                   chip: 11px, pad 3px 10px (tappable)
-hover: bg only                      hover: bg + shadow-sm + translateX(2px)
-active: bg-muted                    active: bg-muted + scale(0.998)
-```
+The exported card uses the Light theme’s warm paper, forest ink, and soft dividers across all app themes. It is a field-guide entry that can travel outside the app.
 
-### Detail page intro (mobile dark)
-```
-BEFORE                              AFTER
-──────                              ─────
-name: 28px/500 (adequate)           name: 28px/600 (hero presence)
-sci: 14px/italic/300 (fades)        sci: 14px/italic/400 (readable)
-serial: 14px (understated)          serial: 16px (confident)
-panel: flat, no shadow              panel: upward shadow + -24px overlap
-```
-
-### Dark theme surfaces
-```
-BEFORE                              AFTER
-──────                              ─────
-#0d1512 → #141e1a → #1a2824        #0c1210 → #162220 → #1e2e29
-Delta: ~5-6 lightness steps         Delta: ~8-10 lightness steps
-Shadows: none                       Shadows: 4-tier elevation scale
-Result: flat, indistinguishable     Result: perceptible hierarchy
-```
-
----
-
-## 8. Implementation Priority
-
-1. **Tokens** (tokens.css) — colors, shadows, typography weights. Highest impact, lowest risk.
-2. **Bird list rows** (search.css) — weight, size, spacing, hover/active states. Most-viewed component.
-3. **Detail intro panel** (bird-detail.css) — shadow, weight, overlap. Biggest immersion payoff.
-4. **Dark theme tuning** (tokens.css `.dark`) — border/divider visibility, text brightness.
-5. **Mobile spacing** — tap targets, minimum font sizes across media queries.
-6. **Bottom nav + header** (base.css) — icon size, label size, shadow, border.
-
----
-
-## 9. Principles (Revised)
-
-The original "no-line rule" and "no shadows" philosophy created the flatness problem. Revised principles:
-
-1. **Subtle lines are fine.** A 1px divider at 12-18% opacity is not "visual noise" — it's a wayfinding aid. Invisible dividers are worse than visible ones.
-2. **Shadows create hierarchy, not clutter.** Small, diffuse shadows (6-12% opacity) read as natural depth, not material design artifice.
-3. **Dark mode needs more contrast, not less.** Surface steps must be 8+ lightness points apart. Text weights must be 400+. "Atmosphere" means nothing if users can't read.
-4. **Mobile typography has a floor.** 11px minimum, 400 weight minimum in dark mode. No exceptions.
-5. **Touch feedback is not optional.** Every tappable element needs a visible active state. Scale, shadow, or background shift — pick at least one.
-
----
-
-## 10. Share Card System
-
-### Design Philosophy
-Minimal, premium, shareable. The card uses exactly **3 colors**: a near-black base, white text, and ONE accent color determined by rarity. No gradients, no textures, no ornate borders. The bird image is the hero; the typography is confident; the accent color is the personality.
-
-Optimized for WhatsApp status, Instagram stories, and chat sharing. Must look good at thumbnail size.
-
-### Dimensions
-- **Logical:** 630 × 880px (5:7 trading card ratio)
-- **Rendered:** 1260 × 1760px (2x for retina/high-DPI)
-- **Corner radius:** 16px
-- **Format:** PNG
-
-### Palette (per card — always dark, no theme branching)
-- **Base:** `#0C0C0C` (neutral near-black — no green/blue tint)
-- **Surface:** `#161616` (info section, slightly lifted)
-- **Text:** `#F5F5F5` (primary), `#999999` (secondary), `#555555` (tertiary)
-- **Accent:** one color, determined by rarity (see below)
-
-### Layout
-```
-┌──────────────────────────────┐
-│▓▓▓▓▓▓ accent top bar ▓▓▓▓▓▓│  ← 0-6px, scales with rarity
-│  ┌──────────────────────┐   │
-│  │                      │   │
-│  │    BIRD IMAGE        │   │
-│  │    (cover crop)      │   │
-│  │                      │   │
-│  │  #042                │   │  ← serial pill, bottom-left of image
-│  └──────────────────────┘   │
-│                              │
-│  Indian Roller               │  ← big bold serif name
-│  Coracias benghalensis       │  ← italic, secondary color
-│                              │
-│  ┌─────────┐ ┌───────────┐  │
-│  │ waders  │ │ ● LC      │  │  ← chips
-│  └─────────┘ └───────────┘  │
-│  ────────────────────────── │  ← thin divider (accent or grey)
-│  HABITAT      SIZE          │
-│  wetlands     medium · 30cm │  ← 2-col metadata
-│  COLORS       DIET          │
-│  blue, green  insects       │
-│                              │
-│       ★ RARE                 │  ← rarity label, centered, accent
-│    featherbase.netlify.app   │  ← footer
-└──────────────────────────────┘
-```
-
-### Rarity Accent Colors
-
-Each tier gets ONE accent color. The accent is used progressively — higher tiers use it in more places.
-
-| Tier | Accent | Border | Bar | Serial | Divider | Name |
-|---|---|---|---|---|---|---|
-| 1 Common | `#7A8B7A` sage | 1.5px | — | grey | grey | white |
-| 2 Uncommon | `#4ECDC4` mint | 2px | 3px | grey | grey | white |
-| 3 Rare | `#7C5CFC` violet | 2.5px | 4px | accent | grey | white |
-| 4 Very Rare | `#FFB800` gold | 3px | 5px | accent | accent | white |
-| 5 Legendary | `#FF6B35` coral | 3.5px | 6px | accent | accent | accent |
-
-**Progressive accent usage:** Common cards are almost monochrome. Legendary cards are drenched in their accent. Same layout, same structure — just more color saturation as rarity increases.
-
-### Typography
-- **Bird name:** Newsreader 36px/700 (28px if > 20 chars) — the hero element
-- **Scientific name:** Newsreader italic 15px/400
-- **Chips:** Manrope 12px/600
-- **Meta labels:** Manrope 10px/700 uppercase, letter-spaced
-- **Meta values:** Manrope 13px/400
-- **Serial:** DM Mono 13px/700
-- **Rarity label:** Manrope 13px/700 uppercase, letter-spaced, accent color
-- **Footer:** Manrope 11px/400, 30% opacity
-
-### Technical
-- **Canvas API** — html-to-image is unreliable
-- Image via proxy endpoint, direct URL fallback
-- No grain/texture — clean flat surfaces
-- Web Share API with file, download fallback
-- No dark/light branching — always dark
+- Render a 630 × 880 CSS pixel layout as a 1260 × 1760 PNG. Use a real species photo with rounded corners and a plain labeled fallback when the photo is missing.
+- Keep the catalog number in DM Mono, the common name in Newsreader on up to two lines, and the scientific name in italic Newsreader. Use Manrope for the group, conservation status, and facts.
+- Record Habitat, Size, Diet, and Best seen at when available. For birds with a measured length, prefer it to the legacy range. Keep conservation legible even when a long group name needs truncation.
+- Show rarity as a tinted badge using the same Light theme colors as the app. Use a single Bird of the Day label where applicable. Keep the FeatherBase URL in the footer.
+- Generate with Canvas and share the PNG through the native share sheet where supported. Keep the download fallback. Preview the exported file at full size and at phone width.

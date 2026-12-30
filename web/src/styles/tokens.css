@@ -1,7 +1,5 @@
 /* ──────────────────────────────────────────
-   Design Tokens — Deep Forest & Earth
-   "The Digital Curator" design system
-   Change these to retheme the entire app.
+   FeatherBase design tokens
    ────────────────────────────────────────── */
 
 :root {
@@ -25,22 +23,14 @@
 
   /* ── Primary (deep forest) ── */
   --color-accent: #17503d;
-  --color-accent-hover: #103c2e;
   --color-accent-light: #dceadf;
 
   /* ── Secondary ── */
   --color-secondary: #e6ebd8;
-  --color-secondary-dim: #d4dec3;
-
-  /* ── Gradients ── */
-  --gradient-primary: linear-gradient(135deg, #17503d, #103c2e);
 
   /* ── Status ── */
-  --color-danger: #a63d2f;
   --color-danger-light: rgba(166, 61, 47, 0.06);
   --color-danger-text: #a63d2f;
-
-  --color-success: #4a7c3f;
 
   /* ── Typography ── */
   --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
@@ -75,28 +65,12 @@
   --radius-full: 9999px;
 
   /* ── Elevation ── */
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.07), 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.05);
   --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.05);
-  --shadow-up-sm: 0 -1px 6px rgba(0, 0, 0, 0.06);
-  --shadow-focus: 0 0 0 3px var(--color-accent-light);
-
-  /* ── Surface gradient (subtle dimensionality) ── */
-  --surface-gradient: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.04) 0%,
-    transparent 100%
-  );
-
-  /* ── Glass ── */
-  --glass-bg: rgba(245, 243, 236, 0.94);
-  --glass-blur: 20px;
 
   /* ── Transitions ── */
   --transition-fast: 0.12s ease-out;
   --transition-base: 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
-  --transition-gentle: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 
   /* ── Texture — subtle paper grain ── */
   --grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.03'/%3E%3C/svg%3E");
@@ -110,41 +84,25 @@
   --color-bg-muted: #2a3b35;
 
   --color-text: #e8eae5;
-  --color-text-muted: #96a9a1;
-  --color-text-faint: #6d7f77;
+  --color-text-muted: #abbab1;
+  --color-text-faint: #94a59d;
 
   --color-border: rgba(160, 190, 178, 0.14);
   --color-divider: rgba(160, 190, 178, 0.12);
-  --color-input-border: var(--color-border);
-  --color-amber-ink: #b47a3c;
+  --color-input-border: #6c8278;
+  --color-amber-ink: #d29e62;
   --color-violet-ink: #a78bfa;
 
   --color-accent: #7ecdb7;
-  --color-accent-hover: #a0e4d0;
   --color-accent-light: rgba(126, 205, 183, 0.13);
 
   --color-secondary: #3a3e2e;
-  --color-secondary-dim: #2e3224;
 
-  --gradient-primary: linear-gradient(135deg, #7ecdb7, #a0e4d0);
-
-  --color-danger: #e07060;
   --color-danger-light: rgba(224, 112, 96, 0.08);
-  --color-danger-text: #e07060;
-  --color-success: #6ee7b7;
+  --color-danger-text: #f08d7f;
 
-  --glass-bg: rgba(12, 18, 16, 0.8);
-
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.2);
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.24), 0 1px 2px rgba(0, 0, 0, 0.14);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.28), 0 1px 3px rgba(0, 0, 0, 0.18);
   --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.18);
-  --shadow-up-sm: 0 -1px 6px rgba(0, 0, 0, 0.18);
-  --surface-gradient: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.025) 0%,
-    transparent 100%
-  );
 }
 
 /* ── Midnight theme — deep violet, unlocked via Spread the Word ── */
@@ -155,37 +113,21 @@
   --color-bg-muted: #1c1c4a;
 
   --color-text: #e8e6f6;
-  --color-text-muted: #9e9ac0;
-  --color-text-faint: #6a6690;
+  --color-text-muted: #b2adce;
+  --color-text-faint: #918db3;
 
   --color-border: rgba(167, 139, 250, 0.14);
   --color-divider: rgba(167, 139, 250, 0.09);
+  --color-input-border: #78749e;
 
   --color-accent: #a78bfa;
-  --color-accent-hover: #c4b5fd;
   --color-accent-light: rgba(167, 139, 250, 0.12);
 
   --color-secondary: #1e1e4a;
-  --color-secondary-dim: #161638;
 
-  --gradient-primary: linear-gradient(135deg, #a78bfa, #c4b5fd);
-
-  --color-danger: #f87171;
   --color-danger-light: rgba(248, 113, 113, 0.1);
   --color-danger-text: #f87171;
-  --color-success: #6ee7b7;
 
-  --glass-bg: rgba(9, 9, 26, 0.88);
-
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.28);
   --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.3);
-  --shadow-up-sm: 0 -1px 8px rgba(0, 0, 0, 0.3);
-
-  --surface-gradient: linear-gradient(
-    180deg,
-    rgba(167, 139, 250, 0.025) 0%,
-    transparent 100%
-  );
 }

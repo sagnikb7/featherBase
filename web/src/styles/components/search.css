@@ -246,7 +246,6 @@
 .chip-count {
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
-  opacity: 0.75;
 }
 
 /* ── Bird of the Day ── */
@@ -257,7 +256,6 @@
   margin: 0 auto var(--space-6);
   color: var(--color-text);
   background: var(--color-bg-raised);
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   overflow: hidden;
   text-decoration: none;
@@ -298,16 +296,8 @@
   font-size: clamp(var(--text-2xl), 3.5vw, 3rem);
   font-weight: 500;
   line-height: 1.06;
-  margin: 0 0 var(--space-1);
-  overflow-wrap: anywhere;
-}
-
-.botd-scientific {
-  font-family: var(--font-serif);
-  font-size: var(--text-base);
-  font-style: italic;
-  color: var(--color-text-muted);
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .botd-footer {
@@ -316,12 +306,6 @@
   align-items: center;
   gap: var(--space-2) var(--space-4);
   margin-top: var(--space-5);
-}
-
-.botd-serial {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
 }
 
 .botd-cta {
@@ -351,7 +335,7 @@
 
 .botd-skeleton-label,
 .botd-skeleton-name,
-.botd-skeleton-meta {
+.botd-skeleton-footer {
   background: var(--color-bg-muted);
   border-radius: var(--radius-sm);
 }
@@ -367,10 +351,9 @@
   width: min(100%, 220px);
 }
 
-.botd-skeleton-meta {
+.botd-skeleton-footer {
   height: 14px;
   width: min(75%, 130px);
-  margin-top: var(--space-3);
 }
 
 /* ── Field Index section header ── */
@@ -435,41 +418,31 @@
     padding-inline: 0;
   }
 
-  .home-masthead {
-    display: grid;
-    grid-template-columns: max-content minmax(0, 1fr);
-    align-items: center;
-    gap: var(--space-6);
-    padding-block-start: var(--space-4);
-  }
-
   .home-page > .search-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(15rem, 25vw, 24rem);
+    align-items: start;
+    gap: 0 var(--space-5);
+    padding-top: var(--space-4);
     margin-bottom: var(--space-4);
   }
 
+  .home-masthead {
+    display: contents;
+  }
+
   .page-hero {
-    gap: var(--space-3);
-    padding-block: 0;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    padding: 0;
+    white-space: nowrap;
   }
 
-  .page-hero-mark {
-    width: var(--space-12);
-    height: var(--space-12);
-  }
-
-  .page-hero-title {
-    font-size: var(--text-3xl);
-  }
-
-  .page-hero-tagline {
-    margin-block-start: 0;
-    font-size: var(--text-xs);
-    line-height: 1.2;
-  }
-
-  .home-masthead .search-input-wrap {
-    justify-self: end;
-    max-width: 32rem;
+  .search-input-wrap {
+    grid-area: 1 / 2;
   }
 
   .search-container input[type='text'] {
@@ -478,11 +451,18 @@
   }
 
   .group-chips {
+    grid-area: 1 / 1;
     flex-wrap: wrap;
     overflow: visible;
     mask-image: none;
-    margin-top: var(--space-3);
+    min-height: 44px;
+    margin-top: 0;
     padding-bottom: 0;
+  }
+
+  .search-container > :is(.loader, .status-box) {
+    grid-column: 1 / -1;
+    margin-top: var(--space-3);
   }
 
   .group-chip {
@@ -540,11 +520,7 @@
 }
 
 .bird-row-serial {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--color-text-muted);
-  letter-spacing: 0.04em;
+  align-self: stretch;
 }
 
 .bird-row-info {
@@ -576,11 +552,6 @@
   color: var(--color-text-muted);
   overflow: hidden;
   white-space: nowrap;
-}
-
-.bird-row-scientific .bird-row-serial {
-  font-style: normal;
-  flex-shrink: 0;
 }
 
 .bird-row-group {
@@ -665,7 +636,6 @@
 /* ── Dark mode ── */
 .dark .search-container input[type='text'] {
   background: var(--color-bg-input);
-  border-color: var(--color-border);
 }
 
 /* ── Responsive ── */
@@ -704,6 +674,10 @@
   .search-container input[type='text'] {
     min-height: 44px;
     padding-block: var(--space-2);
+  }
+
+  .search-container input[type='text']::placeholder {
+    font-size: var(--text-sm);
   }
 
   .group-chips {
@@ -750,8 +724,21 @@
   }
 
   .bird-row {
-    padding: var(--space-2) var(--space-3);
+    padding: var(--space-3);
     gap: var(--space-2);
+  }
+
+  .bird-row-info {
+    gap: var(--space-1);
+  }
+
+  .bird-row-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .bird-row-scientific {
+    display: none;
   }
 
   .bird-row-group:not(.bird-row-group--mobile) {
@@ -760,7 +747,6 @@
 
   .bird-row-group--mobile {
     display: inline-flex;
-    align-self: flex-start;
     max-width: 100%;
   }
 }

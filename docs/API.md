@@ -8,11 +8,13 @@ The API is mounted by [`src/routes/index.js`](../src/routes/index.js). Bird rout
 | GET | `/v1.0/birds` | `{ success, data, pagination }` with summary rows in serial order |
 | GET | `/v1.0/birds/groups` | `{ success, data }` with `{ title, count }` entries ordered by count descending |
 | GET | `/v1.0/birds/daily` | `{ success, day, data }` with an ISO UTC date and the full bird. Returns 404 with `data: null` when there is no pick |
-| GET | `/v1.0/birds/:id` | `{ success, data }` with the full bird and `meta.images`. A valid serial that is absent returns `success: false` and `data: {}` |
+| GET | `/v1.0/birds/:id` | `{ success, data, neighbors }` with the full bird and `data.meta.images`. A valid serial that is absent returns `success: false` and `data: {}` |
 | GET | `/v1.0/birds/image-proxy?url=…` | Image bytes from the configured image host, for card generation |
 | PATCH | `/v1.0/birds/:id` | Authenticated [admin update](#admin-update) |
 
 Use the public positive integer `serialNumber` for `:id`. Invalid query or path parameters return 400. List rows contain `id` (the serial), `serialNumber`, `name`, `scientificName`, and `commonGroup`. Detail image entries contain `file`, `cdn`, and `tags`, with null file and CDN values when no image filename exists. The [Vue types](../web/src/types/common.ts) describe the consumed detail shape.
+
+`neighbors.previous` and `neighbors.next` contain the closest existing serials on either side, skipping gaps. A missing neighbor at either end of the catalog is `null`.
 
 ## List and search
 
