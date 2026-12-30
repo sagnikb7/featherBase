@@ -1,0 +1,33 @@
+set -eu
+
+head=$(git rev-parse HEAD)
+checked_head=0
+
+# Only attribute the checkout's verdict to the commit it contains.
+while read -r local_ref local_oid remote_ref _remote_oid; do
+  case "$remote_ref:$local_ref" in
+    *:'(delete)') continue ;;
+    refs/heads/*) ;;
+    *) continue ;;
+  esac
+
+  if [ "$local_oid" != "$head" ]; then
+    printf 'Quality: %s is not checked out. GitHub Actions checks the pushed commit.\n' "$local_ref"
+    continue
+  fi
+  if [ "$checked_head" = 1 ]; then
+    continue
+  fi
+  checked_head=1
+
+  status=$(git status --porcelain)
+  if [ -n "$status" ]; then
+    printf 'Quality: checkout has local edits. GitHub Actions checks the pushed commit.\n'
+    continue
+  fi
+
+  if ! pnpm quality:gate </dev/null; then
+    printf 'Quality gate failed. Resolve the findings and rerun pnpm quality:gate before pushing.\n' >&2
+    exit 1
+  fi
+done

@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import type { Theme } from '~/composables'
 import { fetchDailyBird, fireUnlockConfetti, unlockMidnight, usePwaInstall } from '~/composables'
+import { birdImageUrl } from '~/composables/birdImageUrl'
+import { prepareBirdCard, sharePreparedBirdCard } from '~/composables/shareCard'
 
 const { showInstallCard, isIOS, installApp } = usePwaInstall()
+const appVersion: string = import.meta.env.VITE_APP_VERSION
 
 const themeOptions: { value: Theme, label: string, description: string, icon: string }[] = [
   { value: 'light', label: 'Light', description: 'Always use light mode', icon: 'i-ph-sun-duotone' },
@@ -13,7 +16,9 @@ const themeOptions: { value: Theme, label: string, description: string, icon: st
 const midnightOption = { value: 'midnight' as Theme, label: 'Midnight', description: 'Deep violet night', icon: 'i-ph-shooting-star-duotone' }
 
 const spreading = ref(false)
-const spreadResult = ref<'idle' | 'pending' | 'success' | 'error'>('idle')
+const spreadResult = ref<'idle' | 'ready' | 'pending' | 'success' | 'error'>('idle')
+let preparedDay = ''
+let preparedCard: ReturnType<typeof prepareBirdCard> | undefined
 
 const clearing = ref(false)
 const cacheSize = ref<string | null>(null)
@@ -46,6 +51,8 @@ async function loadCacheSize() {
 
 onMounted(() => {
   loadCacheSize()
+  if (!settings.midnightUnlocked)
+    getPreparedDailyCard().catch(() => {})
 })
 
 async function clearCache() {
@@ -70,21 +77,41 @@ function confirmShare() {
   spreadResult.value = 'success'
 }
 
+function getPreparedDailyCard() {
+  const day = new Date().toISOString().slice(0, 10)
+  if (preparedCard && preparedDay === day)
+    return preparedCard
+
+  preparedDay = day
+  const request = fetchDailyBird().then((bird) => {
+    if (!bird)
+      throw new Error('Daily bird unavailable')
+
+    const photo = bird.meta?.images?.map(birdImageUrl).find(Boolean) ?? ''
+    return prepareBirdCard(bird, photo, true)
+  })
+  preparedCard = request
+  request.catch(() => {
+    if (preparedCard === request)
+      preparedCard = undefined
+  })
+  return request
+}
+
 async function spreadTheWord() {
   if (spreading.value)
     return
+  const alreadyPrepared = spreadResult.value === 'ready'
   spreading.value = true
   spreadResult.value = 'idle'
   try {
-    const bird = await fetchDailyBird()
-    if (bird) {
-      const imgUrl = bird.meta?.images?.[0]?.cdn ?? ''
-      await shareBirdCard(bird, imgUrl, true)
+    const card = await getPreparedDailyCard()
+    // If preparation outlasts the click, the ready state provides a fresh gesture.
+    const result = await sharePreparedBirdCard(card, !alreadyPrepared)
+    if (result === 'ready')
+      spreadResult.value = 'ready'
+    else if (result !== 'cancelled')
       spreadResult.value = 'pending'
-    }
-    else {
-      spreadResult.value = 'error'
-    }
   }
   catch {
     spreadResult.value = 'error'
@@ -191,8 +218,11 @@ async function spreadTheWord() {
             @click="spreadTheWord"
           >
             <div i-ph-paper-plane-tilt class="spread-btn-icon" />
-            {{ spreading ? 'Generating card…' : 'Share Today\'s Bird' }}
+            {{ spreading ? 'Preparing card…' : spreadResult === 'ready' ? 'Share prepared card' : 'Share Today\'s Bird' }}
           </button>
+          <p v-if="spreadResult === 'error'" class="spread-feedback" role="alert">
+            Couldn’t prepare today’s card. Try again.
+          </p>
         </div>
       </section>
 
@@ -263,6 +293,10 @@ async function spreadTheWord() {
           <div class="settings-row">
             <span class="settings-row-label">App</span>
             <span class="settings-row-value">FeatherBase</span>
+          </div>
+          <div class="settings-row">
+            <span class="settings-row-label">App version</span>
+            <span class="settings-row-value">{{ appVersion }}</span>
           </div>
           <div class="settings-row">
             <span class="settings-row-label">Coverage</span>

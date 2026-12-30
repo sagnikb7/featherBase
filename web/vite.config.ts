@@ -7,8 +7,12 @@ import UnoCSS from 'unocss/vite'
 import VueMacros from 'unplugin-vue-macros/vite'
 import VueRouter from 'unplugin-vue-router/vite'
 import { VueRouterAutoImports } from 'unplugin-vue-router'
+import { version } from '../package.json'
 
 export default defineConfig({
+  define: {
+    'import.meta.env.VITE_APP_VERSION': JSON.stringify(version),
+  },
   resolve: {
     alias: {
       '~/': `${path.resolve(__dirname, 'src')}/`,
@@ -16,7 +20,8 @@ export default defineConfig({
   },
 
   server: {
-    port: 8000,
+    port: 8418,
+    strictPort: true,
     proxy: {
       '/v1.0': {
         target: 'http://localhost:8888',

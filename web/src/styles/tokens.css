@@ -6,31 +6,34 @@
 
 :root {
   /* ── Surfaces (tonal nesting hierarchy) ── */
-  --color-bg: #faf7f2;
-  --color-bg-raised: #ffffff;
-  --color-bg-input: #f4f1eb;
-  --color-bg-muted: #e8e4de;
+  --color-bg: #f5f3ec;
+  --color-bg-raised: #fffefa;
+  --color-bg-input: #eef1e9;
+  --color-bg-muted: #e1e8dd;
 
   /* ── Text ── */
-  --color-text: #1c1c19;
-  --color-text-muted: #44544e;
-  --color-text-faint: #6d7a74;
+  --color-text: #17261f;
+  --color-text-muted: #354a40;
+  --color-text-faint: #4b6055;
 
   /* ── Borders ── */
-  --color-border: rgba(180, 175, 165, 0.25);
-  --color-divider: rgba(180, 175, 165, 0.18);
+  --color-border: #b6bfb3;
+  --color-divider: #d3dbd0;
+  --color-input-border: #728579;
+  --color-amber-ink: #754510;
+  --color-violet-ink: #624081;
 
   /* ── Primary (deep forest) ── */
-  --color-accent: #02241d;
-  --color-accent-hover: #1a3a32;
-  --color-accent-light: rgba(2, 36, 29, 0.08);
+  --color-accent: #17503d;
+  --color-accent-hover: #103c2e;
+  --color-accent-light: #dceadf;
 
   /* ── Secondary ── */
-  --color-secondary: #dee2c9;
-  --color-secondary-dim: #c8ccb0;
+  --color-secondary: #e6ebd8;
+  --color-secondary-dim: #d4dec3;
 
   /* ── Gradients ── */
-  --gradient-primary: linear-gradient(135deg, #02241d, #1a3a32);
+  --gradient-primary: linear-gradient(135deg, #17503d, #103c2e);
 
   /* ── Status ── */
   --color-danger: #a63d2f;
@@ -87,7 +90,7 @@
   );
 
   /* ── Glass ── */
-  --glass-bg: rgba(250, 247, 242, 0.75);
+  --glass-bg: rgba(245, 243, 236, 0.94);
   --glass-blur: 20px;
 
   /* ── Transitions ── */
@@ -112,6 +115,9 @@
 
   --color-border: rgba(160, 190, 178, 0.14);
   --color-divider: rgba(160, 190, 178, 0.12);
+  --color-input-border: var(--color-border);
+  --color-amber-ink: #b47a3c;
+  --color-violet-ink: #a78bfa;
 
   --color-accent: #7ecdb7;
   --color-accent-hover: #a0e4d0;

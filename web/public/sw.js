@@ -1,4 +1,4 @@
-const CACHE_NAME = 'featherbase-v3'
+const CACHE_NAME = 'featherbase-v4'
 const API_CACHE_NAME = 'featherbase-api-v3'
 
 let swIsOffline = false
@@ -28,8 +28,11 @@ const MAX_STORAGE_BYTES = 50 * 1024 * 1024 // 50 MB
 const PRECACHE = [
   '/',
   '/manifest.json',
-  '/favicon.svg',
-  '/logo.svg',
+  '/featherbase-favicon.png',
+  '/featherbase-mark.png',
+  '/featherbase-apple.png',
+  '/featherbase-install-192.png',
+  '/featherbase-install-512.png',
 ]
 
 // Routes that get stale-while-revalidate with a 5-min TTL.

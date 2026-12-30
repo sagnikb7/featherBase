@@ -68,9 +68,11 @@ async function share() {
 const birdId = computed(() => currentBird.value?.serialNumber ?? routeBirdId.value)
 const hasPrev = computed(() => Number.isInteger(birdId.value) && birdId.value > 1)
 
-function visibleTags(img: Image) {
-  return (img.tags || []).filter(t => t.toLowerCase() !== 'default')
-}
+const imageTags = computed(() => {
+  const tags = images.value[activeImage.value]?.tags ?? []
+  const labels = tags.map(tag => tag.replace(/_+/g, ' ').trim())
+  return [...new Set(labels.filter(label => label && label.toLowerCase() !== 'default'))]
+})
 
 async function getBirdData(id: number) {
   if (!Number.isInteger(id) || id < 1) {
@@ -166,56 +168,56 @@ watch(
     </div>
   </div>
   <div v-else-if="currentBird" class="bird-detail">
-    <div
-      class="bird-detail-image"
-      @touchstart.passive="onTouchStart"
-      @touchend.passive="onTouchEnd"
-    >
-      <BirdImage
-        v-if="images.length"
-        :src="birdImageUrl(images[activeImage])"
-        :alt="currentBird.name"
-        :colors="currentBird.colors"
-        class="bird-detail-img-contain"
-      />
-      <div v-else class="bird-no-photo">
-        <div i-ph-camera-slash class="bird-no-photo-icon" />
-        <span class="bird-no-photo-label">No photo</span>
+    <div class="bird-gallery" :class="{ 'bird-gallery--with-controls': images.length > 1 }">
+      <div
+        class="bird-detail-image"
+        @touchstart.passive="onTouchStart"
+        @touchend.passive="onTouchEnd"
+      >
+        <BirdImage
+          v-if="images.length"
+          :src="birdImageUrl(images[activeImage])"
+          :alt="currentBird.name"
+          :colors="currentBird.colors"
+          class="bird-detail-img-contain"
+        />
+        <div v-else class="bird-no-photo">
+          <div i-ph-camera-slash class="bird-no-photo-icon" />
+          <span class="bird-no-photo-label">No photo</span>
+        </div>
+
+        <div v-if="imageTags.length" class="image-tags">
+          <span v-for="tag in imageTags" :key="tag" class="image-tag">
+            {{ tag }}
+          </span>
+        </div>
       </div>
 
-      <div v-if="visibleTags(images[activeImage] || {}).length" class="image-tags">
-        <span v-for="tag in visibleTags(images[activeImage])" :key="tag" class="image-tag">
-          {{ tag }}
-        </span>
-      </div>
-
-      <div v-if="images.length > 1" class="carousel-controls">
+      <div v-if="images.length > 1" class="carousel-controls" role="group" aria-label="Photo gallery">
         <button
           class="carousel-arrow"
-          :disabled="activeImage === 0"
-          aria-label="Previous image"
+          type="button"
+          :aria-disabled="activeImage === 0"
+          aria-label="Previous photo"
           @click="prevImage"
         >
-          <div i-ph-caret-left />
+          <span i-ph-caret-left aria-hidden="true" />
         </button>
-        <div class="carousel-dots">
-          <button
-            v-for="(_, i) in images"
-            :key="i"
-            class="carousel-dot"
-            :class="{ active: i === activeImage }"
-            :aria-label="`Image ${i + 1}`"
-            @click="activeImage = i"
-          />
-        </div>
+        <select v-model="activeImage" class="carousel-picker" aria-label="Choose photo">
+          <option v-for="(_, i) in images" :key="i" :value="i">
+            {{ i + 1 }} of {{ images.length }}
+          </option>
+        </select>
         <button
           class="carousel-arrow"
-          :disabled="activeImage === images.length - 1"
-          aria-label="Next image"
+          type="button"
+          :aria-disabled="activeImage === images.length - 1"
+          aria-label="Next photo"
           @click="nextImage"
         >
-          <div i-ph-caret-right />
+          <span i-ph-caret-right aria-hidden="true" />
         </button>
+        <span class="sr-only" aria-live="polite">Photo {{ activeImage + 1 }} of {{ images.length }}</span>
       </div>
     </div>
 
@@ -275,7 +277,7 @@ watch(
         <span
           v-if="currentBird.rarity"
           class="rarity-chip"
-          :style="{ background: getRarity(currentBird.rarity).bg, color: getRarity(currentBird.rarity).color }"
+          :style="{ 'background': getRarity(currentBird.rarity).bg, '--rarity-ink': getRarity(currentBird.rarity).color }"
         >
           <span i-ph-star-fill class="rarity-star" />
           {{ getRarity(currentBird.rarity).label }}

@@ -14,7 +14,17 @@ FeatherBase is an Indian bird field guide. The Vue app is in `web/`; the Express
 2. Follow the existing path before adding a new one. API changes go through routes, validation where needed, controllers, services, and models. Update the consumer types, fixtures, and contract together when the response changes.
 3. Reuse existing components, styles, and logic. Add a helper when it clarifies a real workflow or removes meaningful duplication. Remove dead code created by the change and keep unrelated cleanup separate. Use the Fallow report to investigate new duplication or complexity before adding suppressions.
 4. Cover observable behavior and relevant failure cases with small deterministic tests. Keep tests independent of MongoDB, external services, and credentials. Use fixed clocks for date rules and fixture data for records.
-5. Use `pnpm check` from the root before handing off. Report checks run, failures and known gaps. Update the feature map only when ownership, entry points, or verification move.
+5. Before committing or handing off, run `pnpm check` and `pnpm quality:gate`. Review `pnpm quality:diff --base <ref>` against the ref before your changes. Resolve confirmed regressions and rerun the checks. Explain remaining advisory findings or false positives in the handoff. Keep unrelated debt out of the change and do not grow the duplication baseline to clear a failure.
+6. For a failed push or CI check, read its file and line findings in the terminal or the Check workflow. The `featherbase-quality` artifact contains the full JSON report. Update the feature map only when ownership, entry points, or verification move.
+
+## Release a version
+
+When the user asks to release, push a release, or deploy the app, the agent owns the version bump and release checks.
+
+1. Use the root `package.json` as the source of truth for the app version. Choose a patch for fixes and maintenance, a minor for backward compatible features, or a major for a deliberate compatibility break or a `1.0` launch. Use the highest level needed by the release. Keep API route versions and bird data revisions independent.
+2. Bump the app version once per release and record the release in [CHANGELOG.md](CHANGELOG.md). Run the checks above and confirm the built **Settings → About** reflects the new version.
+3. Create an annotated `v<version>` tag on the verified release commit. With user authorization, push the commit and tag. Never reuse or move a published version tag.
+4. After the production branch deploys, confirm Netlify serves the version from that release and smoke-check `/_health`. If the deployed version cannot be verified, report the push and deployment separately.
 
 ## Operational boundaries
 

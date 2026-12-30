@@ -4,6 +4,8 @@ FeatherBase is a Pokédex-style field guide to Indian birds. Browse by species o
 
 [Open FeatherBase](https://featherbase.netlify.app)
 
+[![Hosted on Netlify](https://img.shields.io/badge/Hosted%20on-Netlify-16735F?logo=netlify&logoColor=white)](https://featherbase.netlify.app)
+
 ## Run locally
 
 Use Node.js 22 or newer and pnpm 10.6.1. Install both sets of dependencies from the repository root.
@@ -19,7 +21,7 @@ For development against a MongoDB instance you control, copy `.env.template` to 
 pnpm dev
 ```
 
-Open [the Vite app](http://localhost:8000). Vite proxies API and local image requests to Express on port 8888. Use `pnpm dev:BE` for the watched API or `pnpm dev:FE` for Vite alone.
+Open [the Vite app](http://localhost:8418). Vite proxies API and local image requests to Express on port 8888. Use `pnpm dev:BE` for the watched API or `pnpm dev:FE` for Vite alone. To override the frontend port for one run, use `pnpm --dir web dev --port <port>`.
 
 | Setting | Where | Purpose |
 | --- | --- | --- |
@@ -44,7 +46,11 @@ Use `pnpm check` from the root for the same checks used by [CI](.github/workflow
 | `pnpm coverage:backend` | Report backend test coverage |
 | `pnpm build:frontend` | Build the Vue app using installed dependencies |
 
-Use `pnpm quality` to inspect Fallow findings for dead code, duplication, and complexity. Use `pnpm quality:diff --base HEAD` for a review of working tree changes, or substitute another Git ref. The review includes existing findings in touched files. CI reports Fallow counts separately from required lint, types, tests, and build checks. Verify flags involving Vue auto-imports, virtual modules, or Mongoose repository methods against the source before removing code.
+Use `pnpm quality` for the full advisory Fallow scan. `pnpm quality:diff --base HEAD` reviews uncommitted changes. For a change that is already committed, pass its starting Git ref instead. Verify flags involving Vue auto-imports, virtual modules, or Mongoose repository methods against the source before removing code.
+
+`pnpm quality:gate` fails on import cycles and on duplicate code groups outside the checked-in baseline. The baseline records existing duplicates and stays visible in the full report. Keep it from growing during routine changes.
+
+The commit hook runs backend lint. For a clean checked-out branch, the push hook runs the quality gate and prints failures in the terminal. GitHub Actions checks the committed code on pushes and pull requests, reports file and line details in the workflow log, and stores the full JSON as the `featherbase-quality` artifact.
 
 Start with the [feature map](docs/FEATURES.md) to find the relevant code and tests. Coding agents use [AGENTS.md](AGENTS.md) for the same entry points and workflow.
 
@@ -65,6 +71,12 @@ Start with the [feature map](docs/FEATURES.md) to find the relevant code and tes
 ## Deploy
 
 The [Netlify configuration](netlify.toml) publishes `web/dist` and forwards `/v1.0/*` and `/_health` to the Express function. Other paths fall through to the Vue app. The [Render configuration](render.yaml) runs Express and serves the built frontend from the same origin. Set `MONGO_DB` in the host environment and set `ADMIN_TOKEN` if the deployment needs the admin update endpoint.
+
+The badge above identifies the host. To show live deployment status, replace it with the site's generated Markdown from [Netlify's deploy badge settings](https://docs.netlify.com/manage/monitoring/status-badges/).
+
+## App version
+
+The root [package.json](package.json) sets the version shown in **Settings → About**. Each release gets a matching annotated Git tag and a [changelog entry](CHANGELOG.md). The [release workflow for coding agents](AGENTS.md#release-a-version) covers version selection, checks, publishing, and deployment verification. The `/v1.0` API path and the version on individual bird records track their own contracts and data revisions.
 
 ## Bird data
 

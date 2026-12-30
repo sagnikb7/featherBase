@@ -11,24 +11,16 @@
 }
 
 /* ── Image + Carousel ── */
-.bird-detail-image {
+.bird-gallery {
   grid-row: 1;
   grid-column: 1;
+  min-width: 0;
+}
+
+.bird-detail-image {
   position: relative;
   overflow: hidden;
   border-radius: 0 0 var(--radius-lg) 0;
-}
-
-.bird-detail-image::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 30%;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.15));
-  pointer-events: none;
-  z-index: 1;
 }
 
 .bird-detail-img-contain .bird-img {
@@ -52,76 +44,56 @@
   letter-spacing: 0.03em;
   padding: 4px 12px;
   border-radius: var(--radius-full);
-  background: rgba(0, 0, 0, 0.45);
-  color: rgba(255, 255, 255, 0.92);
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
 
 /* ── Carousel controls ── */
 .carousel-controls {
-  position: absolute;
-  bottom: var(--space-4);
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-full);
-  background: rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  z-index: 2;
-}
-
-.carousel-arrow {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: none;
-  border-radius: var(--radius-full);
+  gap: var(--space-2);
+  padding-block: var(--space-1);
+}
+
+.carousel-arrow,
+.carousel-picker {
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radius-md);
   background: transparent;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--color-text-muted);
   cursor: pointer;
+}
+
+.carousel-arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
   font-size: var(--text-base);
-  transition:
-    color var(--transition-fast),
-    background var(--transition-fast);
 }
 
-.carousel-arrow:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
+.carousel-picker {
+  padding-inline: var(--space-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
 }
 
-.carousel-arrow:disabled {
-  opacity: 0.3;
+@media (hover: hover) {
+  .carousel-arrow:hover:not([aria-disabled='true']),
+  .carousel-picker:hover {
+    background: var(--color-bg-input);
+    color: var(--color-text);
+  }
+}
+
+.carousel-arrow[aria-disabled='true'] {
+  opacity: 0.4;
   cursor: default;
-}
-
-.carousel-dots {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-
-.carousel-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: var(--radius-full);
-  border: none;
-  padding: 0;
-  background: rgba(255, 255, 255, 0.4);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.carousel-dot.active {
-  width: 18px;
-  background: rgba(255, 255, 255, 0.92);
 }
 
 /* ── Intro panel ── */
@@ -430,6 +402,11 @@
   border-radius: var(--radius-full);
   letter-spacing: 0.02em;
   box-shadow: var(--shadow-xs);
+  color: var(--rarity-ink);
+}
+
+:root:not(.dark) .rarity-chip {
+  color: color-mix(in srgb, var(--rarity-ink) 45%, var(--color-text));
 }
 
 .rarity-star {
@@ -784,8 +761,10 @@
     margin-bottom: var(--space-4);
   }
 
-  .carousel-controls {
-    bottom: calc(var(--space-4) + 20px);
+  .bird-gallery--with-controls + .bird-detail-intro {
+    margin-top: 0;
+    border-radius: 0;
+    box-shadow: none;
   }
 
   .image-tags {

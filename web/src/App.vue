@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import BottomNav from '~/components/BottomNav.vue'
+import SiteNav from '~/components/SiteNav.vue'
 import { useNetworkStatus, usePwaInstall } from '~/composables'
 
 const { initPwaListeners } = usePwaInstall()
@@ -10,12 +10,15 @@ onMounted(() => initPwaListeners())
 
 <template>
   <main class="app-shell">
-    <Transition name="offline-banner">
-      <div v-if="isOffline" class="offline-banner" role="status" aria-live="polite">
-        <div i-ph-wifi-slash class="offline-icon" />
-        <span>No connection · showing cached data</span>
-      </div>
-    </Transition>
+    <div class="app-chrome">
+      <Transition name="offline-banner">
+        <div v-if="isOffline" class="offline-banner" role="status" aria-live="polite">
+          <div i-ph-wifi-slash class="offline-icon" />
+          <span>No connection · showing cached data</span>
+        </div>
+      </Transition>
+      <SiteNav />
+    </div>
     <div class="app-content">
       <RouterView v-slot="{ Component, route }">
         <Transition name="page" mode="out-in">
@@ -23,6 +26,5 @@ onMounted(() => initPwaListeners())
         </Transition>
       </RouterView>
     </div>
-    <BottomNav />
   </main>
 </template>

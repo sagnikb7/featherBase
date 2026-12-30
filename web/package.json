@@ -4,7 +4,7 @@
   "packageManager": "pnpm@10.6.1",
   "scripts": {
     "build": "vite build",
-    "dev": "vite --port 8000 --host",
+    "dev": "vite --host",
     "lint": "eslint src tests public/sw.js vite.config.ts vitest.config.ts uno.config.ts",
     "typecheck": "vue-tsc --noEmit",
     "preview": "vite preview",

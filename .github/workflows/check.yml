@@ -25,7 +25,22 @@ jobs:
             pnpm-lock.yaml
             web/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --dir web install --frozen-lockfile
-      - run: pnpm check
+      - id: install_web
+        run: pnpm --dir web install --frozen-lockfile
       - name: Report maintainability findings
-        run: pnpm quality --summary
+        run: |
+          mkdir -p "$RUNNER_TEMP/featherbase-quality"
+          pnpm quality --json-file "$RUNNER_TEMP/featherbase-quality/full.json"
+      - name: Upload full quality report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: featherbase-quality
+          path: ${{ runner.temp }}/featherbase-quality/full.json
+          if-no-files-found: ignore
+          retention-days: 14
+      - if: ${{ !cancelled() && steps.install_web.outcome == 'success' }}
+        run: pnpm check
+      - name: Check for maintainability regressions
+        if: ${{ !cancelled() && steps.install_web.outcome == 'success' }}
+        run: pnpm quality:gate

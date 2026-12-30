@@ -14,16 +14,11 @@ Keep repeated interactions spatially stable. Hover, focus, and press should comm
 
 ### 2.1 Color Palette
 
-#### Light theme (tuned for warmth)
+#### Light theme
 
-| Token | Before | After | Why |
-|---|---|---|---|
-| `--color-bg` | `#fcf9f5` | `#faf7f2` | Warmer, less washed |
-| `--color-bg-raised` | `#ffffff` | `#ffffff` | Keep — white on warm bg creates lift |
-| `--color-bg-input` | `#f6f3ef` | `#f4f1eb` | Match warmth shift |
-| `--color-bg-muted` | `#e5e2de` | `#e8e4de` | Warmer interactive surfaces |
-| `--color-border` | `rgba(193,200,196,0.2)` | `rgba(180,175,165,0.25)` | Warmer, more visible |
-| `--color-divider` | `rgba(193,200,196,0.12)` | `rgba(180,175,165,0.18)` | Must be perceptible |
+Light uses paper (`#f5f3ec`), ivory panels (`#fffefa`), pale botanical greens for inputs and hover states, and forest ink (`#17261f`). The search boundary uses `--color-input-border`, visibly stronger than decorative dividers. Violet and amber text have dedicated light-theme ink tokens.
+
+Check rendered light-theme pairs against [WCAG text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) and [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html). The homepage and Settings review measured 6.71:1 for the search placeholder, 7.50:1 for selected filters, 3.89:1 for the search boundary against the field, and 8.40:1 for the focus accent against paper.
 
 #### Dark theme (primary — significant rework)
 
@@ -120,11 +115,13 @@ Each font has a strict domain. Mixing them outside their domain is a bug.
 
 ### 3.1 Home Page Hero
 
-`TheHeader.vue` (sticky site header) was removed. The home page now owns its own inline hero: `.page-hero` with logo, title ("FeatherBase"), and tagline ("Birds of the Indian Subcontinent"). No persistent header chrome above the list — cleaner on mobile.
+The home hero pairs the ivory bird mark with an upright Newsreader wordmark. Set “featherBase” in one weight and color. The subtitle, “Birds of the Indian Subcontinent,” uses the same Manrope style as other supporting text.
 
 **Bird of the Day:** the API chooses from existing serials by UTC date. The feature pairs a real photograph with the common and scientific names and a single species link. A record without a usable image gets the same editorial treatment without the photo column. The loading placeholder uses the same surface and proportions with static blocks.
 
 **Group chips:** up to 8, seeded-shuffled daily using `seededShuffle()` (LCG with `todaySeed`). Each chip shows the group name and bird count. Consistent order within a day; rotates overnight without being random per visit.
+
+Group names and counts share a baseline and typeface. Counts use smaller tabular numerals. The filters wrap on desktop and scroll horizontally on smaller screens.
 
 ### 3.2 Bird list and search rows
 
@@ -132,15 +129,14 @@ The field index and search dropdown share `BirdListRow.vue`. Rows keep their div
 
 ### 3.3 Search
 
-- Input `border-bottom`: increase to `rgba(160,190,178,0.5)` in dark (currently too faint)
-- Focus glow: `box-shadow: 0 4px 16px var(--color-accent-light)` (more visible)
-- Dropdown: add `border: 1px solid var(--color-border)` in dark mode (currently blends into bg)
+From 1024px, search sits alongside the home wordmark with results anchored to the input. The filter strip spans the row below. On narrower screens, the wordmark, search and filters stack in that order.
+
+A valid query shows a status message as soon as the debounce begins. A newer query cancels the old one, and clearing the field dismisses the dropdown. Keep the results anchored to the input and provide a retry action when the request fails.
 
 ### 3.4 Detail Page — Image
 
-- Add bottom gradient overlay on image container: `linear-gradient(transparent 60%, rgba(0,0,0,0.25))` — creates depth where intro panel overlaps
 - Image tags: 10px → 11px, padding `3px 10px` → `4px 12px`
-- Carousel arrows (mobile): 28px → 36px for touch comfort
+- Photo tags show spaces in place of metadata underscores. Multiple photos get a compact control row below the image with arrows and a position picker. The image still supports swipe.
 
 ### 3.5 Detail Page — Intro Panel
 
@@ -186,17 +182,11 @@ The panel title (`i-ph-tree-evergreen` for Habitat, `i-ph-bowl-food` for Diet) c
 
 **Rule:** never repeat the same icon on every item in a list — if the icon is the same for all items, it's decoration not information. Use the label instead. If a vocabulary is too large and varied to map meaningfully (>20 unique values), use text only.
 
-### 3.7 Bottom Nav
+### 3.7 Primary navigation
 
-The dark-mode toggle button was removed from BottomNav. Theme is now controlled via the Settings page. Nav items are now **Birds** (home, `i-ph-bird-duotone`) and **Settings** (`i-ph-gear-duotone`) — both `<RouterLink>` with active class.
+`SiteNav.vue` renders Birds and Settings once. At 1024px and above, a 58px sticky top bar aligns both links with the page gutters. It uses a solid theme surface and a neutral bottom divider. Below 1024px, the same links stay in a fixed bottom bar that accounts for the safe area. Species pages keep the Birds section highlighted.
 
-| Property | Before | After |
-|---|---|---|
-| Items | Home + Dark toggle | Birds + Settings (router links) |
-| Icon size | 22px | 24px |
-| Label size | 10px | 11px |
-| Shadow | none | `var(--shadow-up-sm)` |
-| Active indicator | color only | color + `font-weight: 700` on label |
+The home mark, favicon, Apple touch icon, and 192px and 512px install icons use the same ivory bird on a forest green square. The install art extends the field to the edges for maskable crops.
 
 ### 3.8 Settings Page
 
@@ -204,7 +194,7 @@ Route `/settings`. Layout uses a centered column up to 720px on smaller screens 
 
 **Theme picker:** 3-column grid for light/dark/auto. Midnight is a full-width row (`grid-column: 1 / -1`) and appears after the user completes the “Spread the Word” action.
 
-**Spread the Word card:** sharing the bird-of-the-day card via Web Share API unlocks the Midnight theme. On success: `unlockMidnight()` + `fireUnlockConfetti()` + `.spread-success` reveal (CSS `v-if` animation, no `<Transition>` wrapper needed).
+**Spread the Word card:** Settings prepares the daily card on open. A ready card shares on the click. If a slow generation outlasts the original click, “Share prepared card” provides a fresh gesture. Browsers without file sharing save a PNG. After sharing or saving, the user can confirm to unlock Midnight.
 
 **Midnight theme tokens** (`.dark.midnight` in `tokens.css`): deep violet base `#09091a`, accent `#a78bfa`, surface gradient uses violet at 2.5%. All elevation shadows are tuned for the violet palette. The `midnight` class is applied to `<html>` alongside `dark`.
 
@@ -220,7 +210,7 @@ Route `/settings`. Layout uses a centered column up to 720px on smaller screens 
 
 ### Browse mode
 
-Home and Settings use a centered single column up to 720px below the desktop breakpoint. From 1024px, they use the viewport width with fluid side gutters. The field index and settings sections use two columns. The bottom navigation spans the desktop viewport with its links centered.
+Home and Settings use a centered single column up to 720px below the desktop breakpoint. From 1024px, they use the viewport width with fluid side gutters. The field index and settings sections use two columns. The desktop menu sits in the sticky top bar.
 
 ### Detail mode
 
@@ -248,7 +238,7 @@ Use the theme accent for a two-pixel keyboard focus outline. Place the outline i
 
 ### Touch targets
 - Bird row: minimum 48px total height (increase padding to `14px 16px`)
-- Carousel arrows: 36px (up from 28px)
+- Carousel arrows: 44px touch targets below the image
 - Bird nav buttons (prev/next): padding `8px 12px` + `min-height: 44px` — padding alone gives ~35px, min-height enforces the touch target floor
 - Bottom nav items: ensure 48px tap square
 

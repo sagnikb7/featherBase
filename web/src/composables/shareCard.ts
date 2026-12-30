@@ -294,29 +294,57 @@ export async function generateCard(bird: Bird, imageUrl: string, botd = false): 
   ctx.fillStyle = GREY
   ctx.fillText(APP_URL, footerX + footerLabelW + footerGap, H - 20)
 
-  return new Promise(resolve =>
-    canvas.toBlob(blob => resolve(blob!), 'image/png'),
-  )
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob)
+        resolve(blob)
+      else
+        reject(new Error('Could not create the bird card'))
+    }, 'image/png')
+  })
+}
+
+export async function prepareBirdCard(bird: Bird, imageUrl: string, botd = false) {
+  const blob = await generateCard(bird, imageUrl, botd)
+  const file = new File([blob], `featherbase-${bird.serialNumber}.png`, { type: 'image/png' })
+  return {
+    title: `${bird.name} — FeatherBase`,
+    text: `Check out ${bird.name} (${formatSerial(bird.serialNumber)}) on FeatherBase`,
+    url: `https://${APP_URL}/bird/${bird.serialNumber}`,
+    files: [file],
+  }
+}
+
+export async function sharePreparedBirdCard(card: Awaited<ReturnType<typeof prepareBirdCard>>, deferNative = false) {
+  if (typeof navigator.share === 'function' && navigator.canShare?.({ files: card.files })) {
+    if (deferNative && navigator.userActivation?.isActive === false)
+      return 'ready'
+
+    try {
+      await navigator.share(card)
+      return 'shared'
+    }
+    catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError')
+        return 'cancelled'
+      if (deferNative && error instanceof DOMException && error.name === 'NotAllowedError')
+        return 'ready'
+      // Browsers that reject native sharing can still save a PNG.
+    }
+  }
+
+  const [file] = card.files
+  const url = URL.createObjectURL(file)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = file.name
+  document.body.append(link)
+  link.click()
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+  return 'downloaded'
 }
 
 export async function shareBirdCard(bird: Bird, imageUrl: string, botd = false) {
-  const blob = await generateCard(bird, imageUrl, botd)
-  const file = new File([blob], `featherbase-${bird.serialNumber}.png`, { type: 'image/png' })
-
-  if (navigator.share && navigator.canShare?.({ files: [file] })) {
-    await navigator.share({
-      title: `${bird.name} — FeatherBase`,
-      text: `Check out ${bird.name} (${formatSerial(bird.serialNumber)}) on FeatherBase`,
-      url: `https://${APP_URL}/bird/${bird.serialNumber}`,
-      files: [file],
-    })
-  }
-  else {
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = file.name
-    a.click()
-    URL.revokeObjectURL(url)
-  }
+  return sharePreparedBirdCard(await prepareBirdCard(bird, imageUrl, botd))
 }

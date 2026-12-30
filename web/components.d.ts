@@ -9,8 +9,8 @@ declare module 'vue' {
   export interface GlobalComponents {
     BirdImage: typeof import('./src/components/BirdImage.vue')['default']
     BirdListRow: typeof import('./src/components/BirdListRow.vue')['default']
-    BottomNav: typeof import('./src/components/BottomNav.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    SiteNav: typeof import('./src/components/SiteNav.vue')['default']
   }
 }

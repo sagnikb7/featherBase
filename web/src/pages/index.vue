@@ -37,6 +37,7 @@ const searchResults = ref<BirdListEntry[]>([])
 const loading = ref(true)
 const loadingMore = ref(false)
 const searching = ref(false)
+const searchFailed = ref(false)
 const showDropdown = ref(false)
 const error = ref<string | null>(null)
 const hasNext = ref(false)
@@ -46,7 +47,9 @@ const birdOfTheDay = ref<Bird | null>(null)
 const botdLoading = ref(true)
 const dailyPhoto = computed(() => birdOfTheDay.value?.meta?.images?.map(birdImageUrl).find(Boolean))
 
-let searchTimer: ReturnType<typeof setTimeout> | null = null
+let searchTimer: ReturnType<typeof setTimeout> | undefined
+let blurTimer: ReturnType<typeof setTimeout> | undefined
+let searchRequest: AbortController | undefined
 
 function isNumericQuery(q: string) {
   return /^\d+$/.test(q)
@@ -126,55 +129,72 @@ async function fetchBirds(page = 1) {
   }
 }
 
-async function searchBirds(query: string) {
-  if (query.length < minSearchLen(query)) {
-    searchResults.value = []
-    showDropdown.value = false
-    return
-  }
+function stopSearch() {
+  clearTimeout(searchTimer)
+  searchRequest?.abort()
+  searchRequest = undefined
+  searching.value = false
+}
 
-  searching.value = true
+async function searchBirds(query: string, request: AbortController) {
   try {
     const params = new URLSearchParams({ search: query, size: '8' })
     if (selectedGroup.value)
       params.set('group', selectedGroup.value)
 
-    const response = await fetch(`${baseUrl}/v1.0/birds?${params}`)
+    const response = await fetch(`${baseUrl}/v1.0/birds?${params}`, { signal: request.signal })
     const result = await response.json()
+    if (!response.ok || !result.success)
+      throw new Error('Search failed')
 
-    if (result.success) {
+    if (!request.signal.aborted)
       searchResults.value = result.data
-      showDropdown.value = true
-    }
   }
   catch {
-    searchResults.value = []
+    if (!request.signal.aborted)
+      searchFailed.value = true
   }
   finally {
-    searching.value = false
+    if (searchRequest === request) {
+      searchRequest = undefined
+      searching.value = false
+    }
   }
 }
 
 function onSearchInput() {
-  if (searchTimer)
-    clearTimeout(searchTimer)
-
-  if (searchQuery.value.length < minSearchLen(searchQuery.value)) {
-    searchResults.value = []
-    showDropdown.value = false
+  clearTimeout(blurTimer)
+  stopSearch()
+  searchResults.value = []
+  searchFailed.value = false
+  showDropdown.value = isSearchActive.value
+  if (!isSearchActive.value)
     return
-  }
-  searchTimer = setTimeout(() => searchBirds(searchQuery.value), 300)
+
+  const request = new AbortController()
+  const query = searchQuery.value
+  searchRequest = request
+  searching.value = true
+  searchTimer = setTimeout(() => searchBirds(query, request), 300)
 }
 
 function clearSearch() {
   searchQuery.value = ''
-  searchResults.value = []
-  showDropdown.value = false
+  onSearchInput()
 }
 
-function dismissDropdown() {
-  setTimeout(() => {
+function openDropdown() {
+  clearTimeout(blurTimer)
+  showDropdown.value = isSearchActive.value
+}
+
+function dismissDropdown(event: FocusEvent) {
+  if (event.currentTarget instanceof HTMLElement && event.relatedTarget instanceof Node
+    && event.currentTarget.contains(event.relatedTarget)) {
+    return
+  }
+
+  blurTimer = setTimeout(() => {
     showDropdown.value = false
   }, 150)
 }
@@ -223,56 +243,67 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-  if (searchTimer)
-    clearTimeout(searchTimer)
+  stopSearch()
+  clearTimeout(blurTimer)
   observer?.disconnect()
 })
 </script>
 
 <template>
   <div class="home-page">
-    <header class="page-hero">
-      <h1 class="page-hero-title">
-        <span class="page-hero-feather">feather</span><span class="page-hero-base">Base</span>
-      </h1>
-      <p class="page-hero-tagline">
-        Birds of the Indian Subcontinent
-      </p>
-    </header>
-
     <div class="search-container">
-      <div class="search-input-wrap">
-        <label class="sr-only" for="bird-search">Search birds</label>
-        <div i-ph-magnifying-glass class="search-icon" />
-        <input
-          id="bird-search"
-          v-model="searchQuery"
-          type="text"
-          placeholder="Search birds, species or #serial…"
-          autocomplete="off"
-          :disabled="loading"
-          @input="onSearchInput"
-          @focus="isSearchActive && searchResults.length && (showDropdown = true)"
-          @blur="dismissDropdown"
-        >
-        <button
-          v-if="searchQuery"
-          class="search-clear"
-          aria-label="Clear search"
-          @mousedown.prevent="clearSearch"
-        >
-          <div i-ph-x />
-        </button>
-
-        <div v-if="showDropdown" class="search-dropdown">
-          <div v-if="searching" class="search-dropdown-status">
-            Searching...
+      <div class="home-masthead">
+        <header class="page-hero">
+          <img class="page-hero-mark" src="/featherbase-mark.png" alt="" width="56" height="56">
+          <div>
+            <h1 class="page-hero-title">
+              featherBase
+            </h1>
+            <p class="page-hero-tagline">
+              Birds of the Indian Subcontinent
+            </p>
           </div>
-          <template v-else-if="searchResults.length">
-            <BirdListRow v-for="bird in searchResults" :key="bird.id" :bird="bird" />
-          </template>
-          <div v-else class="search-dropdown-status">
-            No birds found for "{{ searchQuery }}"
+        </header>
+
+        <div class="search-input-wrap" @focusout="dismissDropdown">
+          <label class="sr-only" for="bird-search">Search birds</label>
+          <div i-ph-magnifying-glass class="search-icon" />
+          <input
+            id="bird-search"
+            v-model="searchQuery"
+            type="text"
+            placeholder="Search birds, species or #serial…"
+            autocomplete="off"
+            :disabled="loading"
+            @input="onSearchInput"
+            @focus="openDropdown"
+          >
+          <button
+            v-if="searchQuery"
+            class="search-clear"
+            aria-label="Clear search"
+            @mousedown.prevent="clearSearch"
+          >
+            <div i-ph-x />
+          </button>
+
+          <div v-if="showDropdown" class="search-dropdown">
+            <div v-if="searching" class="search-dropdown-status" role="status">
+              <span class="search-spinner" aria-hidden="true" />
+              Searching birds…
+            </div>
+            <div v-else-if="searchFailed" class="search-dropdown-status" role="status">
+              Search is unavailable. Try again in a moment.
+              <button class="search-retry" type="button" @mousedown.prevent @click="onSearchInput">
+                Retry
+              </button>
+            </div>
+            <template v-else-if="searchResults.length">
+              <BirdListRow v-for="bird in searchResults" :key="bird.id" :bird="bird" />
+            </template>
+            <div v-else class="search-dropdown-status">
+              No birds found for "{{ searchQuery }}"
+            </div>
           </div>
         </div>
       </div>
@@ -294,7 +325,7 @@ onUnmounted(() => {
           :aria-pressed="selectedGroup === chip.title"
           @click="selectGroup(chip.title)"
         >
-          {{ chip.title }}
+          <span>{{ chip.title }}</span>
           <span class="chip-count">{{ chip.count }}</span>
         </button>
       </div>

@@ -1,6 +1,6 @@
 {
   "name": "feather-base",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "description": "Pokédex-style database and visual explorer of Indian bird species",
   "type": "module",
   "packageManager": "pnpm@10.6.1",
@@ -40,6 +40,7 @@
     "coverage:backend": "node --test --experimental-test-coverage src/tests/*.test.js",
     "quality": "fallow --report-only",
     "quality:diff": "fallow audit --brief --gate all",
+    "quality:gate": "fallow architecture --fail-on-findings && fallow duplication --baseline fallow-baselines/duplication.json --fail-on-findings",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build:frontend"
   },
   "keywords": [
