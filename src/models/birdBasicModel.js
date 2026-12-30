@@ -11,7 +11,7 @@ const schema = new mongoose.Schema(
     hash: { type: String, required: true },
     iucnStatus: {
       type: String,
-      enum: ['LC', 'NT', 'VU', 'EN', 'CR', 'EW', 'EX'],
+      enum: ['LC', 'NT', 'VU', 'EN', 'CR', 'EW', 'EX', 'DD', 'NE'],
       required: true,
     },
     habitat: { type: [String] },
@@ -35,7 +35,9 @@ const schema = new mongoose.Schema(
     similarSpecies: { type: [String] },
     diet: { type: [String] },
     speciesCode: { type: String },
+    ebirdSlug: { type: String },
     version: { type: String },
+    pipelineVersion: { type: String },
     verification: { type: mongoose.Schema.Types.Mixed },
   },
   {

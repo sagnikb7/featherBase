@@ -4,25 +4,20 @@ import { fileURLToPath } from 'url';
 import { readFile, writeFile, mkdir } from 'fs/promises';
 import { parseCatalogNumbers } from './catalogNumbers.js';
 import { requireMongoURI, runCatalogScript } from './catalogScript.js';
+import {
+  PIPELINE_SIGNATURE,
+  normalizeNumericRange,
+  sizeCategoryForLengthCm,
+  validateBirdRecord,
+} from './birdBatchSchema.js';
+import { DEFAULT_EBIRD_CSV_PATH, loadEbirdCsv, normalizeCommonNameKey } from './ebirdCsv.js';
 import birdBasicModel from '#models/birdBasicModel.js';
 import { generateMD5Hash } from '#utils/common.js';
 
-// Fields skipped on update — eBird-verified via verify-birds.js
 const SKIP_ON_UPDATE = new Set([
-  'order', 'family', 'commonGroup', 'scientificName', 'name', 'serialNumber', 'hash', 'speciesCode', 'verification',
+  'order', 'family', 'commonGroup', 'scientificName', 'name',
+  'serialNumber', 'hash', 'speciesCode', 'ebirdSlug', 'verification',
 ]);
-
-// All keys that must be present in each JSON record (optional fields may be null but key must exist)
-const REQUIRED_KEYS = [
-  'Name', 'Scientific_Name', 'IUCN_status', 'Habitat', 'Distribution_Range_Size',
-  'Best_seen_at', 'Migration_status', 'Order', 'Family', 'Common_grouping',
-  'Rarity', 'How_to_identify', 'Primary_colors_of_the_bird', 'Size_of_the_bird', 'Diet',
-];
-
-function validateRecord(fc) {
-  const missing = REQUIRED_KEYS.filter((k) => !(k in fc));
-  if (missing.length > 0) throw new Error(`Missing keys: ${missing.join(', ')}`);
-}
 
 function currentVersion() {
   const now = new Date();
@@ -31,138 +26,219 @@ function currentVersion() {
   return `${year}.${month}`;
 }
 
-function mapBirdV2(fc) {
+function escapeExactRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function toStringList(input, lowercase = false) {
+  const raw = Array.isArray(input) ? input : input.split(',');
+  return raw.map((item) => (lowercase ? item.trim().toLowerCase() : item.trim()));
+}
+
+function resolveCsvTaxon(fc, ebirdMaps) {
+  if (!ebirdMaps) return null;
+  const bySci = ebirdMaps.scientificNameMap.get(fc.Scientific_Name?.trim().toLowerCase());
+  if (bySci?.category === 'species') return bySci;
+  const byCommon = ebirdMaps.normalizedCommonNameMap.get(normalizeCommonNameKey(fc.Name));
+  return byCommon?.category === 'species' ? byCommon : null;
+}
+
+function mapVerificationMeta(meta) {
+  if (!meta) return null;
   return {
-    name: fc.Name,
-    scientificName: fc.Scientific_Name,
-    hash: generateMD5Hash(fc.Scientific_Name),
+    pipelineVersion: meta.pipeline_version || PIPELINE_SIGNATURE,
+    verified: meta.status !== 'needs_review',
+    status: meta.status,
+    date: meta.date,
+    source: meta.source,
+    draftModel: meta.draft_model,
+    verifierModel: meta.verifier_model,
+    correctionsCount: meta.corrections_count ?? 0,
+    notes: meta.notes ?? null,
+  };
+}
+
+export function mapBirdV2(fc, csvRow = null) {
+  const lengthCm = fc.Size_of_the_bird.length_cm;
+  const category = fc.Size_of_the_bird.category.toLowerCase();
+  const canonicalSciName = csvRow ? csvRow.scientificName : fc.Scientific_Name.trim();
+  const slugFields = csvRow?.speciesCode
+    ? { speciesCode: csvRow.speciesCode, ebirdSlug: csvRow.speciesCode }
+    : {};
+
+  return {
+    name: fc.Name.trim(),
+    scientificName: canonicalSciName,
+    hash: generateMD5Hash(canonicalSciName),
     iucnStatus: fc.IUCN_status,
-    habitat: Array.isArray(fc.Habitat)
-      ? fc.Habitat.map((h) => h.trim().toLowerCase())
-      : fc.Habitat.split(',').map((h) => h.trim().toLowerCase()),
+    habitat: toStringList(fc.Habitat, true),
     distributionRangeSize: fc.Distribution_Range_Size.toLowerCase(),
-    bestSeenAt: Array.isArray(fc.Best_seen_at)
-      ? fc.Best_seen_at.map((s) => s.trim())
-      : fc.Best_seen_at.split(',').map((s) => s.trim()),
+    bestSeenAt: toStringList(fc.Best_seen_at, false),
     migrationStatus: fc.Migration_status.toLowerCase(),
-    seasonalityInIndia: fc.Seasonality_in_India?.toLowerCase() ?? null,
-    order: fc.Order,
-    family: fc.Family,
-    commonGroup: fc.Common_grouping,
+    seasonalityInIndia: fc.Seasonality_in_India ? fc.Seasonality_in_India.toLowerCase() : null,
+    order: csvRow ? csvRow.order : fc.Order.trim(),
+    family: csvRow ? csvRow.familySciName : fc.Family.trim(),
+    commonGroup: csvRow ? csvRow.familyComName : fc.Common_grouping.trim(),
     rarity: Number.parseInt(fc.Rarity, 10),
-    identification: fc.How_to_identify,
-    colors: fc.Primary_colors_of_the_bird,
-    size: fc.Size_of_the_bird?.category?.toLowerCase() ?? null,
-    lengthCm: fc.Size_of_the_bird?.length_cm ?? null,
-    weightG: fc.Weight_g ?? null,
-    wingspanCm: fc.Wingspan_cm ?? null,
-    callDescription: fc.Call_description ?? null,
-    juvenileDescription: fc.Juvenile_description ?? null,
+    identification: fc.How_to_identify.trim(),
+    colors: fc.Primary_colors_of_the_bird.trim(),
+    size: category || sizeCategoryForLengthCm(lengthCm),
+    lengthCm,
+    weightG: normalizeNumericRange(fc.Weight_g),
+    wingspanCm: normalizeNumericRange(fc.Wingspan_cm),
+    callDescription: fc.Call_description ? fc.Call_description.trim() : null,
+    juvenileDescription: fc.Juvenile_description ? fc.Juvenile_description.trim() : null,
     similarSpecies: Array.isArray(fc.Similar_species_in_India) ? fc.Similar_species_in_India : [],
-    diet: Array.isArray(fc.Diet)
-      ? fc.Diet.map((d) => d.trim().toLowerCase())
-      : fc.Diet.split(',').map((d) => d.trim().toLowerCase()),
+    diet: toStringList(fc.Diet, true),
+    ...slugFields,
+    ...(fc.Verification ? { pipelineVersion: fc.Verification.pipeline_version || PIPELINE_SIGNATURE } : {}),
     version: currentVersion(),
   };
 }
 
-function buildUpdatePayload(mapped) {
+function buildUpdatePayload(mapped, verificationMeta) {
   const update = {};
   for (const [key, value] of Object.entries(mapped)) {
-    if (SKIP_ON_UPDATE.has(key)) continue;
-    if (value === null || value === undefined) continue;
-    update[key] = value;
+    if (!SKIP_ON_UPDATE.has(key) && value !== null && value !== undefined) {
+      update[key] = value;
+    }
   }
+  const ornithology = mapVerificationMeta(verificationMeta);
+  if (ornithology) update['verification.ornithology'] = ornithology;
   return update;
 }
 
-// Batch N covers serials (N-1)*10+1 … N*10. Position i (0-indexed) within the batch maps to
-// serial (N-1)*10 + i + 1, so serial numbers are fully deterministic from file name + position.
+function buildInitialVerification(csvRow, verificationMeta) {
+  const today = new Date().toISOString().split('T')[0];
+  const verification = {};
+  if (csvRow) {
+    const tag = { verified: true, date: today, source: 'eBird' };
+    verification.scientificName = tag;
+    verification.order = tag;
+    verification.family = tag;
+    verification.commonGroup = tag;
+  }
+  const ornithology = mapVerificationMeta(verificationMeta);
+  if (ornithology) verification.ornithology = ornithology;
+  return verification;
+}
+
+async function findExistingBirdByTaxon(fc, csvRow) {
+  const sciCandidates = new Set([fc.Scientific_Name.trim()]);
+  if (csvRow?.scientificName) sciCandidates.add(csvRow.scientificName.trim());
+
+  for (const sci of sciCandidates) {
+    const exactMatch = await birdBasicModel.getOne({
+      scientificName: { $regex: new RegExp(`^${escapeExactRegex(sci)}$`, 'i') },
+    });
+    if (exactMatch) return { record: exactMatch, matchedBy: 'scientificName' };
+  }
+
+  if (csvRow?.speciesCode) {
+    const byCode = await birdBasicModel.getOne({ speciesCode: csvRow.speciesCode });
+    if (byCode) return { record: byCode, matchedBy: 'speciesCode' };
+  }
+
+  return { record: null, matchedBy: null };
+}
+
+export async function processUpsertRecord(fc, targetSerial, ebirdMaps, { dryRun = false } = {}) {
+  validateBirdRecord(fc);
+  const csvRow = resolveCsvTaxon(fc, ebirdMaps);
+  const mapped = mapBirdV2(fc, csvRow);
+
+  if (dryRun) {
+    return {
+      name: mapped.name,
+      scientificName: mapped.scientificName,
+      serialNumber: targetSerial,
+      ebirdSlug: mapped.ebirdSlug ?? null,
+      outcome: 'valid_dry_run',
+    };
+  }
+
+  const { record: existing, matchedBy } = await findExistingBirdByTaxon(fc, csvRow);
+  if (existing) {
+    const updatePayload = buildUpdatePayload(mapped, fc.Verification);
+    await birdBasicModel.update({ _id: existing._id }, { $set: updatePayload });
+    return {
+      name: mapped.name,
+      scientificName: existing.scientificName,
+      outcome: 'updated',
+      matchedBy,
+      serialNumber: existing.serialNumber,
+      fieldsUpdated: Object.keys(updatePayload),
+    };
+  }
+
+  const bySerial = await birdBasicModel.getOne({ serialNumber: targetSerial });
+  if (bySerial) {
+    return {
+      name: mapped.name,
+      scientificName: mapped.scientificName,
+      outcome: 'serial_conflict_skipped',
+      serialNumber: targetSerial,
+      dbName: bySerial.name,
+      dbScientificName: bySerial.scientificName,
+      note: 'Serial slot is occupied by a different species; skipped to prevent drift overwrite',
+    };
+  }
+
+  const verification = buildInitialVerification(csvRow, fc.Verification);
+  const newBird = {
+    ...mapped,
+    serialNumber: targetSerial,
+    ...(Object.keys(verification).length > 0 ? { verification } : {}),
+  };
+  const created = await birdBasicModel.create(newBird);
+  return {
+    name: mapped.name,
+    scientificName: mapped.scientificName,
+    ebirdSlug: mapped.ebirdSlug ?? null,
+    outcome: 'created',
+    serialNumber: targetSerial,
+    id: String(created._id),
+  };
+}
+
 function expectedSerial(fileNumber, index) {
   return (fileNumber - 1) * 10 + index + 1;
 }
 
-const upsertBirds = async (fileNumbers) => {
-  const log = { version: currentVersion(), files: [] };
+const upsertBirds = async (fileNumbers, { dryRun = false, baseDir = 'data/birdsV2' } = {}) => {
+  const ebirdMaps = await loadEbirdCsv(DEFAULT_EBIRD_CSV_PATH);
+  const log = { version: currentVersion(), dryRun, files: [] };
 
   for (const fileNumber of fileNumbers) {
     const f = `${fileNumber}.json`;
-    console.log(`\n\nReading data/birdsV2/${f}\n`);
+    console.log(`\nReading ${baseDir}/${f}${dryRun ? ' (dry-run)' : ''}`);
 
-    const fileContents = await readFile(path.join(process.cwd(), `data/birdsV2/${f}`), 'utf8');
-    const birds = JSON.parse(fileContents);
+    const birds = JSON.parse(await readFile(path.join(process.cwd(), baseDir, f), 'utf8'));
     const fileLog = { file: f, results: [] };
 
     for (let index = 0; index < birds.length; index += 1) {
       const fc = birds[index];
-      const serial = expectedSerial(fileNumber, index);
-
+      const serial = fc.Serial_Number ?? expectedSerial(fileNumber, index);
       try {
-        validateRecord(fc);
+        const res = await processUpsertRecord(fc, serial, ebirdMaps, { dryRun });
+        console.log(`  [${res.outcome}] #${res.serialNumber} ${res.name} (${res.scientificName})`);
+        fileLog.results.push(res);
       } catch (err) {
         console.log(`  [invalid] #${serial} ${fc.Name ?? '(unnamed)'} — ${err.message}`);
         fileLog.results.push({ name: fc.Name, serialNumber: serial, outcome: 'invalid', error: err.message });
-        continue; // eslint-disable-line no-continue
-      }
-
-      const mapped = mapBirdV2(fc);
-      console.log(`Processing → ${fc.Name} (expected #${serial})`);
-
-      const existing = await birdBasicModel.getOne({ scientificName: fc.Scientific_Name });
-
-      if (existing) {
-        const updatePayload = buildUpdatePayload(mapped);
-        await birdBasicModel.update({ _id: existing._id }, { $set: updatePayload });
-        console.log(`  [updated] #${existing.serialNumber}`);
-        fileLog.results.push({
-          name: fc.Name, scientificName: fc.Scientific_Name, outcome: 'updated',
-          serialNumber: existing.serialNumber, fieldsUpdated: Object.keys(updatePayload),
-        });
-      } else {
-        // Scientific name not found — check if the expected serial slot is already occupied
-        const bySerial = await birdBasicModel.getOne({ serialNumber: serial });
-
-        if (bySerial) {
-          const verified = bySerial.verification?.scientificName?.verified === true;
-          const outcome = verified ? 'name_mismatch_verified' : 'name_mismatch_unverified';
-          const tag = verified ? ' — eBird-verified' : '';
-          // Still apply non-taxonomic enrichment fields; skip name/scientific name/taxonomic keys
-          const updatePayload = buildUpdatePayload(mapped);
-          await birdBasicModel.update({ _id: bySerial._id }, { $set: updatePayload });
-          console.log(`  [${outcome}] #${serial} DB:"${bySerial.scientificName}"${tag}`);
-          console.log(`    JSON:"${fc.Scientific_Name}" — enrichment applied`);
-          fileLog.results.push({
-            name: fc.Name,
-            scientificName: fc.Scientific_Name,
-            outcome,
-            serialNumber: serial,
-            dbName: bySerial.name,
-            dbScientificName: bySerial.scientificName,
-            fieldsUpdated: Object.keys(updatePayload),
-            note: verified
-              ? 'DB scientificName eBird-verified; JSON is a synonym — enrichment applied, name not overwritten'
-              : 'Serial slot occupied, unverified — enrichment applied, manual name review needed',
-          });
-        } else {
-          const newBird = { ...mapped, serialNumber: serial };
-          const created = await birdBasicModel.create(newBird);
-          console.log(`  [created] #${serial} _id=${created._id}`);
-          fileLog.results.push({
-            name: fc.Name, scientificName: fc.Scientific_Name, outcome: 'created', serialNumber: serial,
-          });
-        }
       }
     }
 
     log.files.push(fileLog);
   }
 
-  // Write structured log
-  const logsDir = path.join(process.cwd(), 'DataCollector/logs');
-  await mkdir(logsDir, { recursive: true });
-  const logPath = path.join(logsDir, `upsert-v2-${Date.now()}.json`);
-  await writeFile(logPath, JSON.stringify(log, null, 2), 'utf8');
-  console.log(`\nLog written → ${logPath}`);
+  if (!dryRun) {
+    const logsDir = path.join(process.cwd(), 'DataCollector/logs');
+    await mkdir(logsDir, { recursive: true });
+    const logPath = path.join(logsDir, `upsert-v2-${Date.now()}.json`);
+    await writeFile(logPath, JSON.stringify(log, null, 2), 'utf8');
+    console.log(`\nLog written → ${logPath}`);
+  }
 
   return log;
 };
@@ -170,20 +246,31 @@ const upsertBirds = async (fileNumbers) => {
 export default upsertBirds;
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const mongoURI = requireMongoURI();
+  const args = process.argv.slice(2);
+  const dryRun = args.includes('--dry-run');
+  const dirFlagIdx = args.indexOf('--dir');
+  const dirValueIdx = dirFlagIdx !== -1 ? dirFlagIdx + 1 : -1;
+  const baseDir = dirFlagIdx !== -1 ? args[dirValueIdx] : 'data/birdsV2';
+  const rawSelection = args.find((a, idx) => !a.startsWith('--') && idx !== dirValueIdx);
 
   let fileNumbers;
   try {
-    fileNumbers = parseCatalogNumbers(process.argv[2], { allowSingle: true });
+    fileNumbers = parseCatalogNumbers(rawSelection, { allowSingle: true });
   } catch (err) {
     console.error(`[error] ${err.message}`);
     process.exit(1);
   }
 
-  console.log(`Files to upsert: ${fileNumbers.join(', ')}`);
+  console.log(`Files to ${dryRun ? 'validate' : 'upsert'}: ${fileNumbers.join(', ')}`);
 
-  await runCatalogScript(mongoURI, async () => {
-    await upsertBirds(fileNumbers);
-    console.log('Done.');
-  });
+  if (dryRun) {
+    const result = await upsertBirds(fileNumbers, { dryRun: true, baseDir });
+    const hasInvalid = result.files.flatMap((f) => f.results).some((r) => r.outcome === 'invalid');
+    if (hasInvalid) process.exit(1);
+  } else {
+    await runCatalogScript(requireMongoURI(), async () => {
+      await upsertBirds(fileNumbers, { dryRun: false, baseDir });
+      console.log('Done.');
+    });
+  }
 }

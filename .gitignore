@@ -89,4 +89,6 @@ reference/*
 .claude/
 
 DataCollector/logs/*
+DataCollector/venv/
 data/birdsV2/*
+data/local-dump/*

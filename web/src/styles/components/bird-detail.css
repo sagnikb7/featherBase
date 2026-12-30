@@ -350,6 +350,10 @@
 .iucn-chip--ex {
   --iucn-dot: #2c2c2c;
 }
+.iucn-chip--dd {
+  --iucn-dot: #5b6d78;
+}
+.iucn-chip--ne,
 .iucn-chip--unknown {
   --iucn-dot: #8a9b94;
 }
@@ -376,6 +380,10 @@
 .dark .iucn-chip--ex {
   --iucn-dot: #909090;
 }
+.dark .iucn-chip--dd {
+  --iucn-dot: #8ea5b2;
+}
+.dark .iucn-chip--ne,
 .dark .iucn-chip--unknown {
   --iucn-dot: #5e6f68;
 }

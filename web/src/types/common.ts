@@ -1,4 +1,4 @@
-export type IUCNStatus = 'LC' | 'NT' | 'VU' | 'EN' | 'CR' | 'EW' | 'EX'
+export type IUCNStatus = 'LC' | 'NT' | 'VU' | 'EN' | 'CR' | 'EW' | 'EX' | 'DD' | 'NE'
 
 interface BirdNeighbors {
   previous: number | null
@@ -34,7 +34,9 @@ export interface Bird {
   similarSpecies?: string[]
   diet: string[]
   speciesCode?: string
+  ebirdSlug?: string
   version?: string
+  pipelineVersion?: string
   verification?: Record<string, unknown>
   created_at: string
   updated_at: string
@@ -49,6 +51,8 @@ export interface SingleBirdResponse {
 }
 
 interface Meta {
+  ebirdSlug?: string
+  imageStatus?: 'complete' | 'no_images_available' | 'pending'
   images: Image[]
 }
 

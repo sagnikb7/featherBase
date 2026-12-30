@@ -22,7 +22,16 @@ const getBirdById = async (id) => {
     cdn: file ? `${IMAGES_BASE}/${file}` : null,
     tags,
   }));
-  return { ...data, meta: { images } };
+  const ebirdSlug = metaData?.ebirdSlug || data.ebirdSlug || data.speciesCode;
+  const imageStatus = metaData?.imageStatus || (images.length > 0 ? 'complete' : undefined);
+  return {
+    ...data,
+    meta: {
+      ...(ebirdSlug ? { ebirdSlug } : {}),
+      ...(imageStatus ? { imageStatus } : {}),
+      images,
+    },
+  };
 };
 
 const getBirdNeighbors = async (serialNumber) => {
@@ -180,8 +189,10 @@ const getAllBirds = async ({ page = 1, size = 10, search, family, group, order }
 // Allowed top-level fields that callers may patch on a bird document
 const PATCHABLE_FIELDS = new Set([
   'name', 'scientificName', 'iucnStatus', 'habitat', 'distributionRangeSize',
-  'bestSeenAt', 'migrationStatus', 'order', 'family', 'commonGroup', 'rarity',
-  'identification', 'colors', 'size', 'sizeRange', 'diet', 'speciesCode', 'verification',
+  'bestSeenAt', 'migrationStatus', 'seasonalityInIndia', 'order', 'family',
+  'commonGroup', 'rarity', 'identification', 'colors', 'size', 'sizeRange',
+  'lengthCm', 'weightG', 'wingspanCm', 'callDescription', 'juvenileDescription',
+  'similarSpecies', 'diet', 'speciesCode', 'ebirdSlug', 'version', 'pipelineVersion', 'verification',
 ]);
 
 const updateBird = async (serialNumber, patch) => {

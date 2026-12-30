@@ -10,6 +10,7 @@ declare global {
   const asyncComputed: typeof import('@vueuse/core')['asyncComputed']
   const autoResetRef: typeof import('@vueuse/core')['autoResetRef']
   const baseUrl: typeof import('./src/composables/index')['baseUrl']
+  const birdCardCaption: typeof import('./src/composables/shareCard')['birdCardCaption']
   const birdImageUrl: typeof import('./src/composables/birdImageUrl')['birdImageUrl']
   const birdLocationLinks: typeof import('./src/composables/birdDetail')['birdLocationLinks']
   const computed: typeof import('vue')['computed']
@@ -103,12 +104,12 @@ declare global {
   const resolveComponent: typeof import('vue')['resolveComponent']
   const resolveRef: typeof import('@vueuse/core')['resolveRef']
   const resolveUnref: typeof import('@vueuse/core')['resolveUnref']
+  const saveBirdCard: typeof import('./src/composables/shareCard')['saveBirdCard']
   const setTheme: typeof import('./src/composables/settings')['setTheme']
   const settings: typeof import('./src/composables/settings')['settings']
   const shallowReactive: typeof import('vue')['shallowReactive']
   const shallowReadonly: typeof import('vue')['shallowReadonly']
   const shallowRef: typeof import('vue')['shallowRef']
-  const shareBirdCard: typeof import('./src/composables/shareCard')['shareBirdCard']
   const sharePreparedBirdCard: typeof import('./src/composables/shareCard')['sharePreparedBirdCard']
   const syncRef: typeof import('@vueuse/core')['syncRef']
   const syncRefs: typeof import('@vueuse/core')['syncRefs']
@@ -329,6 +330,7 @@ declare module 'vue' {
     readonly asyncComputed: UnwrapRef<typeof import('@vueuse/core')['asyncComputed']>
     readonly autoResetRef: UnwrapRef<typeof import('@vueuse/core')['autoResetRef']>
     readonly baseUrl: UnwrapRef<typeof import('./src/composables/index')['baseUrl']>
+    readonly birdCardCaption: UnwrapRef<typeof import('./src/composables/shareCard')['birdCardCaption']>
     readonly birdImageUrl: UnwrapRef<typeof import('./src/composables/birdImageUrl')['birdImageUrl']>
     readonly birdLocationLinks: UnwrapRef<typeof import('./src/composables/birdDetail')['birdLocationLinks']>
     readonly computed: UnwrapRef<typeof import('vue')['computed']>
@@ -422,12 +424,12 @@ declare module 'vue' {
     readonly resolveComponent: UnwrapRef<typeof import('vue')['resolveComponent']>
     readonly resolveRef: UnwrapRef<typeof import('@vueuse/core')['resolveRef']>
     readonly resolveUnref: UnwrapRef<typeof import('@vueuse/core')['resolveUnref']>
+    readonly saveBirdCard: UnwrapRef<typeof import('./src/composables/shareCard')['saveBirdCard']>
     readonly setTheme: UnwrapRef<typeof import('./src/composables/settings')['setTheme']>
     readonly settings: UnwrapRef<typeof import('./src/composables/settings')['settings']>
     readonly shallowReactive: UnwrapRef<typeof import('vue')['shallowReactive']>
     readonly shallowReadonly: UnwrapRef<typeof import('vue')['shallowReadonly']>
     readonly shallowRef: UnwrapRef<typeof import('vue')['shallowRef']>
-    readonly shareBirdCard: UnwrapRef<typeof import('./src/composables/shareCard')['shareBirdCard']>
     readonly sharePreparedBirdCard: UnwrapRef<typeof import('./src/composables/shareCard')['sharePreparedBirdCard']>
     readonly syncRef: UnwrapRef<typeof import('@vueuse/core')['syncRef']>
     readonly syncRefs: UnwrapRef<typeof import('@vueuse/core')['syncRefs']>
@@ -641,6 +643,7 @@ declare module '@vue/runtime-core' {
     readonly asyncComputed: UnwrapRef<typeof import('@vueuse/core')['asyncComputed']>
     readonly autoResetRef: UnwrapRef<typeof import('@vueuse/core')['autoResetRef']>
     readonly baseUrl: UnwrapRef<typeof import('./src/composables/index')['baseUrl']>
+    readonly birdCardCaption: UnwrapRef<typeof import('./src/composables/shareCard')['birdCardCaption']>
     readonly birdImageUrl: UnwrapRef<typeof import('./src/composables/birdImageUrl')['birdImageUrl']>
     readonly birdLocationLinks: UnwrapRef<typeof import('./src/composables/birdDetail')['birdLocationLinks']>
     readonly computed: UnwrapRef<typeof import('vue')['computed']>
@@ -734,12 +737,12 @@ declare module '@vue/runtime-core' {
     readonly resolveComponent: UnwrapRef<typeof import('vue')['resolveComponent']>
     readonly resolveRef: UnwrapRef<typeof import('@vueuse/core')['resolveRef']>
     readonly resolveUnref: UnwrapRef<typeof import('@vueuse/core')['resolveUnref']>
+    readonly saveBirdCard: UnwrapRef<typeof import('./src/composables/shareCard')['saveBirdCard']>
     readonly setTheme: UnwrapRef<typeof import('./src/composables/settings')['setTheme']>
     readonly settings: UnwrapRef<typeof import('./src/composables/settings')['settings']>
     readonly shallowReactive: UnwrapRef<typeof import('vue')['shallowReactive']>
     readonly shallowReadonly: UnwrapRef<typeof import('vue')['shallowReadonly']>
     readonly shallowRef: UnwrapRef<typeof import('vue')['shallowRef']>
-    readonly shareBirdCard: UnwrapRef<typeof import('./src/composables/shareCard')['shareBirdCard']>
     readonly sharePreparedBirdCard: UnwrapRef<typeof import('./src/composables/shareCard')['sharePreparedBirdCard']>
     readonly syncRef: UnwrapRef<typeof import('@vueuse/core')['syncRef']>
     readonly syncRefs: UnwrapRef<typeof import('@vueuse/core')['syncRefs']>

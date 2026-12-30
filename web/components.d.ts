@@ -7,6 +7,7 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    BirdCardShareOptions: typeof import('./src/components/BirdCardShareOptions.vue')['default']
     BirdImage: typeof import('./src/components/BirdImage.vue')['default']
     BirdListRow: typeof import('./src/components/BirdListRow.vue')['default']
     InstallBanner: typeof import('./src/components/InstallBanner.vue')['default']

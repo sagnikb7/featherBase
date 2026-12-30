@@ -4,9 +4,9 @@
  * verify-birds.js
  *
  * Cross-references our bird DB records against the eBird taxonomy CSV and:
- *   - Sets speciesCode on each bird
+ *   - Sets speciesCode and ebirdSlug on each bird
  *   - Verifies / corrects scientificName, order, family, commonGroup
- *   - Writes a structured verification tag into the `verification` field
+ *   - Writes structured verification metadata (verified, date, source) into `verification`
  *   - Produces a JSON log file in DataCollector/logs/
  *
  * Usage:
@@ -16,144 +16,39 @@
 
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { readFile, writeFile, mkdir } from 'fs/promises';
+import { writeFile, mkdir } from 'fs/promises';
 import { parseCatalogNumbers } from './catalogNumbers.js';
 import { requireMongoURI, runCatalogScript } from './catalogScript.js';
+import { DEFAULT_EBIRD_CSV_PATH, loadEbirdCsv } from './ebirdCsv.js';
 
 import birdBasicModel from '#models/birdBasicModel.js';
 import { generateMD5Hash } from '#utils/common.js';
 
-// ─── Constants ────────────────────────────────────────────────────────────────
-
-const CSV_PATH = path.join(process.cwd(), 'DataCollector/ebird.csv');
 const LOG_DIR = path.join(process.cwd(), 'DataCollector/logs');
+const VERIFICATION_SOURCE = 'eBird';
+const TODAY = new Date().toISOString().split('T')[0];
 
-const TODAY = new Date().toISOString().split('T')[0]; // "2026-04-23"
-
-// ─── CSV loading ──────────────────────────────────────────────────────────────
-
-/**
- * Splits a single CSV line into fields, correctly handling RFC-4180 quoted fields
- * that may contain commas (e.g. "Ducks, Geese, and Waterfowl").
- */
-function splitCsvLine(line) {
-  const fields = [];
-  let current = '';
-  let inQuotes = false;
-
-  for (let i = 0; i < line.length; i += 1) {
-    const ch = line[i];
-    if (ch === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        current += '"';
-        i += 1; // escaped quote ""
-      } else {
-        inQuotes = !inQuotes;
-      }
-    } else if (ch === ',' && !inQuotes) {
-      fields.push(current.trim());
-      current = '';
-    } else {
-      current += ch;
-    }
-  }
-  fields.push(current.trim());
-  return fields;
-}
-
-/**
- * Parses the eBird CSV into two lookup Maps:
- *   scientificNameMap  → keyed by lowercase scientific name
- *   commonNameMap      → keyed by lowercase common name, only "species" category rows
- *
- * Returns { scientificNameMap, commonNameMap }
- */
-async function loadCsv() {
-  const raw = await readFile(CSV_PATH, 'utf8');
-  const lines = raw.split('\n').filter((l) => l.trim());
-
-  // First line is the header
-  const headers = splitCsvLine(lines[0]);
-
-  const idxOf = (col) => {
-    const i = headers.indexOf(col);
-    if (i === -1) throw new Error(`CSV missing expected column: ${col}`);
-    return i;
-  };
-
-  const COL = {
-    scientificName: idxOf('SCIENTIFIC_NAME'),
-    commonName: idxOf('COMMON_NAME'),
-    speciesCode: idxOf('SPECIES_CODE'),
-    category: idxOf('CATEGORY'),
-    order: idxOf('ORDER'),
-    familyComName: idxOf('FAMILY_COM_NAME'),
-    familySciName: idxOf('FAMILY_SCI_NAME'),
-  };
-
-  const scientificNameMap = new Map();
-  const commonNameMap = new Map();
-
-  for (let i = 1; i < lines.length; i += 1) {
-    const cols = splitCsvLine(lines[i]);
-    if (cols.length < headers.length) continue; // malformed line
-
-    const row = {
-      scientificName: cols[COL.scientificName],
-      commonName: cols[COL.commonName],
-      speciesCode: cols[COL.speciesCode],
-      category: cols[COL.category],
-      order: cols[COL.order],
-      familyComName: cols[COL.familyComName],
-      familySciName: cols[COL.familySciName],
-    };
-
-    if (row.scientificName) {
-      scientificNameMap.set(row.scientificName.toLowerCase(), row);
-    }
-
-    // Only index by common name when the row is a true species entry
-    if (row.commonName && row.category === 'species') {
-      commonNameMap.set(row.commonName.toLowerCase(), row);
-    }
-  }
-
-  console.log(`CSV loaded: ${scientificNameMap.size} scientific names, ${commonNameMap.size} species common names`);
-  return { scientificNameMap, commonNameMap };
-}
-
-// ─── Log helpers ──────────────────────────────────────────────────────────────
-
-/** Creates a fresh per-bird log entry shell. */
 function makeBirdLog(bird) {
   return {
     serialNumber: bird.serialNumber,
     name: bird.name,
     scientificName: bird.scientificName,
     runTimestamp: new Date().toISOString(),
-    matchMethod: null,      // "scientificName" | "commonName" | "failed"
-    matchedCsvRow: null,    // the matched CSV row (for traceability)
-    operations: [],         // array of { field, action, ...details }
+    matchMethod: null,
+    matchedCsvRow: null,
+    operations: [],
   };
 }
 
-/** Appends an operation record to the bird log entry. */
 function logOp(entry, op) {
   entry.operations.push({ timestamp: new Date().toISOString(), ...op });
 }
 
-// ─── DB update helper ─────────────────────────────────────────────────────────
-
-/**
- * Applies a $set patch to the bird using dot-notation for the verification
- * sub-document so sibling keys are never overwritten.
- */
 async function applyPatch(serialNumber, patch) {
   const $set = {};
 
   for (const [key, value] of Object.entries(patch)) {
     if (key === 'verification' && typeof value === 'object') {
-      // Expand into dot-notation so we only touch the sub-keys we specify
       for (const [subKey, subValue] of Object.entries(value)) {
         $set[`verification.${subKey}`] = subValue;
       }
@@ -164,8 +59,6 @@ async function applyPatch(serialNumber, patch) {
 
   await birdBasicModel.update({ serialNumber }, { $set });
 }
-
-// ─── Per-bird processing ──────────────────────────────────────────────────────
 
 function matchBird(bird, scientificNameMap, commonNameMap, entry, patch) {
   const byScientificName = scientificNameMap.get(bird.scientificName?.toLowerCase());
@@ -208,10 +101,15 @@ function recordVerification(bird, entry, patch, field) {
   const existing = bird.verification?.[field];
   const logField = `verification.${field}`;
   if (existing?.verified) {
-    logOp(entry, { field: logField, action: 'already_verified', date: existing.date });
+    logOp(entry, {
+      field: logField,
+      action: 'already_verified',
+      date: existing.date,
+      source: existing.source || VERIFICATION_SOURCE,
+    });
   } else {
-    logOp(entry, { field: logField, action: 'verified', date: TODAY });
-    setVerification(patch, field, { verified: true, date: TODAY });
+    logOp(entry, { field: logField, action: 'verified', date: TODAY, source: VERIFICATION_SOURCE });
+    setVerification(patch, field, { verified: true, date: TODAY, source: VERIFICATION_SOURCE });
   }
 }
 
@@ -227,11 +125,17 @@ function verifyOrder(bird, csvOrder, entry, patch) {
   }
 
   logOp(entry, {
-    field: 'order', action: 'mismatch', dbValue: bird.order, csvValue: csvOrder,
+    field: 'order',
+    action: 'mismatch',
+    dbValue: bird.order,
+    csvValue: csvOrder,
     note: 'verification NOT set; manual review required',
   });
   setVerification(patch, 'order', {
-    verified: false, mismatch: { db: bird.order, csv: csvOrder }, date: TODAY,
+    verified: false,
+    mismatch: { db: bird.order, csv: csvOrder },
+    date: TODAY,
+    source: VERIFICATION_SOURCE,
   });
 }
 
@@ -243,11 +147,14 @@ function verifyFamily(bird, csvFamily, entry, patch) {
   }
 
   logOp(entry, {
-    field: 'family', action: 'corrected', oldValue: bird.family, newValue: csvFamily,
+    field: 'family',
+    action: 'corrected',
+    oldValue: bird.family,
+    newValue: csvFamily,
     reason: 'CSV FAMILY_SCI_NAME is authoritative',
   });
   patch.family = csvFamily;
-  setVerification(patch, 'family', { verified: true, date: TODAY });
+  setVerification(patch, 'family', { verified: true, date: TODAY, source: VERIFICATION_SOURCE });
 }
 
 function verifyGroup(bird, csvGroup, entry, patch) {
@@ -258,11 +165,14 @@ function verifyGroup(bird, csvGroup, entry, patch) {
   }
 
   logOp(entry, {
-    field: 'commonGroup', action: bird.commonGroup ? 'corrected' : 'set',
-    oldValue: bird.commonGroup || null, newValue: csvGroup, reason: 'CSV FAMILY_COM_NAME is authoritative',
+    field: 'commonGroup',
+    action: bird.commonGroup ? 'corrected' : 'set',
+    oldValue: bird.commonGroup || null,
+    newValue: csvGroup,
+    reason: 'CSV FAMILY_COM_NAME is authoritative',
   });
   patch.commonGroup = csvGroup;
-  setVerification(patch, 'commonGroup', { verified: true, date: TODAY });
+  setVerification(patch, 'commonGroup', { verified: true, date: TODAY, source: VERIFICATION_SOURCE });
 }
 
 export async function processBird(bird, scientificNameMap, commonNameMap) {
@@ -272,15 +182,12 @@ export async function processBird(bird, scientificNameMap, commonNameMap) {
   const csvRow = matchBird(bird, scientificNameMap, commonNameMap, entry, patch);
   if (!csvRow) return entry;
 
-  // Store the matched CSV row for traceability (strip empty fields)
   entry.matchedCsvRow = Object.fromEntries(
     Object.entries(csvRow).filter(([, v]) => v !== ''),
   );
 
-  // Always recompute hash from the authoritative CSV scientific name
   patch.hash = generateMD5Hash(csvRow.scientificName);
 
-  // 2. speciesCode — always set / upsert from CSV
   if (csvRow.speciesCode && csvRow.speciesCode !== bird.speciesCode) {
     logOp(entry, {
       field: 'speciesCode',
@@ -291,6 +198,10 @@ export async function processBird(bird, scientificNameMap, commonNameMap) {
     patch.speciesCode = csvRow.speciesCode;
   } else if (csvRow.speciesCode) {
     logOp(entry, { field: 'speciesCode', action: 'unchanged', value: csvRow.speciesCode });
+  }
+
+  if (csvRow.speciesCode && csvRow.speciesCode !== bird.ebirdSlug) {
+    patch.ebirdSlug = csvRow.speciesCode;
   }
 
   recordVerification(bird, entry, patch, 'scientificName');
@@ -304,28 +215,9 @@ export async function processBird(bird, scientificNameMap, commonNameMap) {
   return entry;
 }
 
-// ─── Main ─────────────────────────────────────────────────────────────────────
-
-async function main() {
-  const rawArg = process.argv[2];
-  let serialNumbers;
-
-  try {
-    serialNumbers = parseCatalogNumbers(rawArg);
-  } catch (err) {
-    console.error(`[input error] ${err.message}`);
-    process.exit(1);
-  }
-
-  const first = serialNumbers[0];
-  const last = serialNumbers[serialNumbers.length - 1];
-  console.log(`Processing ${serialNumbers.length} birds: ${first} → ${last}`);
-
-  await runCatalogScript(requireMongoURI(), () => verifyBirds(rawArg, serialNumbers));
-}
-
 async function verifyBirds(rawArg, serialNumbers) {
-  const { scientificNameMap, commonNameMap } = await loadCsv();
+  const { scientificNameMap, commonNameMap } = await loadEbirdCsv(DEFAULT_EBIRD_CSV_PATH);
+  console.log(`CSV loaded: ${scientificNameMap.size} scientific names, ${commonNameMap.size} species common names`);
 
   const runLog = {
     runId: `verify-${Date.now()}`,
@@ -345,7 +237,7 @@ async function verifyBirds(rawArg, serialNumbers) {
 
     const [bird] = await birdBasicModel.get({ serialNumber: serial });
     if (!bird) {
-      console.log(`not found in DB — skipped`);
+      console.log('not found in DB — skipped');
       runLog.birds.push({
         serialNumber: serial,
         runTimestamp: new Date().toISOString(),
@@ -367,16 +259,33 @@ async function verifyBirds(rawArg, serialNumbers) {
 
   runLog.finishedAt = new Date().toISOString();
 
-  // Write log file
   await mkdir(LOG_DIR, { recursive: true });
   const logFile = path.join(LOG_DIR, `verify-${Date.now()}.json`);
   await writeFile(logFile, JSON.stringify(runLog, null, 2), 'utf8');
 
-  console.log(`\nDone.`);
+  console.log('\nDone.');
   console.log(`  matched by scientific name : ${runLog.results.matched_scientific}`);
   console.log(`  matched by common name     : ${runLog.results.matched_common}`);
   console.log(`  failed / not matched       : ${runLog.results.failed}`);
   console.log(`  log written to             : ${logFile}`);
+}
+
+async function main() {
+  const rawArg = process.argv[2];
+  let serialNumbers;
+
+  try {
+    serialNumbers = parseCatalogNumbers(rawArg);
+  } catch (err) {
+    console.error(`[input error] ${err.message}`);
+    process.exit(1);
+  }
+
+  const first = serialNumbers[0];
+  const last = serialNumbers[serialNumbers.length - 1];
+  console.log(`Processing ${serialNumbers.length} birds: ${first} → ${last}`);
+
+  await runCatalogScript(requireMongoURI(), () => verifyBirds(rawArg, serialNumbers));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

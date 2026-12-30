@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>featherBase — Data &amp; Image Pipeline Reference</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Manrope:wght@400;500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;display=swap"
+  />
+  <style>
+    /* ─────────────────────────────────────────────────────────────
+       FeatherBase Design System Tokens (Self-Contained, Zero CDN)
+       Matches web/src/styles/tokens.css across Paper, Forest, Midnight
+       ───────────────────────────────────────────────────────────── */
+    :root,
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #f5f3ec;
+      --surface: #fffefa;
+      --surface-inset: #eef1e9;
+      --surface-muted: #e1e8dd;
+
+      --ink: #17261f;
+      --ink-muted: #354a40;
+      --ink-faint: #4b6055;
+
+      --border: #b6bfb3;
+      --divider: #d3dbd0;
+      --input-border: #728579;
+
+      --accent: #17503d;
+      --accent-soft: #dceadf;
+      --accent-ink: #fffefa;
+
+      /* Semantic series & status palette (WCAG checked on Paper) */
+      --status-v3: #17503d;
+      --status-v2: #1f6875;
+      --status-v1: #8b5a19;
+      --status-pending: #dde3da;
+      --status-img-ok: #256b4a;
+      --status-img-na: #9a5219;
+      --status-danger: #a63d2f;
+      --status-danger-soft: rgba(166, 61, 47, 0.08);
+      --status-warn-soft: rgba(154, 82, 25, 0.10);
+      --status-ok-soft: rgba(37, 107, 74, 0.11);
+
+      --shadow-sm: 0 1px 3px rgba(23, 38, 31, 0.06), 0 1px 2px rgba(23, 38, 31, 0.04);
+      --shadow-float: 0 10px 28px rgba(23, 38, 31, 0.14), 0 2px 6px rgba(23, 38, 31, 0.06);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c1210;
+      --surface: #162220;
+      --surface-inset: #1e2e29;
+      --surface-muted: #2a3b35;
+
+      --ink: #e8eae5;
+      --ink-muted: #abbab1;
+      --ink-faint: #94a59d;
+
+      --border: rgba(160, 190, 178, 0.22);
+      --divider: rgba(160, 190, 178, 0.13);
+      --input-border: #6c8278;
+
+      --accent: #7ecdb7;
+      --accent-soft: rgba(126, 205, 183, 0.15);
+      --accent-ink: #0c1210;
+
+      --status-v3: #7ecdb7;
+      --status-v2: #5fb8cc;
+      --status-v1: #d49b54;
+      --status-pending: #24342f;
+      --status-img-ok: #5ec291;
+      --status-img-na: #e08c55;
+      --status-danger: #f08d7f;
+      --status-danger-soft: rgba(240, 141, 127, 0.12);
+      --status-warn-soft: rgba(224, 140, 85, 0.13);
+      --status-ok-soft: rgba(94, 194, 145, 0.14);
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.18);
+      --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.24);
+    }
+
+    [data-theme="midnight"] {
+      color-scheme: dark;
+      --bg: #09091a;
+      --surface: #0f0f26;
+      --surface-inset: #14143a;
+      --surface-muted: #1c1c4a;
+
+      --ink: #e8e6f6;
+      --ink-muted: #b2adce;
+      --ink-faint: #918db3;
+
+      --border: rgba(167, 139, 250, 0.24);
+      --divider: rgba(167, 139, 250, 0.13);
+      --input-border: #78749e;
+
+      --accent: #a78bfa;
+      --accent-soft: rgba(167, 139, 250, 0.16);
+      --accent-ink: #09091a;
+
+      --status-v3: #a78bfa;
+      --status-v2: #67d4e8;
+      --status-v1: #e5a95c;
+      --status-pending: #1b1b42;
+      --status-img-ok: #64ce9c;
+      --status-img-na: #f09256;
+      --status-danger: #f87171;
+      --status-danger-soft: rgba(248, 113, 113, 0.12);
+      --status-warn-soft: rgba(240, 146, 86, 0.13);
+      --status-ok-soft: rgba(100, 206, 156, 0.14);
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.42), 0 1px 2px rgba(0, 0, 0, 0.28);
+      --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.58), 0 2px 6px rgba(0, 0, 0, 0.32);
+    }
+
+    :root {
+      --font-sans: 'Manrope', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+      --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --transition-fast: 0.14s ease-out;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    code, pre {
+      font-family: var(--font-mono);
+    }
+
+    /* ── Layout Shell ── */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    @media (min-width: 768px) {
+      .container {
+        padding: 0 32px;
+      }
+    }
+
+    /* ── Top Masthead ── */
+    .masthead {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .masthead-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background-color: #17503d;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 254, 250, 0.14);
+    }
+
+    .brand-copy {
+      min-width: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand-wordmark {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 500;
+      line-height: 1.1;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .sig-badge {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .brand-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .masthead-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .local-pill {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-faint);
+      background-color: var(--surface-inset);
+      border: 1px solid var(--divider);
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background-color: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 5px 11px;
+      min-height: 32px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: var(--ink);
+      background-color: var(--surface-muted);
+    }
+
+    .seg-btn[aria-pressed="true"],
+    .seg-btn.is-active {
+      background-color: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ── Tab Bar ── */
+    .tab-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      scrollbar-width: thin;
+    }
+
+    .tab-btn {
+      border: 1px solid transparent;
+      background-color: transparent;
+      color: var(--ink-muted);
+      font-size: 0.86rem;
+      font-weight: 500;
+      padding: 8px 14px;
+      min-height: 38px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .tab-btn:hover {
+      background-color: var(--surface-inset);
+      color: var(--ink);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* ── Main Content & Panels ── */
+    main {
+      padding: 24px 0 56px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.is-active {
+      display: block;
+      animation: panelFade 0.16s ease-out;
+    }
+
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tab-panel.is-active {
+        animation: none;
+      }
+      .seg-btn, .tab-btn, .batch-cell, .flow-node .node-box {
+        transition: none !important;
+      }
+    }
+
+    .stack-lg > * + * {
+      margin-top: 22px;
+    }
+
+    /* ── Surface Cards & Typography ── */
+    .panel-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-heading {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 500;
+      line-height: 1.25;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .section-sub {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      max-width: 68ch;
+    }
+
+    /* ── Catalog Serial Badge (matches BirdListRow DM Mono badge) ── */
+    .serial-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-inset);
+      border: 1px solid var(--divider);
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── 4 KPI Ring Cards Grid ── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .kpi-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .ring-svg {
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+      transform: rotate(-90deg);
+    }
+
+    .kpi-meta {
+      min-width: 0;
+    }
+
+    .kpi-label {
+      font-size: 0.81rem;
+      color: var(--ink-muted);
+      line-height: 1.3;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      margin: 3px 0 2px;
+      line-height: 1.2;
+    }
+
+    .kpi-detail {
+      font-size: 0.78rem;
+      color: var(--ink-faint);
+      line-height: 1.35;
+    }
+
+    /* ── Two-Column Grids ── */
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    @media (min-width: 960px) {
+      .two-col {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* ── Stacked Progress Bar & Breakdown Table ── */
+    .progress-bar-track {
+      display: flex;
+      width: 100%;
+      height: 26px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background-color: var(--status-pending);
+      margin-bottom: 16px;
+    }
+
+    .progress-seg {
+      height: 100%;
+      cursor: pointer;
+      border-right: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .progress-seg:last-child {
+      border-right: none;
+    }
+
+    .ledger-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--divider);
+    }
+
+    .ledger-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 2px;
+      border-bottom: 1px solid var(--divider);
+      font-size: 0.85rem;
+    }
+
+    .ledger-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+    }
+
+    .ledger-count {
+      font-family: var(--font-mono);
+      font-size: 0.81rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ── 140-Batch Catalog Matrix ── */
+    .legend-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 20px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--divider);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .batch-matrix {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    @media (min-width: 640px) {
+      .batch-matrix {
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .batch-matrix {
+        grid-template-columns: repeat(20, minmax(0, 1fr));
+      }
+    }
+
+    .batch-cell {
+      position: relative;
+      height: 34px;
+      padding: 0;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background-color: var(--status-pending);
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .batch-cell:hover {
+      transform: translateY(-1px);
+      border-color: var(--ink);
+      z-index: 2;
+    }
+
+    .batch-cell.is-selected {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+      z-index: 3;
+    }
+
+    .batch-band {
+      width: 100%;
+      display: block;
+    }
+
+    .batch-num {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 500;
+      line-height: 1.15;
+      padding: 1px 4px;
+      border-radius: 3px;
+      background-color: rgba(12, 18, 16, 0.62);
+      color: #fffefa;
+      pointer-events: none;
+    }
+
+    .batch-cell.is-light-cell .batch-num {
+      background-color: rgba(255, 254, 250, 0.76);
+      color: var(--ink);
+    }
+
+    .batch-drawer {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface-inset);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .drawer-title {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .drawer-meta {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .cmd-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 6px 8px 6px 12px;
+      max-width: 100%;
+    }
+
+    .cmd-box code {
+      font-size: 0.8rem;
+      color: var(--ink);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .copy-btn {
+      border: 1px solid var(--border);
+      background-color: var(--surface-inset);
+      color: var(--ink);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      min-height: 28px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:hover {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ── Tab 2: Architecture Layout & Interactive SVG ── */
+    .arch-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (min-width: 1024px) {
+      .arch-layout {
+        grid-template-columns: minmax(0, 7fr) minmax(320px, 4fr);
+      }
+    }
+
+    .svg-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .flow-svg {
+      width: 100%;
+      min-width: 640px;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .flow-node {
+      cursor: pointer;
+    }
+
+    .flow-node .node-box {
+      fill: var(--surface-inset);
+      stroke: var(--border);
+      stroke-width: 1.6px;
+      transition: fill var(--transition-fast), stroke var(--transition-fast), stroke-width var(--transition-fast);
+    }
+
+    .flow-node:hover .node-box {
+      fill: var(--surface-muted);
+      stroke: var(--accent);
+    }
+
+    .flow-node.is-active .node-box {
+      fill: var(--accent-soft);
+      stroke: var(--accent);
+      stroke-width: 2.4px;
+    }
+
+    .flow-edge {
+      stroke: var(--input-border);
+      stroke-width: 1.75px;
+      fill: none;
+    }
+
+    .flow-edge-dashed {
+      stroke: var(--input-border);
+      stroke-width: 1.5px;
+      stroke-dasharray: 5 4;
+      fill: none;
+    }
+
+    .inspector-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 120px;
+    }
+
+    .inspector-head {
+      background-color: var(--surface-inset);
+      border-bottom: 1px solid var(--divider);
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .inspector-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 0.85rem;
+    }
+
+    .field-label {
+      font-size: 0.77rem;
+      color: var(--ink-faint);
+      margin-bottom: 3px;
+    }
+
+    .guard-callout {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--status-warn-soft);
+      border: 1px solid var(--border);
+      font-size: 0.83rem;
+    }
+
+    /* ── Tab 3: Model Economics & Simulator ── */
+    .econ-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 22px;
+      align-items: center;
+    }
+
+    @media (min-width: 960px) {
+      .econ-grid {
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      }
+    }
+
+    .bar-row + .bar-row {
+      margin-top: 16px;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.84rem;
+      margin-bottom: 6px;
+    }
+
+    .bar-shell {
+      height: 16px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-inset);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+    }
+
+    .sim-box {
+      background-color: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .sim-slider {
+      width: 100%;
+      accent-color: var(--accent);
+      margin: 12px 0 14px;
+      cursor: pointer;
+    }
+
+    /* ── Tab 4: Schema & Provenance Blocks ── */
+    .rule-block {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface-inset);
+      border: 1px solid var(--divider);
+      font-size: 0.84rem;
+    }
+
+    .rule-block + .rule-block {
+      margin-top: 10px;
+    }
+
+    .code-pre {
+      margin: 8px 0 0;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      line-height: 1.5;
+      overflow-x: auto;
+    }
+
+    /* ── Floating Tooltip ── */
+    #hover-tip {
+      position: fixed;
+      display: none;
+      z-index: 80;
+      max-width: 320px;
+      padding: 8px 11px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-float);
+      font-size: 0.79rem;
+      line-height: 1.4;
+      pointer-events: none;
+    }
+
+    noscript .tab-panel {
+      display: block !important;
+      margin-bottom: 28px;
+    }
+  </style>
+</head>
+<body>
+  <div id="hover-tip" role="tooltip"></div>
+
+  <!-- Sticky Masthead -->
+  <header class="masthead">
+    <div class="container">
+      <div class="masthead-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+              <path
+                d="M25.5 8.5C21.2 8.5 17.6 10.7 15.3 14.1L8.2 15.8C6.9 16.1 6.5 17.8 7.6 18.6L11.8 21.6L9.4 25.2C9.1 25.7 9.5 26.3 10.1 26.3H14.6C19.8 26.3 24.1 22.1 24.4 16.9L26.8 10.2C27.1 9.3 26.4 8.5 25.5 8.5Z"
+                fill="#fffefa"
+              />
+              <circle cx="21.2" cy="12.4" r="1.35" fill="#17503d" />
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <div class="brand-title-row">
+              <h1 class="brand-wordmark">featherBase</h1>
+              <span class="sig-badge">fb-pipeline-v3.0</span>
+            </div>
+            <p class="brand-subtitle">
+              Indian bird data &amp; image pipeline reference · 1,394 catalog species
+            </p>
+          </div>
+        </div>
+
+        <div class="masthead-controls">
+          <span class="local-pill" title="Stored in docs/ only — excluded from web/dist and Netlify">Local repo doc · Not published</span>
+          <div class="segmented" role="group" aria-label="Appearance theme">
+            <button type="button" class="seg-btn" id="theme-light" aria-pressed="true" onclick="setTheme('light')">Paper</button>
+            <button type="button" class="seg-btn" id="theme-dark" aria-pressed="false" onclick="setTheme('dark')">Forest</button>
+            <button type="button" class="seg-btn" id="theme-midnight" aria-pressed="false" onclick="setTheme('midnight')">Midnight</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-strip" role="tablist" aria-label="Pipeline reference views">
+        <button
+          type="button"
+          role="tab"
+          id="tabbtn-progress"
+          aria-controls="panel-progress"
+          aria-selected="true"
+          class="tab-btn"
+          onclick="activateTab('progress')"
+        >
+          Species task progress
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tabbtn-flow"
+          aria-controls="panel-flow"
+          aria-selected="false"
+          class="tab-btn"
+          onclick="activateTab('flow')"
+        >
+          Pipeline architecture &amp; flow
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tabbtn-cost"
+          aria-controls="panel-cost"
+          aria-selected="false"
+          class="tab-btn"
+          onclick="activateTab('cost')"
+        >
+          Model selection &amp; costs
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tabbtn-guards"
+          aria-controls="panel-guards"
+          aria-selected="false"
+          class="tab-btn"
+          onclick="activateTab('guards')"
+        >
+          Serial drift &amp; schema guards
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ========================================================= -->
+    <!-- PANEL 1: SPECIES TASK PROGRESS                            -->
+    <!-- ========================================================= -->
+    <section id="panel-progress" role="tabpanel" aria-labelledby="tabbtn-progress" class="tab-panel is-active stack-lg">
+
+      <!-- 4 KPI Ring Gauges -->
+      <div class="kpi-grid">
+        <!-- KPI 1 -->
+        <div class="kpi-card">
+          <svg class="ring-svg" width="64" height="64" viewBox="0 0 42 42" aria-hidden="true">
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-pending)" stroke-width="4.6" />
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v1)" stroke-width="4.6" stroke-dasharray="43.4 56.6" stroke-dashoffset="0" />
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v2)" stroke-width="4.6" stroke-dasharray="8.25 91.75" stroke-dashoffset="0" />
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v3)" stroke-width="4.6" stroke-dasharray="1.1 98.9" stroke-dashoffset="0" />
+          </svg>
+          <div class="kpi-meta">
+            <div class="kpi-label">Species data collected</div>
+            <div class="kpi-value">605 / 1,394</div>
+            <div class="kpi-detail">115 rich v2/v3 · 490 v1 · 789 left</div>
+          </div>
+        </div>
+
+        <!-- KPI 2 -->
+        <div class="kpi-card">
+          <svg class="ring-svg" width="64" height="64" viewBox="0 0 42 42" aria-hidden="true">
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-pending)" stroke-width="4.6" />
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v3)" stroke-width="4.6" stroke-dasharray="2.2 97.8" stroke-dashoffset="0" />
+          </svg>
+          <div class="kpi-meta">
+            <div class="kpi-label">v3 two-agent verified</div>
+            <div class="kpi-value">15 / 1,394</div>
+            <div class="kpi-detail">Batches 01 &amp; 61 pilot stamped</div>
+          </div>
+        </div>
+
+        <!-- KPI 3 -->
+        <div class="kpi-card">
+          <svg class="ring-svg" width="64" height="64" viewBox="0 0 42 42" aria-hidden="true">
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-pending)" stroke-width="4.6" />
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-img-ok)" stroke-width="4.6" stroke-dasharray="43.04 56.96" stroke-dashoffset="0" />
+          </svg>
+          <div class="kpi-meta">
+            <div class="kpi-label">Image collection resolved</div>
+            <div class="kpi-value">600 / 1,394</div>
+            <div class="kpi-detail">597 in CDN (2,377 JPGs) + 3 extinct</div>
+          </div>
+        </div>
+
+        <!-- KPI 4 -->
+        <div class="kpi-card">
+          <svg class="ring-svg" width="64" height="64" viewBox="0 0 42 42" aria-hidden="true">
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-pending)" stroke-width="4.6" />
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v2)" stroke-width="4.6" stroke-dasharray="99.4 0.6" stroke-dashoffset="0" />
+          </svg>
+          <div class="kpi-meta">
+            <div class="kpi-label">Scientific names verified</div>
+            <div class="kpi-value">1,386 / 1,394</div>
+            <div class="kpi-detail">99.4% matched to eBird CSV · 8 splits</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-Column Track Comparison -->
+      <div class="two-col">
+        <!-- Track A: Data Collection -->
+        <article class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2 class="section-heading">Track A — Species data &amp; verification</h2>
+              <p class="section-sub">Hover segments to inspect exact serial ranges across v3, legacy v2, v1, and ungenerated species.</p>
+            </div>
+            <span class="serial-badge">43.4% in DB / staged</span>
+          </div>
+
+          <div class="progress-bar-track" role="img" aria-label="Data progress: 15 v3 verified, 100 April v2, 490 v1 baseline, 789 remaining">
+            <div
+              class="progress-seg"
+              style="width: 1.5%; background: var(--status-v3);"
+              onmousemove="showTip(event, 'v3_verified (fb-pipeline-v3.0): 15 species — #0001–0010 & #0601–0605')"
+              onmouseleave="hideTip()"
+            ></div>
+            <div
+              class="progress-seg"
+              style="width: 7.2%; background: var(--status-v2);"
+              onmousemove="showTip(event, 'v2_legacy (legacy-v2-2026.04): 100 species — #0401–0500')"
+              onmouseleave="hideTip()"
+            ></div>
+            <div
+              class="progress-seg"
+              style="width: 35.1%; background: var(--status-v1);"
+              onmousemove="showTip(event, 'v1_needs_v2 (legacy-v1-2024): 490 species — #0011–0400 & #0501–0600')"
+              onmouseleave="hideTip()"
+            ></div>
+            <div
+              class="progress-seg"
+              style="width: 56.2%; background: var(--status-pending);"
+              onmousemove="showTip(event, 'pending_new: 789 new species remaining — #0606–1394')"
+              onmouseleave="hideTip()"
+            ></div>
+          </div>
+
+          <div class="ledger-list">
+            <div class="ledger-row">
+              <span class="ledger-left">
+                <span class="swatch" style="background: var(--status-v3);"></span>
+                <span>Done — Two-agent verified (<code>fb-pipeline-v3.0</code>)</span>
+              </span>
+              <span class="ledger-count">15 spp · 0001–0010, 0601–0605</span>
+            </div>
+            <div class="ledger-row">
+              <span class="ledger-left">
+                <span class="swatch" style="background: var(--status-v2);"></span>
+                <span>Done (pre-v3) — April v2 enriched (<code>legacy-v2-2026.04</code>)</span>
+              </span>
+              <span class="ledger-count">100 spp · 0401–0500</span>
+            </div>
+            <div class="ledger-row">
+              <span class="ledger-left">
+                <span class="swatch" style="background: var(--status-v1);"></span>
+                <span>In catalog (v1 baseline) — Needs v3 enrichment</span>
+              </span>
+              <span class="ledger-count">490 spp · 0011–0400, 0501–0600</span>
+            </div>
+            <div class="ledger-row">
+              <span class="ledger-left">
+                <span class="swatch" style="background: var(--status-pending);"></span>
+                <span>Remaining — New species to generate &amp; verify</span>
+              </span>
+              <span class="ledger-count">789 spp · 0606–1394</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Track B: Image Collection -->
+        <article class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2 class="section-heading">Track B — Image collection &amp; compression</h2>
+              <p class="section-sub">All 600 existing species are resolved and skipped in 0 ms; only #0601–1394 need photo collection.</p>
+            </div>
+            <span class="serial-badge">43.0% resolved</span>
+          </div>
+
+          <div class="progress-bar-track" role="img" aria-label="Image progress: 597 complete in CDN, 3 extinct with no images, 794 remaining">
+            <div
+              class="progress-seg"
+              style="width: 42.8%; background: var(--status-img-ok);"
+              onmousemove="showTip(event, 'complete: 597 species (2,377 mozjpeg JPEGs in birdImages CDN — auto-skipped)')"
+              onmouseleave="hideTip()"
+            ></div>
+            <div
+              class="progress-seg"
+              style="width: 0.9%; background: var(--status-img-na);"
+              onmousemove="showTip(event, 'no_images_available: 3 extinct/unphotographed species (#0033 Pink-headed duck, #0064 Manipur bush quail, #0065 Himalayan quail)')"
+              onmouseleave="hideTip()"
+            ></div>
+            <div
+              class="progress-seg"
+              style="width: 56.3%; background: var(--status-pending);"
+              onmousemove="showTip(event, 'pending: 794 new species (#0601–1394) awaiting CC-licensed / CDN photos')"
+              onmouseleave="hideTip()"
+            ></div>
+          </div>
+
+          <div class="ledger-list">
+            <div class="ledger-row">
+              <span class="ledger-left">
+                <span class="swatch" style="background: var(--status-img-ok);"></span>
+                <span>Done — Optimised &amp; published in <code>birdImages</code> CDN</span>
+              </span>
+              <span class="ledger-count">597 spp · 2,377 JPGs</span>
+            </div>
+            <div class="ledger-row">
+              <span class="ledger-left">
+                <span class="swatch" style="background: var(--status-img-na);"></span>
+                <span>Resolved empty — Extinct / unphotographed (<code>no_images_available</code>)</span>
+              </span>
+              <span class="ledger-count">3 spp · 0033, 0064, 0065</span>
+            </div>
+            <div class="ledger-row">
+              <span class="ledger-left">
+                <span class="swatch" style="background: var(--status-v2);"></span>
+                <span>Wikipedia clean Markdown archived (<code>wiki_archive/</code>)</span>
+              </span>
+              <span class="ledger-count">15 / 1,394 cached</span>
+            </div>
+            <div class="ledger-row">
+              <span class="ledger-left">
+                <span class="swatch" style="background: var(--status-pending);"></span>
+                <span>Remaining — New species needing photos</span>
+              </span>
+              <span class="ledger-count">794 spp · 0601–1394</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Interactive 140-Batch Catalog Matrix -->
+      <article class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2 class="section-heading">140-batch catalog map (serials 0001 – 1394)</h2>
+            <p class="section-sub">Each numbered cell is a 10-species batch. Select any tile to inspect its data state, image state, and CLI command.</p>
+          </div>
+          <div class="segmented" role="group" aria-label="Batch grid display mode">
+            <button type="button" class="seg-btn is-active" id="mode-split" onclick="setMatrixMode('split')">Split (data + images)</button>
+            <button type="button" class="seg-btn" id="mode-data" onclick="setMatrixMode('data')">Data only</button>
+            <button type="button" class="seg-btn" id="mode-img" onclick="setMatrixMode('img')">Images only</button>
+          </div>
+        </div>
+
+        <div class="legend-strip">
+          <span class="legend-item"><span class="swatch" style="background: var(--status-v3);"></span>Data: v3 verified</span>
+          <span class="legend-item"><span class="swatch" style="background: var(--status-v2);"></span>Data: April v2</span>
+          <span class="legend-item"><span class="swatch" style="background: var(--status-v1);"></span>Data: v1 baseline</span>
+          <span class="legend-item"><span class="swatch" style="background: var(--status-img-ok);"></span>Images: CDN complete</span>
+          <span class="legend-item"><span class="swatch" style="background: var(--status-img-na);"></span>Images: includes extinct</span>
+          <span class="legend-item"><span class="swatch" style="background: var(--status-pending);"></span>Pending</span>
+        </div>
+
+        <div id="batch-matrix" class="batch-matrix" role="list" aria-label="140 species batches"></div>
+
+        <div id="batch-drawer" class="batch-drawer" aria-live="polite"></div>
+      </article>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PANEL 2: PIPELINE ARCHITECTURE & FLOWCHART                -->
+    <!-- ========================================================= -->
+    <section id="panel-flow" role="tabpanel" aria-labelledby="tabbtn-flow" class="tab-panel stack-lg">
+      <div class="arch-layout">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2 class="section-heading">End-to-end two-track workflow</h2>
+              <p class="section-sub">Select any stage or gate in the diagram to inspect its exact CLI trigger, model assignment, and safety boundary.</p>
+            </div>
+            <span class="serial-badge">Interactive SVG</span>
+          </div>
+
+          <div class="svg-scroll">
+            <svg class="flow-svg" width="760" height="620" viewBox="0 0 760 620" role="img" aria-label="FeatherBase two-track data and image pipeline diagram">
+              <defs>
+                <marker id="arr-base" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--input-border)" />
+                </marker>
+                <marker id="arr-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--status-img-ok)" />
+                </marker>
+              </defs>
+
+              <!-- Lane Headings -->
+              <text x="235" y="20" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink-muted)">Track A — Species data &amp; ornithology verification</text>
+              <text x="605" y="20" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink-muted)">Track B — Conditional image pipeline</text>
+              <line x1="455" y1="12" x2="455" y2="604" class="flow-edge-dashed" opacity="0.55" />
+
+              <!-- Track A Connectors -->
+              <path d="M 235 86 L 235 112" class="flow-edge" marker-end="url(#arr-base)" />
+              <path d="M 235 176 L 235 208" stroke="var(--status-img-ok)" stroke-width="2" fill="none" marker-end="url(#arr-ok)" />
+              <text x="245" y="196" font-size="12" font-weight="600" fill="var(--status-img-ok)">Approved</text>
+
+              <path d="M 235 266 L 235 296" class="flow-edge" marker-end="url(#arr-base)" />
+              <path d="M 235 362 L 235 392" class="flow-edge" marker-end="url(#arr-base)" />
+              <path d="M 235 454 L 235 484" class="flow-edge" marker-end="url(#arr-base)" />
+              <path d="M 235 542 L 235 566" class="flow-edge" marker-end="url(#arr-base)" />
+
+              <!-- Handoff to Image Track -->
+              <path d="M 410 513 L 496 513 L 496 144 L 513 144" class="flow-edge-dashed" marker-end="url(#arr-base)" />
+              <text x="462" y="134" font-size="12" fill="var(--ink-faint)">Batch serials</text>
+
+              <!-- Track B Connectors -->
+              <path d="M 555 166 L 534 166 L 534 222" stroke="var(--status-img-ok)" stroke-width="1.8" fill="none" marker-end="url(#arr-ok)" />
+              <text x="472" y="198" font-size="12" fill="var(--status-img-ok)">complete / extinct</text>
+
+              <path d="M 655 166 L 682 166 L 682 302 L 605 302 L 605 322" class="flow-edge" marker-end="url(#arr-base)" />
+              <text x="688" y="238" font-size="12" fill="var(--ink-muted)">pending</text>
+
+              <path d="M 605 380 L 605 412" class="flow-edge" marker-end="url(#arr-base)" />
+              <path d="M 605 470 L 605 502" class="flow-edge" marker-end="url(#arr-base)" />
+
+              <!-- Stage Nodes -->
+              <g id="fnode-stage0" class="flow-node is-active" tabindex="0" role="button" onclick="inspectStage('stage0')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectStage('stage0');}">
+                <rect x="60" y="32" width="350" height="54" rx="8" class="node-box" />
+                <text x="235" y="55" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">0. Skill activation &amp; batch status check</text>
+                <text x="235" y="73" text-anchor="middle" font-size="12" fill="var(--ink-muted)">bird-data-pipeline · pipeline-status.js · master CSV</text>
+              </g>
+
+              <g id="fnode-gate1" class="flow-node" tabindex="0" role="button" onclick="inspectStage('gate1')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectStage('gate1');}">
+                <polygon points="235,114 365,145 235,176 105,145" class="node-box" />
+                <text x="235" y="149" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">User confirms batch?</text>
+              </g>
+
+              <g id="fnode-stage1" class="flow-node" tabindex="0" role="button" onclick="inspectStage('stage1')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectStage('stage1');}">
+                <rect x="60" y="210" width="350" height="56" rx="8" class="node-box" />
+                <text x="235" y="234" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">1. Zero-token Wikipedia archive &amp; taxonomy lock</text>
+                <text x="235" y="253" text-anchor="middle" font-size="12" fill="var(--ink-muted)">archive-wikipedia.js (strips refs/galleries) + ebird.csv</text>
+              </g>
+
+              <g id="fnode-stage2" class="flow-node" tabindex="0" role="button" onclick="inspectStage('stage2')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectStage('stage2');}">
+                <rect x="60" y="298" width="350" height="64" rx="8" class="node-box" />
+                <text x="235" y="321" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">2. Two-agent schema-locked workflow</text>
+                <text x="235" y="339" text-anchor="middle" font-size="12" fill="var(--ink-muted)">Agent 1: Hydrogen (flash, serial) → Agent 2: Neon (pro)</text>
+                <text x="235" y="355" text-anchor="middle" font-size="12" font-weight="500" fill="var(--accent)">Locked to BIRD_OBJECT_SCHEMA (closed enums)</text>
+              </g>
+
+              <g id="fnode-stage3" class="flow-node" tabindex="0" role="button" onclick="inspectStage('stage3')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectStage('stage3');}">
+                <rect x="60" y="394" width="350" height="60" rx="8" class="node-box" />
+                <text x="235" y="419" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">3. Joi validation &amp; verification log</text>
+                <text x="235" y="438" text-anchor="middle" font-size="12" fill="var(--ink-muted)">birdBatchSchema.js · verification_log.csv · LEDGER</text>
+              </g>
+
+              <g id="fnode-stage4" class="flow-node" tabindex="0" role="button" onclick="inspectStage('stage4')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectStage('stage4');}">
+                <rect x="60" y="486" width="350" height="56" rx="8" class="node-box" />
+                <text x="235" y="510" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">4. Drift-safe MongoDB upsert &amp; eBird verify</text>
+                <text x="235" y="529" text-anchor="middle" font-size="12" fill="var(--ink-muted)">upsert-birds-v2.js (stamps fb-pipeline-v3.0) · verify-birds</text>
+              </g>
+
+              <g id="fnode-stage5" class="flow-node" tabindex="0" role="button" onclick="inspectStage('stage5')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectStage('stage5');}">
+                <rect x="95" y="568" width="280" height="42" rx="21" class="node-box" />
+                <text x="235" y="593" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">5. Optional zero-retention local dump</text>
+              </g>
+
+              <g id="fnode-imggate" class="flow-node" tabindex="0" role="button" onclick="inspectStage('imggate')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectStage('imggate');}">
+                <polygon points="605,112 695,144 605,176 515,144" class="node-box" />
+                <text x="605" y="148" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">imageStatus?</text>
+              </g>
+
+              <g id="fnode-imgskip" class="flow-node" tabindex="0" role="button" onclick="inspectStage('imgskip')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectStage('imgskip');}">
+                <rect x="470" y="224" width="180" height="52" rx="26" class="node-box" />
+                <text x="560" y="247" text-anchor="middle" font-size="12" font-weight="600" fill="var(--status-img-ok)">Instant 0 ms skip</text>
+                <text x="560" y="264" text-anchor="middle" font-size="12" fill="var(--ink-muted)">597 done + 3 extinct</text>
+              </g>
+
+              <g id="fnode-imgcollect" class="flow-node" tabindex="0" role="button" onclick="inspectStage('imgcollect')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectStage('imgcollect');}">
+                <rect x="480" y="324" width="250" height="56" rx="8" class="node-box" />
+                <text x="605" y="348" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">B1. birdsImgCollector</text>
+                <text x="605" y="366" text-anchor="middle" font-size="12" fill="var(--ink-muted)">Saves ebirdSlug + meta.images</text>
+              </g>
+
+              <g id="fnode-imgbench" class="flow-node" tabindex="0" role="button" onclick="inspectStage('imgbench')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectStage('imgbench');}">
+                <rect x="480" y="414" width="250" height="56" rx="8" class="node-box" />
+                <text x="605" y="438" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">B2. imagebench-cli compress</text>
+                <text x="605" y="456" text-anchor="middle" font-size="12" fill="var(--ink-muted)">mozjpeg 4.1.5 · remove-all EXIF</text>
+              </g>
+
+              <g id="fnode-imgcdn" class="flow-node" tabindex="0" role="button" onclick="inspectStage('imgcdn')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectStage('imgcdn');}">
+                <rect x="480" y="504" width="250" height="56" rx="8" class="node-box" />
+                <text x="605" y="528" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">B3. birdImages CDN delivery</text>
+                <text x="605" y="546" text-anchor="middle" font-size="12" fill="var(--ink-muted)">GitHub Pages / offline Vite proxy</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <aside class="inspector-card" aria-live="polite">
+          <div class="inspector-head">
+            <strong style="font-size: 0.92rem;">Stage inspector</strong>
+            <span id="insp-badge" class="serial-badge">Stage 0</span>
+          </div>
+          <div id="insp-body" class="inspector-body"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PANEL 3: MODEL ECONOMICS & BATCH SIMULATOR                -->
+    <!-- ========================================================= -->
+    <section id="panel-cost" role="tabpanel" aria-labelledby="tabbtn-cost" class="tab-panel stack-lg">
+      <article class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2 class="section-heading">Model pairing &amp; batch cost simulator</h2>
+            <p class="section-sub">Stripping Wikipedia noise in Node.js lets Gemini 4 Hydrogen draft serially while Gemini 4 Neon focuses on South Asian ornithological verification.</p>
+          </div>
+          <span class="sig-badge">~52% lower cost vs all-Carbon</span>
+        </div>
+
+        <div class="econ-grid">
+          <div>
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span><strong>Agent 1: Gemini 4 Hydrogen (<code>flash</code>)</strong> — Serial drafter</span>
+                <code>$1.50 in / $7.50 out per 1M</code>
+              </div>
+              <div class="bar-shell">
+                <div class="bar-fill" style="width: 37.5%; background: var(--status-v3);"></div>
+              </div>
+            </div>
+
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span><strong>Agent 2: Gemini 4 Neon (<code>pro</code>)</strong> — Ornithology verifier</span>
+                <code>$3.00 in / $15.00 out per 1M</code>
+              </div>
+              <div class="bar-shell">
+                <div class="bar-fill" style="width: 75%; background: var(--status-v2);"></div>
+              </div>
+            </div>
+
+            <div class="bar-row">
+              <div class="bar-meta" style="color: var(--ink-muted);">
+                <span>Baseline: Gemini 4 Carbon (escalation only, &lt;5% disputed splits)</span>
+                <code>$4.00 in / $20.00 out per 1M</code>
+              </div>
+              <div class="bar-shell">
+                <div class="bar-fill" style="width: 100%; background: var(--status-v1);"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sim-box">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px;">
+              <label for="batch-slider" style="font-weight: 600; font-size: 0.9rem;">Simulate remaining batches</label>
+              <span id="sim-count" class="serial-badge">128 batches (1,280 spp)</span>
+            </div>
+            <input id="batch-slider" class="sim-slider" type="range" min="1" max="128" value="128" oninput="updateCostSim()" />
+
+            <div class="ledger-list">
+              <div class="ledger-row">
+                <span style="color: var(--ink-muted);">Observed volume (~282k tokens / batch)</span>
+                <span id="sim-tokens" class="ledger-count">36.1M tokens</span>
+              </div>
+              <div class="ledger-row">
+                <span style="color: var(--ink-muted);">All-Carbon equivalent API cost</span>
+                <span id="sim-carbon" class="ledger-count">$181.76</span>
+              </div>
+              <div class="ledger-row">
+                <span><strong>Hydrogen + Neon pipeline cost</strong></span>
+                <span id="sim-hybrid" class="ledger-count" style="color: var(--status-img-ok); font-weight: 600;">$87.04</span>
+              </div>
+              <div class="ledger-row" style="border-bottom: none;">
+                <span><strong>Estimated quota / API savings</strong></span>
+                <span id="sim-saved" class="ledger-count" style="color: var(--accent); font-weight: 600;">$94.72 saved</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PANEL 4: SERIAL DRIFT & ORNITHOLOGY SCHEMA GUARDS         -->
+    <!-- ========================================================= -->
+    <section id="panel-guards" role="tabpanel" aria-labelledby="tabbtn-guards" class="tab-panel stack-lg">
+      <div class="two-col">
+        <article class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2 class="section-heading">Wikipedia serial-drift protection (1,205 shifted rows)</h2>
+              <p class="section-sub">Live Wikipedia inserted <em>Barnacle goose</em> at row 4, shifting downstream birds. Taxon-first matching preserves #0001–0600 and appends new species starting at #0601.</p>
+            </div>
+          </div>
+
+          <div class="svg-scroll">
+            <svg width="520" height="236" viewBox="0 0 520 236" style="width: 100%; height: auto; display: block; background: var(--surface-inset); border: 1px solid var(--border); border-radius: 8px; padding: 6px;" role="img" aria-label="Serial drift reconciliation between live Wikipedia and FeatherBase">
+              <defs>
+                <marker id="arr-drift" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--input-border)" />
+                </marker>
+                <marker id="arr-append" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--status-img-ok)" />
+                </marker>
+              </defs>
+
+              <text x="16" y="22" font-size="12" font-weight="600" fill="var(--ink)">Live Wikipedia row (wiki_list_index)</text>
+              <text x="304" y="22" font-size="12" font-weight="600" fill="var(--ink)">FeatherBase catalog (locked #0001–0600)</text>
+
+              <rect x="16" y="34" width="202" height="32" rx="5" fill="var(--surface)" stroke="var(--border)" />
+              <text x="26" y="54" font-size="12" fill="var(--ink)">Row 3 · Red-breasted goose</text>
+
+              <rect x="16" y="76" width="202" height="32" rx="5" fill="var(--surface)" stroke="var(--status-img-na)" stroke-width="2" />
+              <text x="26" y="96" font-size="12" font-weight="600" fill="var(--ink)">Row 4 · Barnacle goose (new)</text>
+
+              <rect x="16" y="118" width="202" height="32" rx="5" fill="var(--surface)" stroke="var(--border)" />
+              <text x="26" y="138" font-size="12" fill="var(--ink)">Row 5 · Bar-headed goose</text>
+
+              <rect x="16" y="160" width="202" height="32" rx="5" fill="var(--surface)" stroke="var(--border)" />
+              <text x="26" y="180" font-size="12" fill="var(--ink)">Row 6 · Greylag goose</text>
+
+              <rect x="304" y="34" width="202" height="32" rx="5" fill="var(--surface)" stroke="var(--border)" />
+              <text x="314" y="54" font-size="12" fill="var(--ink)">0003 · Red-breasted goose</text>
+
+              <rect x="304" y="76" width="202" height="32" rx="5" fill="var(--surface)" stroke="var(--border)" />
+              <text x="314" y="96" font-size="12" fill="var(--ink)">0004 · Bar-headed goose</text>
+
+              <rect x="304" y="118" width="202" height="32" rx="5" fill="var(--surface)" stroke="var(--border)" />
+              <text x="314" y="138" font-size="12" fill="var(--ink)">0005 · Greylag goose</text>
+
+              <rect x="304" y="178" width="202" height="36" rx="5" fill="var(--surface)" stroke="var(--status-img-ok)" stroke-width="2" />
+              <text x="314" y="200" font-size="12" font-weight="600" fill="var(--status-img-ok)">0601 · Barnacle goose (appended)</text>
+
+              <path d="M 218 50 L 299 50" class="flow-edge" marker-end="url(#arr-drift)" />
+              <path d="M 218 134 L 299 92" class="flow-edge" marker-end="url(#arr-drift)" />
+              <path d="M 218 176 L 299 134" class="flow-edge" marker-end="url(#arr-drift)" />
+              <path d="M 218 92 L 260 92 L 260 196 L 299 196" stroke="var(--status-img-ok)" stroke-width="2" fill="none" marker-end="url(#arr-append)" />
+            </svg>
+          </div>
+        </article>
+
+        <article class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2 class="section-heading">PhD ornithology schema &amp; provenance</h2>
+              <p class="section-sub">Closed enums enforced identically in <code>run_species_batch.py</code>, Joi, Mongoose, and Vue.</p>
+            </div>
+          </div>
+
+          <div class="rule-block">
+            <strong>IUCN Red List (9 closed codes)</strong>
+            <div style="margin-top: 4px; color: var(--ink-muted); font-family: var(--font-mono); font-size: 0.79rem;">
+              LC · NT · VU · EN · CR · EW · EX · DD (Data Deficient) · NE (Not Evaluated splits)
+            </div>
+          </div>
+
+          <div class="rule-block">
+            <strong>Orthogonal movement vs India seasonality</strong>
+            <div style="margin-top: 4px; color: var(--ink-muted);">
+              <strong>Migration:</strong> <code>resident</code>, <code>local migrant</code>, <code>altitudinal migrant</code>, <code>partial migrant</code>, <code>winter/summer/passage</code>, <code>pelagic</code>, <code>vagrant</code><br />
+              <strong>Seasonality:</strong> adds <code>year-round</code>, <code>monsoon visitor</code>, <code>pelagic visitor</code>, <code>extirpated</code>
+            </div>
+          </div>
+
+          <div class="rule-block">
+            <strong>Deterministic body-length size scale (tail streamers excluded)</strong>
+            <div style="margin-top: 4px; color: var(--ink-muted); font-family: var(--font-mono); font-size: 0.79rem;">
+              &lt;15 cm tiny · 15–25 cm small · 26–50 cm medium · 51–85 cm large · &gt;85 cm very large
+            </div>
+          </div>
+
+          <div class="rule-block">
+            <strong>MongoDB document provenance signature</strong>
+            <pre class="code-pre">"pipelineVersion": "fb-pipeline-v3.0",
+"ebirdSlug": "fuwduc",
+"verification": {
+  "scientificName": { "verified": true, "date": "2026-12-31", "source": "eBird" },
+  "ornithology": {
+    "pipelineVersion": "fb-pipeline-v3.0",
+    "status": "verified",
+    "draftModel": "Gemini 4 Hydrogen (flash)",
+    "verifierModel": "Gemini 4 Neon (pro)"
+  }
+}</pre>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <noscript>
+    <div class="container" style="padding-bottom: 32px; color: var(--ink-muted);">
+      Interactive batch selection and simulator controls require JavaScript.
+    </div>
+  </noscript>
+
+  <script>
+    // ── Theme Switcher (Paper / Forest / Midnight) ──
+    const THEMES = ['light', 'dark', 'midnight'];
+    function setTheme(theme) {
+      if (!THEMES.includes(theme)) return;
+      document.documentElement.setAttribute('data-theme', theme);
+      THEMES.forEach((t) => {
+        const btn = document.getElementById('theme-' + t);
+        if (btn) btn.setAttribute('aria-pressed', String(t === theme));
+      });
+      try {
+        localStorage.setItem('fb-pipeline-doc-theme', theme);
+      } catch (_) {}
+    }
+
+    (function initTheme() {
+      let saved = null;
+      try {
+        saved = localStorage.getItem('fb-pipeline-doc-theme');
+      } catch (_) {}
+      if (saved && THEMES.includes(saved)) {
+        setTheme(saved);
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        setTheme('dark');
+      }
+    })();
+
+    // ── Accessible Tabs with Arrow Key Navigation ──
+    const TAB_IDS = ['progress', 'flow', 'cost', 'guards'];
+    function activateTab(id, moveFocus) {
+      TAB_IDS.forEach((t) => {
+        const btn = document.getElementById('tabbtn-' + t);
+        const panel = document.getElementById('panel-' + t);
+        const active = t === id;
+        if (btn) {
+          btn.setAttribute('aria-selected', String(active));
+          btn.tabIndex = active ? 0 : -1;
+          if (active && moveFocus) btn.focus();
+        }
+        if (panel) {
+          panel.classList.toggle('is-active', active);
+        }
+      });
+    }
+
+    document.querySelector('[role="tablist"]').addEventListener('keydown', (e) => {
+      const currentIdx = TAB_IDS.findIndex((t) => document.getElementById('tabbtn-' + t).getAttribute('aria-selected') === 'true');
+      if (currentIdx === -1) return;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        activateTab(TAB_IDS[(currentIdx + 1) % TAB_IDS.length], true);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        activateTab(TAB_IDS[(currentIdx - 1 + TAB_IDS.length) % TAB_IDS.length], true);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        activateTab(TAB_IDS[0], true);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        activateTab(TAB_IDS[TAB_IDS.length - 1], true);
+      }
+    });
+
+    // ── Hover Tooltip ──
+    const tipEl = document.getElementById('hover-tip');
+    function showTip(e, text) {
+      tipEl.textContent = text;
+      tipEl.style.display = 'block';
+      const x = Math.min(e.clientX + 14, window.innerWidth - 332);
+      const y = Math.min(e.clientY + 14, window.innerHeight - 72);
+      tipEl.style.left = Math.max(8, x) + 'px';
+      tipEl.style.top = Math.max(8, y) + 'px';
+    }
+    function hideTip() {
+      tipEl.style.display = 'none';
+    }
+    window.addEventListener('scroll', hideTip, { passive: true });
+
+    // ── Copy Command Helper ──
+    function copyText(btn, text) {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(text).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(() => { btn.textContent = orig; }, 1300);
+      }).catch(() => {});
+    }
+
+    // ── 140-Batch Catalog Matrix (#0001 -> #1394) ──
+    let matrixMode = 'split';
+    let selectedBatch = 1;
+
+    function pad4(n) {
+      return String(n).padStart(4, '0');
+    }
+
+    function getBatchInfo(batchNo) {
+      const start = (batchNo - 1) * 10 + 1;
+      const end = Math.min(batchNo * 10, 1394);
+      const count = end - start + 1;
+
+      let dataStatus = 'Pending new generation (0/' + count + ' generated)';
+      let dataColor = 'var(--status-pending)';
+      let isLight = true;
+      let note = 'New Wikipedia species appended safely above #0600.';
+
+      if (batchNo === 1) {
+        dataStatus = 'v3 verified — 10/10 stamped fb-pipeline-v3.0 (data/birdsV2/1.json)';
+        dataColor = 'var(--status-v3)';
+        isLight = false;
+        note = 'Includes Fulvous whistling duck (#0001) & Lesser whistling duck (#0002); 5 legacy defects fixed by Agent 2.';
+      } else if (batchNo === 61) {
+        dataStatus = 'Pilot half-batch — 5/10 v3 verified (#0601–0605), #0606–0610 pending';
+        dataColor = 'var(--status-v3)';
+        isLight = false;
+        note = 'Includes Barnacle goose (#0601) through Baikal teal (#0605) pilot records.';
+      } else if (batchNo >= 41 && batchNo <= 50) {
+        dataStatus = 'April v2 enriched — 10/10 legacy-v2-2026.04 (eligible for v3 re-audit)';
+        dataColor = 'var(--status-v2)';
+        isLight = false;
+        note = 'Previously enriched in April 2026; can be re-audited later with --track reverify-legacy.';
+      } else if (batchNo >= 2 && batchNo <= 60) {
+        dataStatus = 'v1 baseline in MongoDB — 10/10 awaiting v3 enrichment';
+        dataColor = 'var(--status-v1)';
+        isLight = false;
+        note = batchNo === 2
+          ? 'Recommended next local enrichment batch (#0011–0020 -> data/birdsV2/2.json).'
+          : 'Existing v1 MongoDB records with locked serials.';
+      }
+
+      let imgStatus = 'Pending image collection (0/' + count + ' imaged)';
+      let imgColor = 'var(--status-pending)';
+
+      if (batchNo === 4) {
+        imgStatus = 'Resolved — 9 in birdImages CDN + 1 extinct (#0033 Pink-headed duck)';
+        imgColor = 'var(--status-img-na)';
+        note = 'Contains #0033 Pink-headed duck (Rhodonessa caryophyllacea), marked no_images_available.';
+      } else if (batchNo === 7) {
+        imgStatus = 'Resolved — 8 in birdImages CDN + 2 unphotographed (#0064, #0065)';
+        imgColor = 'var(--status-img-na)';
+        note = 'Contains #0064 Manipur bush quail & #0065 Himalayan quail, marked no_images_available.';
+      } else if (batchNo <= 60) {
+        imgStatus = 'Complete — 10/10 optimised in birdImages CDN (0 ms auto-skip)';
+        imgColor = 'var(--status-img-ok)';
+      }
+
+      const cmd = 'pnpm pipeline:status --serials "' + start + '-' + end + '"';
+      return { batchNo, start, end, count, dataStatus, dataColor, imgStatus, imgColor, isLight, note, cmd };
+    }
+
+    function renderMatrix() {
+      const grid = document.getElementById('batch-matrix');
+      grid.innerHTML = '';
+
+      for (let b = 1; b <= 140; b += 1) {
+        const info = getBatchInfo(b);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const lightCell = (matrixMode === 'data' && info.isLight)
+          || (matrixMode === 'img' && b > 60)
+          || (matrixMode === 'split' && b > 61);
+        btn.className = 'batch-cell'
+          + (b === selectedBatch ? ' is-selected' : '')
+          + (lightCell ? ' is-light-cell' : '');
+        btn.setAttribute('aria-label', 'Batch ' + b + ', serials ' + pad4(info.start) + ' to ' + pad4(info.end));
+
+        const tip = 'Batch ' + String(b).padStart(2, '0') + ' (' + pad4(info.start) + '–' + pad4(info.end) + ') · Data: ' + info.dataStatus + ' · Images: ' + info.imgStatus;
+        btn.onmousemove = (e) => showTip(e, tip);
+        btn.onmouseleave = hideTip;
+        btn.onclick = () => {
+          hideTip();
+          selectedBatch = b;
+          renderMatrix();
+          renderDrawer(info);
+        };
+
+        const labelSpan = '<span class="batch-num">' + String(b).padStart(2, '0') + '</span>';
+        if (matrixMode === 'data') {
+          btn.style.background = info.dataColor;
+          btn.innerHTML = labelSpan;
+        } else if (matrixMode === 'img') {
+          btn.style.background = info.imgColor;
+          btn.innerHTML = labelSpan;
+        } else {
+          btn.innerHTML =
+            '<span class="batch-band" style="height:50%;background:' + info.dataColor + ';"></span>' +
+            '<span class="batch-band" style="height:50%;background:' + info.imgColor + ';border-top:1px solid rgba(0,0,0,0.16);"></span>' +
+            labelSpan;
+        }
+        grid.appendChild(btn);
+      }
+      renderDrawer(getBatchInfo(selectedBatch));
+    }
+
+    function renderDrawer(info) {
+      const drawer = document.getElementById('batch-drawer');
+      drawer.innerHTML =
+        '<div style="min-width:0;flex:1 1 360px;">' +
+          '<div class="drawer-title">' +
+            '<span>Batch ' + String(info.batchNo).padStart(2, '0') + '</span>' +
+            '<span class="serial-badge">' + pad4(info.start) + ' – ' + pad4(info.end) + '</span>' +
+          '</div>' +
+          '<div class="drawer-meta">' +
+            '<strong style="color:var(--ink);">Data:</strong> ' + info.dataStatus + '<br />' +
+            '<strong style="color:var(--ink);">Images:</strong> ' + info.imgStatus + '<br />' +
+            '<span>' + info.note + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cmd-box">' +
+          '<code>' + info.cmd + '</code>' +
+          '<button type="button" class="copy-btn" data-cmd="' + info.cmd.replace(/"/g, '&quot;') + '" onclick="copyText(this, this.dataset.cmd)">Copy</button>' +
+        '</div>';
+    }
+
+    function setMatrixMode(mode) {
+      matrixMode = mode;
+      ['split', 'data', 'img'].forEach((m) => {
+        const el = document.getElementById('mode-' + m);
+        if (el) el.classList.toggle('is-active', m === mode);
+      });
+      renderMatrix();
+    }
+
+    // ── Stage Inspector (Tab 2) ──
+    const STAGE_DATA = {
+      stage0: {
+        badge: 'Stage 0',
+        title: 'Skill activation & batch status check',
+        cmd: 'pnpm pipeline:status --serials "11-20"',
+        files: 'Reads DataCollector/india_birds_master.csv, verification_log.csv, and PIPELINE_LEDGER.md',
+        engine: 'Workspace skill (bird-data-pipeline) — 0 subagent tokens',
+        guard: 'Checks pipelineSignature === "fb-pipeline-v3.0" and computes serialsNeedingImages before proposing any work.'
+      },
+      gate1: {
+        badge: 'Gate 1',
+        title: 'Human approval gate',
+        cmd: 'Pauses in chat with proposed 10–15 species table',
+        files: 'No files or MongoDB documents touched prior to approval',
+        engine: 'Developer review',
+        guard: 'Prevents unapproved LLM token spend or unexpected database writes.'
+      },
+      stage1: {
+        badge: 'Stage 1',
+        title: 'Zero-token Wikipedia archive & taxonomy lock',
+        cmd: 'pnpm pipeline:archive-wiki "11-20"',
+        files: 'Writes DataCollector/wiki_archive/<serial>-<species>.md + reads DataCollector/ebird.csv',
+        engine: 'Deterministic Node.js parser (0 LLM tokens)',
+        guard: 'Strips References, Cited texts, External links, Folklore, and <gallery> blocks; locks Order, Family, Common_grouping, and ebird_slug.'
+      },
+      stage2: {
+        badge: 'Stage 2',
+        title: 'Two-agent schema-locked workflow',
+        cmd: 'run_workflow(ScriptPath=".agents/skills/bird-data-pipeline/scripts/run_species_batch.py")',
+        files: 'Reads wiki_archive/*.md + prompts/* → writes data/birdsV2/<N>.json',
+        engine: 'Agent 1: Gemini 4 Hydrogen (flash) → Agent 2: Gemini 4 Neon (pro)',
+        guard: 'Both agents return structured output locked to BIRD_OBJECT_SCHEMA (additionalProperties: false, closed enums).'
+      },
+      stage3: {
+        badge: 'Stage 3',
+        title: 'Joi validation & verification audit log',
+        cmd: 'pnpm validate-batch "2" && node src/scripts/record-batch-verification.js data/birdsV2/2.json',
+        files: 'Updates DataCollector/verification_log.csv & PIPELINE_LEDGER.md',
+        engine: 'Deterministic Joi validator (birdBatchSchema.js)',
+        guard: 'Normalizes {min:null, max:null} to null (preventing "null g" UI rendering bugs) and logs model provenance.'
+      },
+      stage4: {
+        badge: 'Stage 4',
+        title: 'Drift-safe MongoDB upsert & eBird verify',
+        cmd: 'pnpm upsert-birds-v2 "2" && pnpm verify-birds "11-20"',
+        files: 'Updates MongoDB birds collection + DataCollector/logs/*.json',
+        engine: 'Mongoose repository',
+        guard: 'Matches strictly by scientificName or speciesCode; logs serial_conflict_skipped instead of overwriting an occupied serial.'
+      },
+      stage5: {
+        badge: 'Stage 5',
+        title: 'Zero-retention local snapshot',
+        cmd: 'pnpm db:dump --prompt-uri',
+        files: 'Writes gitignored data/local-dump/latest/{birds,meta,manifest}.json',
+        engine: 'sync-db-local skill & script',
+        guard: 'Mutes TTY echo during URI paste, zeroes URI variable after connect, and scrubs credentials from error messages.'
+      },
+      imggate: {
+        badge: 'Image Gate',
+        title: 'Conditional image status router',
+        cmd: 'Reads image_status in india_birds_master.csv & meta collection',
+        files: 'Checks ../birdImages/assets/images/optimised_birds/*.jpg',
+        engine: 'Deterministic file + metadata check',
+        guard: 'Only imageStatus === "pending" enters scraping; "complete" and "no_images_available" bypass immediately.'
+      },
+      imgskip: {
+        badge: '0 ms Skip',
+        title: 'Instant skip for existing & extinct species',
+        cmd: 'Default behavior (pass --force only to re-scrape)',
+        files: '0 network requests, 0 browser launches',
+        engine: 'shouldSkipBirdImageScrape()',
+        guard: 'Skips all 597 imaged species plus #0033 Pink-headed duck, #0064 Manipur bush quail, and #0065 Himalayan quail.'
+      },
+      imgcollect: {
+        badge: 'Track B1',
+        title: 'birdsImgCollector + ebirdSlug persistence',
+        cmd: 'cd ../birdsImgCollector && pnpm start <serials>',
+        files: 'Downloads raw JPEGs to images/ & updates MongoDB meta + birds.ebirdSlug',
+        engine: 'Offline ebird.csv lookup + downloader',
+        guard: 'Persists ebirdSlug, marks zero-media pages as no_images_available, and fails fast if Anubis PoW gate is served.'
+      },
+      imgbench: {
+        badge: 'Track B2',
+        title: 'ImageBench headless compression',
+        cmd: 'imagebench-cli compress ./images --output ../birdImages/.../optimised_birds --preset web --metadata remove-all --json',
+        files: 'Writes compressed JPEGs (~68 KB avg) preserving exact filenames',
+        engine: 'Native macOS Swift CLI (mozjpeg 4.1.5 + ExifTool 13.25)',
+        guard: 'Read-only source handling and complete EXIF/GPS metadata removal.'
+      },
+      imgcdn: {
+        badge: 'Track B3',
+        title: 'birdImages GitHub Pages CDN & delivery modes',
+        cmd: 'Served via sagnikb7.github.io/featherbase-images',
+        files: 'birdImages/assets/images/optimised_birds/*.jpg',
+        engine: 'VITE_IMG_DELIVERY_MODE (online | offline)',
+        guard: 'Online mode serves CDN (+ /v1.0/birds/image-proxy for Canvas share cards); offline mode proxies local /images/birds/.'
+      }
+    };
+
+    function inspectStage(key) {
+      document.querySelectorAll('.flow-node').forEach((n) => n.classList.remove('is-active'));
+      const activeNode = document.getElementById('fnode-' + key);
+      if (activeNode) activeNode.classList.add('is-active');
+
+      const s = STAGE_DATA[key];
+      document.getElementById('insp-badge').textContent = s.badge;
+      document.getElementById('insp-body').innerHTML =
+        '<div>' +
+          '<div class="field-label">Stage</div>' +
+          '<div style="font-weight:600;font-size:0.96rem;">' + s.title + '</div>' +
+        '</div>' +
+        '<div>' +
+          '<div class="field-label">Command / trigger</div>' +
+          '<div class="cmd-box" style="width:100%;justify-content:space-between;margin-top:4px;">' +
+            '<code>' + s.cmd + '</code>' +
+            '<button type="button" class="copy-btn" data-cmd="' + s.cmd.replace(/"/g, '&quot;') + '" onclick="copyText(this, this.dataset.cmd)">Copy</button>' +
+          '</div>' +
+        '</div>' +
+        '<div>' +
+          '<div class="field-label">Files &amp; collections</div>' +
+          '<div>' + s.files + '</div>' +
+        '</div>' +
+        '<div>' +
+          '<div class="field-label">Engine / model</div>' +
+          '<div style="font-weight:600;color:var(--accent);">' + s.engine + '</div>' +
+        '</div>' +
+        '<div class="guard-callout">' +
+          '<strong>Determinism &amp; safety guardrail</strong>' +
+          '<div style="margin-top:4px;color:var(--ink-muted);">' + s.guard + '</div>' +
+        '</div>';
+    }
+
+    // ── Cost Simulator (Tab 3) ──
+    function updateCostSim() {
+      const batches = Number(document.getElementById('batch-slider').value);
+      const spp = batches * 10;
+      const tokensM = (batches * 0.282).toFixed(1);
+      const carbon = (batches * 1.42).toFixed(2);
+      const hybrid = (batches * 0.68).toFixed(2);
+      const saved = (Number(carbon) - Number(hybrid)).toFixed(2);
+
+      document.getElementById('sim-count').textContent = batches + ' batch' + (batches === 1 ? '' : 'es') + ' (' + spp.toLocaleString() + ' spp)';
+      document.getElementById('sim-tokens').textContent = tokensM + 'M tokens';
+      document.getElementById('sim-carbon').textContent = '$' + carbon;
+      document.getElementById('sim-hybrid').textContent = '$' + hybrid;
+      document.getElementById('sim-saved').textContent = '$' + saved + ' saved';
+    }
+
+    renderMatrix();
+    inspectStage('stage0');
+    updateCostSim();
+  </script>
+</body>
+</html>

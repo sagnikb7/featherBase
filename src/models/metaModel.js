@@ -6,6 +6,12 @@ const NAME = 'meta';
 const schema = new mongoose.Schema(
   {
     serialNumber: { type: Number, min: 1 },
+    ebirdSlug: { type: String },
+    imageStatus: {
+      type: String,
+      enum: ['complete', 'no_images_available', 'pending'],
+    },
+    imageStatusReason: { type: String },
     images: [{ type: mongoose.Schema.Types.Mixed }],
   },
   {

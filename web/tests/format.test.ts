@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { formatBirdSize } from '../src/composables/format'
+import { getIucnStatusLabel } from '../src/composables/iucn'
 
 describe('formatBirdSize', () => {
   it.each(['Tiny', 'Small', 'Medium', 'Large', 'Very large'].map((label, index) => [label, index + 1] as const))('uses the catalog category %s for its scale position', (label, rank) => {
@@ -26,5 +27,14 @@ describe('formatBirdSize', () => {
   it('avoids assigning a scale position to unrecognized or missing categories', () => {
     expect(formatBirdSize('unknown', 30)).toMatchObject({ label: 'unknown', rank: 0, length: '30\u00A0cm' })
     expect(formatBirdSize(null)).toMatchObject({ label: '', rank: 0, length: '' })
+  })
+})
+
+describe('getIucnStatusLabel', () => {
+  it('maps standard, Data Deficient, and Not Evaluated IUCN codes to labels', () => {
+    expect(getIucnStatusLabel('LC')).toBe('Least Concern')
+    expect(getIucnStatusLabel('DD')).toBe('Data Deficient')
+    expect(getIucnStatusLabel('NE')).toBe('Not Evaluated')
+    expect(getIucnStatusLabel(null)).toBe('')
   })
 })

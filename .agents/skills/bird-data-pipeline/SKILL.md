@@ -1,0 +1,98 @@
+---
+name: bird-data-pipeline
+description: >-
+  Stateful, AI-orchestrated workflow for FeatherBase's Indian bird species data
+  and image pipeline. Activate whenever the user asks what batch is next, asks
+  to generate, enrich, verify, or import Indian bird species batches, or asks to
+  collect and compress bird images.
+---
+
+# FeatherBase Indian Bird Data & Image Pipeline
+
+This skill orchestrates the two-agent species generation/verification pipeline and conditional image collection while keeping full state across sessions via:
+- **Master catalog & image inventory**: [`DataCollector/india_birds_master.csv`](../../../DataCollector/india_birds_master.csv)
+- **Progress ledger**: [`DataCollector/PIPELINE_LEDGER.md`](../../../DataCollector/PIPELINE_LEDGER.md)
+- **Verification audit CSV**: [`DataCollector/verification_log.csv`](../../../DataCollector/verification_log.csv)
+- **Wikipedia Markdown archive**: `DataCollector/wiki_archive/<serial4>-<genus_species>.md`
+- **Architecture & schema reference**: [`docs/DATA_PIPELINE_WORKFLOW.md`](../../../docs/DATA_PIPELINE_WORKFLOW.md)
+
+## Golden Operational Rules
+
+1. **Always inspect state and wait for user approval before running a batch**:
+   - Run `pnpm pipeline:status --serials "1-10"` (when the user names a specific range), `pnpm pipeline:status --batch-size 12` (for new species `#606+`), `pnpm pipeline:status --track enrich --batch-size 10` (for v1→v2 `#11–400`, `#501–600`), or `pnpm pipeline:status --track reverify-legacy --batch-size 10` (to upgrade older `legacy-v2-2026.04` records to `fb-pipeline-v3.0`).
+   - Check `pipelineSignature` (`fb-pipeline-v3.0` means verified by our two-agent workflow; `legacy-v2-2026.04` / `legacy-v1-2024` means pre-pipeline data) and `imageStatus` (`complete`, `no_images_available`, or `pending`).
+   - Show the user `serialsNeedingTextPipeline` and `serialsNeedingImages` and **ask for confirmation** before executing.
+2. **Never overwrite existing species due to Wikipedia serial drift**:
+   - Catalog `serial_number`s `1`–`600` are locked to existing MongoDB records. Always match by `scientificName` / `ebird_slug` (`speciesCode`), never by raw Wikipedia table row index (`wiki_list_index`).
+3. **Never scrape images when `imageStatus` is `complete` or `no_images_available`**:
+   - `birdImages` already holds 2,377 compressed JPEGs (`597` species = `complete`), and extinct/historical species with zero live photos on eBird (e.g., Pink-headed Duck `#33`, Manipur Bush Quail `#64`, Himalayan Quail `#65`) carry `no_images_available`. Only pass `serialsNeedingImages` (`imageStatus === 'pending'`) to `birdsImgCollector` (which also enforces this skip check in code).
+4. **Never store or log MongoDB connection strings**:
+   - Database scripts read `MONGO_DB` from `.env` (`MONGO_URI` in `birdsImgCollector`). Never print, copy, or commit credentials.
+
+---
+
+## Step-by-Step Execution Procedure (After User Confirms Batch)
+
+### Phase 1 — Archive Clean Wikipedia Reference Markdown (0 LLM Tokens)
+
+```sh
+pnpm pipeline:archive-wiki "601-612"
+```
+
+Verify every species produced a clean `.md` file in `DataCollector/wiki_archive/` with `References`, `Cited texts`, `External links`, and `<gallery>` stripped.
+
+### Phase 2 — Run Two-Agent Schema-Locked Workflow (`run_workflow`)
+
+Invoke `run_workflow` with [`scripts/run_species_batch.py`](./scripts/run_species_batch.py):
+
+```json
+{
+  "ScriptPath": "/Users/sagnikbetal/Desktop/myProjects/featherBase/.agents/skills/bird-data-pipeline/scripts/run_species_batch.py",
+  "Description": "Draft and ornithology-verify bird species batch",
+  "Args": {
+    "serials": [606, 607, 608, 609, 610, 611, 612, 613, 614, 615],
+    "output_batch_file": "data/birdsV2/62.json",
+    "draft_model": "flash",
+    "verifier_model": "pro"
+  }
+}
+```
+
+- **Coordinator (Chat Session Model)**: Works cleanly on **Gemini 4 Hydrogen** or **Gemini 4 Neon** (Carbon is unnecessary for routine batches because sub-models are pinned explicitly in `Args`).
+- **Agent 1 (`draft_model="flash"` / Gemini 4 Hydrogen)** drafts records serially from the archived Wikipedia Markdown + locked `ebird.csv` taxonomy.
+- **Agent 2 (`verifier_model="pro"` / Gemini 4 Neon)** audits India-specific rarity, seasonality, hotspots, IUCN status, confusion species, and deterministic size buckets.
+- **Hard Schema Enforcement**: Both agents return through `finish` validated against a strict JSON Schema (`additionalProperties: false`, closed enums) so neither agent can invent enum values or extra fields.
+
+### Phase 3 — Deterministic Joi Validation & Drift-Safe Upsert
+
+1. **Offline dry-run gate (mandatory)**:
+   ```sh
+   node src/scripts/upsert-birds-v2.js "61" --dry-run
+   ```
+2. **Record verification CSV & update master status**:
+   ```sh
+   node src/scripts/record-batch-verification.js "data/birdsV2/61.json"
+   ```
+3. **Database upsert & eBird verification** *(only when user authorizes live DB write and `.env` `MONGO_DB` is configured)*:
+   ```sh
+   pnpm upsert-birds-v2 "61"
+   pnpm verify-birds "601-612"
+   ```
+4. Update [`DataCollector/PIPELINE_LEDGER.md`](../../../DataCollector/PIPELINE_LEDGER.md) with batch completion, token usage, and any `needs_review` flags.
+
+### Phase 4 — Conditional Image Collection & Compression (`has_images=false` Only)
+
+Filter the batch to serials where `has_images=false` in `DataCollector/india_birds_master.csv`, then:
+
+1. Collect images & store `ebirdSlug` + `meta.images` in MongoDB:
+   ```sh
+   cd /Users/sagnikbetal/Desktop/myProjects/birdsImgCollector && pnpm start 601-612
+   ```
+2. Compress with `imagebench-cli` into `birdImages`:
+   ```sh
+   /Users/sagnikbetal/Desktop/myProjects/imagebench/dist/ImageBench.app/Contents/MacOS/imagebench-cli compress \
+     /Users/sagnikbetal/Desktop/myProjects/birdsImgCollector/images \
+     --output /Users/sagnikbetal/Desktop/myProjects/birdImages/assets/images/optimised_birds \
+     --preset web --metadata remove-all --json
+   ```
+3. Re-run `pnpm pipeline:build-list --from-file ...` (or refresh image counts) and update `DataCollector/PIPELINE_LEDGER.md`.

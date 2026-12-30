@@ -29,6 +29,14 @@ const STATUS_META: Record<IUCNStatus, { label: string, explanation: string }> = 
     label: 'Least Concern',
     explanation: 'Least Concern (LC): Species is widespread and abundant. Not at risk of extinction in the near future.',
   },
+  DD: {
+    label: 'Data Deficient',
+    explanation: 'Data Deficient (DD): Inadequate information to make a direct or indirect assessment of extinction risk.',
+  },
+  NE: {
+    label: 'Not Evaluated',
+    explanation: 'Not Evaluated (NE): Taxon (often a recent taxonomic split) has not yet been evaluated against IUCN Red List criteria.',
+  },
 }
 
 export function getIucnStatusLabel(status: string | null) {

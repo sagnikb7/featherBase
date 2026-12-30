@@ -1,11 +1,11 @@
 # Bird data playbook
 
-FeatherBase uses model assistance to draft some species records. Give each claim the verification status supported by its source and review.
+FeatherBase uses model assistance to draft some species records. Give each claim the verification status supported by its source and review. For the automated two-agent Wikipedia + ornithology verification pipeline, master CSV catalog, and workspace skill, see [the data pipeline workflow](DATA_PIPELINE_WORKFLOW.md).
 
 ## Sources and review
 
 1. Collect names and facts from identified sources. Preserve the URL or dataset version and the claim each source supports.
-2. Draft records using [the original prompt](../DataCollector/prompt.txt) or [the enrichment prompt](../DataCollector/prompt_v2.txt). Record which prompt produced the batch.
+2. Draft and verify records using [the Stage 1 drafter prompt](../DataCollector/prompts/agent1_generate_master.md) and [the Stage 2 ornithology verifier prompt](../DataCollector/prompts/agent2_ornithology_verifier.md). Record the pipeline signature and models in `DataCollector/verification_log.csv`.
 3. Validate required fields, types, and ranges. Check scientific names, taxonomy, conservation status, distribution, and other consequential claims against relevant references before import. Record disputed or uncertain claims with their evidence.
 4. Preserve the distinction between source facts, normalized values, and generated summaries. Verification flags describe an observed review result with its date. Keep exact supported values and ranges.
 5. Keep reviewed inputs and import results available for audit. Follow [the operational rules](../AGENTS.md#operational-boundaries) before running database commands.
