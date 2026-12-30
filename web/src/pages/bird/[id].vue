@@ -42,7 +42,6 @@ function closeConservationDetails() {
 }
 
 onClickOutside(primaryBadges, closeConservationDetails)
-watch(isPhone, closeConservationDetails)
 
 const birdSize = computed(() => formatBirdSize(currentBird.value?.size, currentBird.value?.lengthCm, currentBird.value?.sizeRange))
 
@@ -265,39 +264,14 @@ void getBirdData(routeBirdId.value)
           </button>
           <div v-if="images.length > 1" class="carousel-controls" role="group" aria-label="Photo gallery">
             <button
-              class="carousel-arrow"
+              v-for="(_, i) in images"
+              :key="i"
+              class="carousel-dot"
               type="button"
-              :aria-disabled="activeImage === 0"
-              aria-label="Previous photo"
-              @click="prevImage"
-            >
-              <span i-ph-caret-left aria-hidden="true" />
-            </button>
-            <select v-model="activeImage" class="carousel-picker" aria-label="Choose photo">
-              <option v-for="(_, i) in images" :key="i" :value="i">
-                {{ i + 1 }} of {{ images.length }}
-              </option>
-            </select>
-            <button
-              class="carousel-arrow"
-              type="button"
-              :aria-disabled="activeImage === images.length - 1"
-              aria-label="Next photo"
-              @click="nextImage"
-            >
-              <span i-ph-caret-right aria-hidden="true" />
-            </button>
-            <div class="carousel-dots">
-              <button
-                v-for="(_, i) in images"
-                :key="i"
-                class="carousel-dot"
-                type="button"
-                :aria-label="`Photo ${i + 1} of ${images.length}`"
-                :aria-pressed="activeImage === i"
-                @click="activeImage = i"
-              />
-            </div>
+              :aria-label="`Photo ${i + 1} of ${images.length}`"
+              :aria-pressed="activeImage === i"
+              @click="activeImage = i"
+            />
             <span class="sr-only" aria-live="polite">Photo {{ activeImage + 1 }} of {{ images.length }}</span>
           </div>
           <button
@@ -321,7 +295,7 @@ void getBirdData(routeBirdId.value)
 
       <div class="bird-detail-intro">
         <div class="bird-identity">
-          <SerialBadge class="bird-serial--mobile" :serial="currentBird.serialNumber" />
+          <SerialBadge class="bird-identity-serial" :serial="currentBird.serialNumber" />
           <div class="bird-identity-names">
             <h1 class="bird-name">
               {{ currentBird.name }}
@@ -330,6 +304,17 @@ void getBirdData(routeBirdId.value)
               {{ currentBird.scientificName }}
             </p>
           </div>
+          <button
+            class="bird-share-cta"
+            type="button"
+            :disabled="sharing"
+            :aria-label="sharing ? 'Creating bird card' : 'Share bird card'"
+            title="Share bird card"
+            @click="share"
+          >
+            <span v-if="sharing" i-ph-hourglass-simple class="bird-share-cta-icon" aria-hidden="true" />
+            <span v-else i-ph-export-bold class="bird-share-cta-icon" aria-hidden="true" />
+          </button>
         </div>
 
         <div class="bird-badges">
@@ -343,23 +328,20 @@ void getBirdData(routeBirdId.value)
               <span class="bird-badge-group-name">{{ currentBird.commonGroup }}</span>
               <span i-ph-caret-right class="group-pill-arrow" />
             </button>
-            <component
-              :is="isPhone ? 'button' : 'span'"
+            <button
               v-if="iucnStatus"
-              :type="isPhone ? 'button' : undefined"
-              :title="isPhone ? undefined : iucnStatusExplanation"
-              :aria-label="isPhone ? `Conservation status: ${iucnStatusLabel || iucnStatus}` : undefined"
-              :aria-expanded="isPhone ? conservationOpen : undefined"
-              :aria-controls="isPhone ? 'conservation-details' : undefined"
-              :aria-describedby="isPhone && conservationOpen ? 'conservation-details' : undefined"
+              type="button"
+              :aria-label="`Conservation status: ${iucnStatusLabel || iucnStatus}`"
+              :aria-expanded="conservationOpen"
+              aria-controls="conservation-details"
+              :aria-describedby="conservationOpen ? 'conservation-details' : undefined"
               class="iucn-chip"
               :class="iucnChipClass"
-              @click="isPhone && (conservationOpen = !conservationOpen)"
+              @click="conservationOpen = !conservationOpen"
             >
               <span class="iucn-dot" aria-hidden="true" />
               <span class="iucn-code">{{ iucnStatus }}</span>
-              <span v-if="!isPhone" class="iucn-label">{{ iucnStatusLabel }}</span>
-            </component>
+            </button>
             <span
               v-if="rarity"
               class="rarity-chip"
@@ -372,7 +354,7 @@ void getBirdData(routeBirdId.value)
               <span i-ph-star-fill class="rarity-star" aria-hidden="true" />
               {{ rarity.label }}
             </span>
-            <p v-if="isPhone && iucnStatus" v-show="conservationOpen" id="conservation-details" class="conservation-details">
+            <p v-if="iucnStatus" v-show="conservationOpen" id="conservation-details" class="conservation-details">
               {{ iucnStatusExplanation }}
             </p>
           </div>
@@ -385,18 +367,6 @@ void getBirdData(routeBirdId.value)
             Unverified
           </span>
         </div>
-
-        <button
-          class="bird-share-cta"
-          :class="{ 'bird-share-cta--loading': sharing }"
-          :disabled="sharing"
-          :aria-label="sharing ? 'Creating bird card' : 'Share bird card'"
-          @click="share"
-        >
-          <span i-ph-export-bold class="bird-share-cta-icon" aria-hidden="true" />
-          <span class="bird-share-label">{{ sharing ? 'Creating card…' : 'Share Bird Card' }}</span>
-          <div i-ph-arrow-right class="bird-share-cta-arrow" />
-        </button>
 
         <p class="detail-callout">
           {{ currentBird.identification }}
@@ -412,7 +382,6 @@ void getBirdData(routeBirdId.value)
             <div i-ph-caret-left />
             <span>Prev</span>
           </button>
-          <SerialBadge :serial="currentBird.serialNumber" />
           <button
             class="bird-nav-btn"
             :disabled="changingSpecies || nextStatus === 'end'"

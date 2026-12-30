@@ -75,7 +75,7 @@ Rotate short placeholder hints at all widths for names, catalog numbers, scienti
 ### 3.4 Detail Page — Image
 
 - Image tags: 10px → 11px, padding `3px 10px` → `4px 12px`
-- Photo tags show spaces in place of metadata underscores. Phone galleries use a 4:3 frame with `--radius-lg` on the lower corners. Fit the entire photo on every screen so off-center beaks, tails, and wings remain visible. On short phones, shrink the frame in both dimensions. Keep the frame independent of leftover viewport height so tall screens cannot force a crop. Center the photo dots between the species controls, keep photo swipes horizontal, and preserve vertical scrolling.
+- Photo tags show spaces in place of metadata underscores. Phone galleries use a 4:3 frame with `--radius-lg` on the lower corners. Fit the entire photo on every screen so off-center beaks, tails, and wings remain visible. On short phones, shrink the frame in both dimensions. Keep the frame independent of leftover viewport height so tall screens cannot force a crop. Center one selectable dot per photo below the gallery at every width. Use a wider marker for the selected photo and label each target with its position. On phones, flank the dots with the species controls, keep photo swipes horizontal, and preserve vertical scrolling.
 
 ### 3.5 Detail Page — Intro Panel
 
@@ -85,7 +85,7 @@ Rotate short placeholder hints at all widths for names, catalog numbers, scienti
 | Scientific name weight | 300 | 400 |
 | Serial number size | `--text-sm` | `--text-base` |
 
-On phones, keep the photo controls 8px from the identity block. Use any space left after sizing the photo to separate identification, measurements, and Diet. Diet closes the first viewport above the tabs, and Habitat & Range starts below the fold. The overview can grow and scroll when a short viewport or longer entry needs more room. Give the catalog badge and Phosphor share button 48px side columns and a fixed 52px height. Align both to the top of the name block so only the center column grows when a name wraps. Keep the scientific name at roughly half the common name’s size. Give the share button an accessible “Share bird card” label. Wider layouts keep Diet next to Habitat & Range and use labeled Previous and Next buttons.
+On phones, keep the photo controls 8px from the identity block. Use any space left after sizing the photo to separate identification, measurements, and Diet. Diet closes the first viewport above the tabs, and Habitat & Range starts below the fold. The overview can grow and scroll when a short viewport or longer entry needs more room. At all widths, flank the species names with the catalog badge and an icon-only Phosphor share button in 48px side columns and 52px minimum height. Align both to the top of the name block so only the center column grows when a name wraps. Keep the scientific name at roughly half the common name’s size. Give the share button an accessible “Share bird card” label. Wider layouts keep Diet next to Habitat & Range and use labeled Previous and Next buttons.
 
 On phones, place the species arrows and their catalog numbers on either side of the photo controls. Disable the corresponding arrow at each catalog boundary. Keep the current species visible during loading and failures, and show navigation feedback beside the controls.
 
@@ -127,7 +127,7 @@ Use text-only headings for Diet and Habitat & Range and text-only labels for the
 
 ### 3.7 Primary navigation
 
-`SiteNav.vue` renders Birds and Settings once. At 1024px and above, a 64px sticky top bar holds the brand at the left gutter and a bold Phosphor ellipsis at the right gutter. The button uses the input surface and the contrast-checked input border. The dropdown aligns to that gutter and closes on selection, Escape, or leaving it. Below 1024px, the same links stay in a fixed bottom bar that accounts for the safe area. Species pages keep the Birds section highlighted.
+`SiteNav.vue` renders Birds and Settings once. At 1024px and above, a 56px sticky top bar holds the brand at the left gutter and a bold Phosphor ellipsis at the right gutter. The button uses the input surface and the contrast-checked input border. The dropdown aligns to that gutter and closes on selection, Escape, or leaving it. Below 1024px, the same links stay in a fixed bottom bar that accounts for the safe area. Species pages keep the Birds section highlighted.
 
 On phones, place each icon beside its label in a 46px bar. Tuck the tabs away when scrolling down and restore them on upward scroll, at the page edges, or when they receive keyboard focus.
 
@@ -149,7 +149,7 @@ The copyright footer follows the Settings content and sits at the bottom of shor
 
 Use a dot and supporting ink for conservation. Rarity uses a tinted badge and a star with the color for its tier. Common uses sage, Uncommon blue, Rare violet, Very Rare copper, and Legendary gold. Keep the text label so rarity remains clear without color.
 
-On phones, keep category, conservation code, and rarity on one line with an 8px gap and 28px minimum badge height. Ellipsize a long category name visually while keeping its full accessible label. Show only the conservation code in its badge and reveal the full category and explanation on tap. Extra badges such as Bird of the Day and Unverified can use a second line.
+Use 8px gaps and a 28px minimum badge height. On phones, keep category, conservation code, and rarity on one line. Ellipsize a long category name visually while keeping its full accessible label. At all widths, show the conservation code and reveal its full explanation when the badge is activated. Extra badges such as Bird of the Day and Unverified can use a second line.
 
 Leave 20px between the badge area and the identification paragraph, or 16px on short phone screens.
 
@@ -163,7 +163,7 @@ Home and Settings use a centered single column up to 720px below the desktop bre
 
 ### Detail mode
 
-Above 768px, the species page uses fluid side gutters and puts the gallery beside the identification. The gallery scales with the viewport, and the introduction can grow with its contents. Habitat and diet sit below in the same grid and the page scrolls as a whole. At 768px and below, the page stacks the gallery, intro, and facts panels. Phone layouts keep the rounded image and intro separate.
+Above 768px, the species page uses fluid side gutters and puts the gallery beside the identification. The gallery scales with the viewport, and the introduction can grow with its contents. Habitat and diet sit below in the same grid. From 1024px, use 16px vertical page and panel padding, 12px row gaps, and an uncropped gallery sized to roughly half the viewport height. Round all four corners of desktop photos with `--radius-lg` and let unused space around them show the page background. Keep 44px controls. Taller entries scroll as a whole. At 768px and below, the page stacks the gallery, intro, and facts panels. Phone layouts keep the rounded image and intro separate.
 
 ---
 

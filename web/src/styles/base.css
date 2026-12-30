@@ -304,7 +304,7 @@ html {
     gap: var(--space-2);
     transform: none;
     max-width: none;
-    height: 64px;
+    height: 56px;
     padding: 0 var(--desktop-gutter);
     background: var(--color-bg);
     backdrop-filter: none;

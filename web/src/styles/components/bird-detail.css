@@ -63,52 +63,30 @@
 /* ── Carousel controls ── */
 .carousel-controls {
   display: flex;
-  align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  padding-block: var(--space-1);
+  flex-wrap: wrap;
 }
 
-.carousel-arrow,
-.carousel-picker {
+.carousel-dot {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
   min-height: 44px;
-  border: 0;
   border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-text-muted);
   cursor: pointer;
 }
 
-.carousel-arrow {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  font-size: var(--text-base);
+.carousel-dot::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-text-faint);
 }
 
-.carousel-picker {
-  padding-inline: var(--space-2);
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
-}
-
-@media (hover: hover) {
-  .carousel-arrow:hover:not([aria-disabled='true']),
-  .carousel-picker:hover {
-    background: var(--color-bg-input);
-    color: var(--color-text);
-  }
-}
-
-.carousel-arrow[aria-disabled='true'] {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.carousel-dots,
-.bird-serial--mobile {
-  display: none;
+.carousel-dot[aria-pressed='true']::before {
+  width: var(--space-4);
+  background: var(--color-accent);
 }
 
 /* ── Intro panel ── */
@@ -173,7 +151,35 @@
 
 /* ── Identity block ── */
 .bird-identity {
+  --identity-control-height: 52px;
+
+  display: grid;
+  grid-template-columns: minmax(var(--space-12), max-content) minmax(0, 1fr) var(
+      --space-12
+    );
+  align-items: start;
+  gap: var(--space-3);
   margin-bottom: var(--space-4);
+}
+
+.bird-identity-serial,
+.bird-share-cta {
+  min-block-size: var(--identity-control-height);
+}
+
+.bird-identity-serial {
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.bird-identity-names {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-block-size: var(--identity-control-height);
+  overflow-wrap: anywhere;
 }
 
 .bird-detail-intro .bird-name {
@@ -204,39 +210,73 @@
 }
 
 .bird-badges-primary {
-  display: contents;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.bird-badges > :is(.botd-chip, .unverified-chip),
+.bird-badges-primary > :is(.detail-tag, .iucn-chip, .rarity-chip) {
+  min-block-size: 28px;
+  max-inline-size: 100%;
+  padding-inline: var(--space-2);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.bird-badges-primary .detail-tag {
+  min-width: 0;
+}
+
+.bird-badge-group-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bird-badges-primary :is(.iucn-chip, .rarity-chip) {
+  flex: none;
+}
+
+.bird-badges-primary .iucn-chip {
+  cursor: pointer;
+}
+
+.conservation-details {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: calc(100% + var(--space-1));
+  inset-inline-end: 0;
+  width: min(100%, 19rem);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-raised);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-text);
+  font-size: var(--text-xs);
+  line-height: 1.5;
 }
 
 /* ── Share CTA button ── */
 .bird-share-cta {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  width: 100%;
-  padding: var(--space-3) var(--space-4);
-  margin-bottom: var(--space-5);
-  border: 1.5px solid var(--color-accent);
+  display: grid;
+  place-items: center;
+  padding: 0;
   border-radius: var(--radius-md);
-  background: transparent;
+  background: var(--color-accent-light);
   color: var(--color-accent);
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  letter-spacing: 0.01em;
   cursor: pointer;
-  transition:
-    background var(--transition-fast),
-    color var(--transition-fast),
-    border-color var(--transition-fast);
+  transition: background var(--transition-fast);
 }
 
 .bird-share-cta:hover:not(:disabled) {
-  background: var(--color-accent);
-  color: var(--color-bg);
-}
-
-.bird-share-cta:active:not(:disabled) {
-  opacity: 0.9;
+  background: var(--color-bg-muted);
 }
 
 .bird-share-cta:disabled {
@@ -245,22 +285,7 @@
 }
 
 .bird-share-cta-icon {
-  font-size: 18px;
-  flex-shrink: 0;
-}
-
-.bird-share-cta-arrow {
-  font-size: 14px;
-  margin-left: auto;
-  opacity: 0.6;
-  transition:
-    transform var(--transition-fast),
-    opacity var(--transition-fast);
-}
-
-.bird-share-cta:hover:not(:disabled) .bird-share-cta-arrow {
-  transform: translateX(3px);
-  opacity: 1;
+  font-size: var(--text-xl);
 }
 
 /* ── Status badges ── */
@@ -280,7 +305,6 @@
 
 .iucn-chip {
   gap: var(--space-2);
-  cursor: help;
   flex-shrink: 0;
   background: color-mix(in srgb, var(--iucn-dot) 10%, var(--color-bg));
 }
@@ -297,11 +321,6 @@
   font-family: var(--font-mono);
   font-weight: 600;
   letter-spacing: 0.04em;
-}
-
-.iucn-label {
-  font-family: var(--font-sans);
-  font-weight: 400;
 }
 
 /* ── IUCN colors ── */
@@ -592,8 +611,68 @@
   }
 }
 
+@media (min-width: 1024px) {
+  .bird-detail {
+    grid-template-rows: min-content 1fr;
+    padding-block: var(--space-4);
+    column-gap: var(--space-5);
+    row-gap: var(--space-3);
+  }
+
+  .bird-detail-image {
+    --bird-img-background: transparent;
+
+    height: clamp(250px, 47svh, 600px);
+    background: transparent;
+  }
+
+  .bird-detail-image .bird-img-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .bird-detail-image .bird-img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: var(--radius-lg);
+  }
+
+  .bird-detail-intro {
+    padding-block: 0;
+  }
+
+  .bird-detail-intro :is(.bird-nav-row, .bird-identity, .bird-badges) {
+    margin-block-end: var(--space-3);
+  }
+
+  .bird-detail-intro .detail-callout {
+    margin-block-end: 0;
+  }
+
+  .intro-meta {
+    align-self: start;
+    margin-block-end: 0;
+  }
+
+  .bird-detail-panel {
+    padding-block: var(--space-4);
+    padding-inline: var(--space-5);
+  }
+
+  .bird-detail-panel .panel-title {
+    margin-block-end: var(--space-3);
+  }
+
+  .detail-meta--stacked {
+    row-gap: var(--space-3);
+  }
+}
+
 /* ── iPad ── */
-@media (max-width: 1024px) and (min-width: 769px) {
+@media (769px <= width < 1024px) {
   .bird-detail {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -730,7 +809,6 @@
 
   .bird-gallery .carousel-controls {
     grid-area: photos;
-    padding-block: 0;
   }
 
   .bird-gallery-toolbar {
@@ -785,50 +863,13 @@
     text-align: center;
   }
 
-  .carousel-controls > :is(.carousel-arrow, .carousel-picker),
-  .bird-share-label,
-  .bird-share-cta .bird-share-cta-arrow {
-    display: none;
-  }
-
-  .carousel-dots {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-
   .carousel-dot {
-    display: grid;
-    place-items: center;
-    min-width: 30px;
     min-height: 40px;
   }
 
-  .carousel-dot::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: var(--radius-full);
-    background: var(--color-text-faint);
-  }
-
-  .carousel-dot[aria-pressed='true']::before {
-    width: var(--space-4);
-    background: var(--color-accent);
-  }
-
   .bird-gallery + .bird-detail-intro {
-    --identity-control-height: 52px;
-
     display: grid;
-    grid-template-columns: minmax(var(--space-12), max-content) minmax(0, 1fr) var(
-        --space-12
-      );
-    grid-template-rows: auto auto auto;
-    grid-template-areas:
-      'serial names share'
-      'badges badges badges'
-      'description description description';
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
     gap: var(--space-3);
     padding-block-start: var(--space-2);
@@ -839,33 +880,7 @@
   }
 
   .bird-detail-intro .bird-identity {
-    display: contents;
-  }
-
-  .bird-identity .bird-serial--mobile,
-  .bird-detail-intro .bird-share-cta {
-    align-self: start;
-    block-size: var(--identity-control-height);
-  }
-
-  .bird-identity .bird-serial--mobile {
-    display: inline-flex;
-    grid-area: serial;
-    border-radius: var(--radius-md);
-    font-size: var(--text-sm);
-    font-weight: 600;
-  }
-
-  .bird-identity-names {
-    grid-area: names;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-self: stretch;
-    min-width: 0;
-    min-block-size: var(--identity-control-height);
-    padding-block: 2px;
-    overflow-wrap: anywhere;
+    margin-block-end: 0;
   }
 
   .bird-detail-intro .bird-name {
@@ -879,67 +894,16 @@
   }
 
   .bird-detail-intro .detail-callout {
-    grid-area: description;
     margin: var(--space-2) 0 0;
   }
 
   .bird-detail-intro .bird-badges {
-    grid-area: badges;
     margin: 0;
   }
 
   .bird-badges-primary {
-    position: relative;
-    display: flex;
     flex: 0 0 100%;
-    align-items: center;
-    gap: var(--space-2);
-    min-width: 0;
-  }
-
-  .bird-badges > :is(.botd-chip, .unverified-chip),
-  .bird-badges-primary > :is(.detail-tag, .iucn-chip, .rarity-chip) {
-    min-block-size: 28px;
-    max-inline-size: 100%;
-    padding-inline: var(--space-2);
-    line-height: 1.35;
-    overflow-wrap: anywhere;
-  }
-
-  .bird-badges-primary .detail-tag {
-    min-width: 0;
-  }
-
-  .bird-badge-group-name {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .bird-badges-primary :is(.iucn-chip, .rarity-chip) {
-    flex: none;
-  }
-
-  .bird-badges-primary .iucn-chip {
-    cursor: pointer;
-  }
-
-  .conservation-details {
-    position: absolute;
-    z-index: 3;
-    inset-block-start: calc(100% + var(--space-1));
-    inset-inline-end: 0;
-    width: min(100%, 19rem);
-    margin: 0;
-    padding: var(--space-3);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-bg-raised);
-    box-shadow: var(--shadow-lg);
-    color: var(--color-text);
-    font-size: var(--text-xs);
-    line-height: 1.5;
+    flex-wrap: nowrap;
   }
 
   .bird-overview .intro-meta {
@@ -957,20 +921,6 @@
 
   .bird-diet .panel-title {
     margin-bottom: var(--space-2);
-  }
-
-  .bird-detail-intro .bird-share-cta {
-    grid-area: share;
-    justify-content: center;
-    width: 100%;
-    padding: 0;
-    margin: 0;
-    border: none;
-    background: var(--color-accent-light);
-  }
-
-  .bird-detail-intro .bird-share-cta:hover:not(:disabled) {
-    color: var(--color-accent);
   }
 }
 

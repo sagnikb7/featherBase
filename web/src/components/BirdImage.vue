@@ -79,7 +79,7 @@ watch(() => props.src, () => {
 </script>
 
 <template>
-  <div class="bird-img-wrap" :style="{ background: loaded && !failed ? 'var(--color-bg-muted)' : fallbackGradient }">
+  <div class="bird-img-wrap" :style="{ background: loaded && !failed ? 'var(--bird-img-background, var(--color-bg-muted))' : fallbackGradient }">
     <img
       v-if="src && !failed"
       :src="src"
