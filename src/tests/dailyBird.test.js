@@ -5,6 +5,7 @@ import app from '#src/app.js';
 import config from '#config';
 import birdModel from '#models/birdBasicModel.js';
 import metaModel from '#models/metaModel.js';
+import { isLocalPipelineRequest } from '#middlewares/localPipelineDoc.js';
 import { getDailyBird } from '#services/birdService.js';
 
 const birds = [
@@ -25,16 +26,24 @@ function useCatalog(t, entries = birds) {
 
 // Use the same Express adapter as Netlify. The test needs neither a listening socket nor MongoDB.
 const handle = serverless(app);
-async function request(path, { query = '', method = 'GET', headers = {}, body } = {}) {
+async function rawRequest(
+  path,
+  { query = '', method = 'GET', headers = {}, body, sourceIp = '127.0.0.1' } = {},
+) {
   const response = await handle({
     version: '2.0',
     rawPath: path,
     rawQueryString: query,
     headers,
     body,
-    requestContext: { http: { method, sourceIp: '127.0.0.1' } },
+    requestContext: { http: { method, sourceIp } },
   }, {});
-  return { status: response.statusCode, headers: response.headers, body: JSON.parse(response.body) };
+  return { status: response.statusCode, headers: response.headers, text: response.body };
+}
+
+async function request(path, options = {}) {
+  const response = await rawRequest(path, options);
+  return { status: response.status, headers: response.headers, body: JSON.parse(response.text) };
 }
 
 describe('daily bird selection', () => {
@@ -179,5 +188,62 @@ describe('bird updates', () => {
       { serialNumber: 24 },
       { $set: { name: 'Osprey', 'verification.scientificName': { verified: true } } },
     ]);
+  });
+});
+
+describe('localhost-only /pipeline route', () => {
+  it('serves pipeline-explainer.html on loopback localhost in non-production', async () => {
+    const res = await rawRequest('/pipeline', {
+      headers: { host: 'localhost:8888' },
+      sourceIp: '127.0.0.1',
+    });
+
+    assert.equal(res.status, 200);
+    assert.match(res.headers['content-type'], /text\/html/);
+    assert.equal(res.headers['cache-control'], 'no-store');
+    assert.match(res.text, /featherBase — Data &amp; Image Pipeline Reference/);
+  });
+
+  it('rejects non-localhost hosts, external IPs, proxy headers, production, and Netlify with 404', async (t) => {
+    const publicHost = await rawRequest('/pipeline', {
+      headers: { host: 'featherbase.netlify.app' },
+      sourceIp: '127.0.0.1',
+    });
+    assert.equal(publicHost.status, 404);
+
+    const spoofedHost = await rawRequest('/pipeline', {
+      headers: { host: 'localhost:8888' },
+      sourceIp: '203.0.113.42',
+    });
+    assert.equal(spoofedHost.status, 404);
+
+    const proxied = await rawRequest('/pipeline', {
+      headers: { host: 'localhost:8888', 'x-forwarded-for': '203.0.113.42' },
+      sourceIp: '127.0.0.1',
+    });
+    assert.equal(proxied.status, 404);
+
+    const readConfig = config.get.bind(config);
+    t.mock.method(config, 'get', (key) => (key === 'env' ? 'production' : readConfig(key)));
+    const prodRes = await rawRequest('/pipeline', {
+      headers: { host: 'localhost:8888' },
+      sourceIp: '127.0.0.1',
+    });
+    assert.equal(prodRes.status, 404);
+
+    assert.equal(
+      isLocalPipelineRequest(
+        { headers: { host: '[::1]:8888' }, socket: { remoteAddress: '::1' } },
+        { env: 'development', isNetlify: false },
+      ),
+      true,
+    );
+    assert.equal(
+      isLocalPipelineRequest(
+        { headers: { host: 'localhost:8888' }, socket: { remoteAddress: '127.0.0.1' } },
+        { env: 'development', isNetlify: true },
+      ),
+      false,
+    );
   });
 });

@@ -1,4 +1,6 @@
+import fs from 'node:fs'
 import path from 'node:path'
+import type { Plugin } from 'vite'
 import { defineConfig } from 'vite'
 import Vue from '@vitejs/plugin-vue'
 import Components from 'unplugin-vue-components/vite'
@@ -8,6 +10,49 @@ import VueRouter from 'unplugin-vue-router/vite'
 import { VueRouterAutoImports } from 'unplugin-vue-router'
 import { version } from '../package.json'
 import { buildPwa } from './pwa/build'
+
+const PIPELINE_PATHS = new Set(['/pipeline', '/pipeline/', '/pipeline-explainer.html'])
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]'])
+const LOOPBACK_IPS = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1'])
+const PROXY_HEADERS = ['x-forwarded-for', 'x-forwarded-host', 'x-real-ip', 'forwarded']
+
+function parseRequestHost(rawHost = '') {
+  const host = rawHost.trim().toLowerCase()
+  return host.startsWith('[') ? host.slice(0, host.indexOf(']') + 1) : host.split(':')[0]
+}
+
+function isLoopbackDevRequest(headers: Record<string, unknown>, remoteAddress = '') {
+  if (PROXY_HEADERS.some(header => Boolean(headers[header])))
+    return false
+  const host = parseRequestHost(String(headers.host ?? ''))
+  return LOOPBACK_HOSTS.has(host) && LOOPBACK_IPS.has(remoteAddress)
+}
+
+function localPipelineDocPlugin(): Plugin {
+  const docPath = path.resolve(__dirname, '../docs/pipeline-explainer.html')
+  return {
+    name: 'featherbase-local-pipeline-doc',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const [pathname = ''] = (req.url ?? '').split('?')
+        if (!PIPELINE_PATHS.has(pathname))
+          return next()
+
+        if (!isLoopbackDevRequest(req.headers, req.socket.remoteAddress)) {
+          res.statusCode = 404
+          res.setHeader('Content-Type', 'text/plain; charset=utf-8')
+          res.end('Not found')
+          return
+        }
+
+        res.statusCode = 200
+        res.setHeader('Content-Type', 'text/html; charset=utf-8')
+        res.setHeader('Cache-Control', 'no-store')
+        res.end(fs.readFileSync(docPath, 'utf8'))
+      })
+    },
+  }
+}
 
 export default defineConfig({
   define: {
@@ -39,6 +84,7 @@ export default defineConfig({
   },
 
   plugins: [
+    localPipelineDocPlugin(),
     buildPwa(version),
     Vue(),
 

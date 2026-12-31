@@ -3,6 +3,7 @@ import path from 'path';
 
 import config from '#config';
 import requestLogger from '#middlewares/requestLogger.js';
+import registerLocalPipelineDoc from '#middlewares/localPipelineDoc.js';
 import applicationRouter from '#routes/index.js';
 import basicMW from '#middlewares/basic.js';
 import errorHandlerMW from '#middlewares/errorHandler.js';
@@ -18,6 +19,7 @@ app.get('/_health', (req, res) => { res.status(200).json({ status: 'ok' }); });
 
 const mode = config.get('mode');
 if (mode === 'server') {
+  registerLocalPipelineDoc(app, ROOT);
   applicationRouter(app);
 
   if (!process.env.NETLIFY) {

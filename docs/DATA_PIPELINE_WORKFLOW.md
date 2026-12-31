@@ -2,7 +2,7 @@
 
 This document defines the end-to-end engineering and ornithological workflow for expanding and enriching the FeatherBase catalog across all ~1,394 Indian bird species.
 
-> **Interactive local dashboard:** Open [`docs/pipeline-explainer.html`](pipeline-explainer.html) locally in a browser for visual task progress gauges, the 140-batch catalog map, interactive stage flowchart, **the "AI skills & CLI scripts" visual blueprint explorer** (`collect-bird-images`, `bird-data-pipeline`, `sync-db-local` + all 11 scripts), and batch cost simulator (kept in `docs/` only — never published to `web/dist` or Netlify).
+> **Interactive localhost dashboard:** Start the dev server (`pnpm dev` or `pnpm dev:FE`) and open **`http://localhost:8418/pipeline`** (or `http://localhost:8888/pipeline`, or [`docs/pipeline-explainer.html`](pipeline-explainer.html) directly) for visual task progress gauges, the 140-batch catalog map, interactive stage flowchart, **the "AI skills & CLI scripts" visual blueprint explorer**, and batch cost simulator. Enforced strictly on loopback (`localhost` / `127.0.0.1` / `::1`) — returns `404` on all non-localhost domains and in `production` / Netlify builds.
 
 ---
 

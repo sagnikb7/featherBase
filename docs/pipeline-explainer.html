@@ -4,7 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>featherBase — Data &amp; Image Pipeline Reference</title>
-  <link rel="icon" href="../web/public/featherbase-favicon.png" type="image/png" sizes="32x32" />
+  <meta name="robots" content="noindex, nofollow" />
+  <script>
+    (function enforceLocalhostOnly() {
+      var h = window.location.hostname;
+      if (h !== '' && h !== 'localhost' && h !== '127.0.0.1' && h !== '::1' && h !== '[::1]') {
+        document.documentElement.innerHTML = '';
+        throw new Error('This internal reference is restricted to localhost.');
+      }
+    })();
+  </script>
+  <link id="fb-favicon" rel="icon" href="../web/public/featherbase-favicon.png" type="image/png" sizes="32x32" />
+  <script>
+    if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+      var fav = document.getElementById('fb-favicon');
+      if (fav) fav.href = '/featherbase-favicon.png';
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -1086,7 +1102,7 @@
             width="44"
             height="44"
             alt=""
-            onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://featherbase.netlify.app/featherbase-mark.png';}"
+            onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='/featherbase-mark.png';}else if(this.dataset.fb==='1'){this.dataset.fb='2';this.src='https://featherbase.netlify.app/featherbase-mark.png';}"
           />
           <div class="brand-copy">
             <div class="brand-title-row">
@@ -1100,7 +1116,7 @@
         </div>
 
         <div class="masthead-controls">
-          <span class="local-pill" title="Stored in docs/ only — excluded from web/dist and Netlify">Local repo doc · Not published</span>
+          <span class="local-pill" title="Served strictly on localhost (/pipeline) — blocked with 404 on every non-localhost domain">Localhost only · /pipeline</span>
           <div class="segmented" role="group" aria-label="Appearance theme">
             <button type="button" class="seg-btn" id="theme-light" aria-pressed="true" onclick="setTheme('light')">Paper</button>
             <button type="button" class="seg-btn" id="theme-dark" aria-pressed="false" onclick="setTheme('dark')">Forest</button>
