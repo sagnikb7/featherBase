@@ -11,9 +11,9 @@
 | **Total Reconciled Indian Species** | `1,394` | `1,389` live Wikipedia rows + `5` retained existing catalog taxa (`#18`, `#308`, `#321`, `#400`, `#571`) |
 | **Locked Existing DB Serials** | `#1`–`#600` | Preserved against `1,205` drifted Wikipedia rows via taxon/code matching |
 | **eBird Scientific Name Verified** | `1,386 / 1,394` (`99.4%`) | `1,357` exact binomial + `29` synonym/common-name matches; `8` flagged for taxonomic review |
-| **v3 Workflow Verified (`fb-pipeline-v3.0`)** | `310` (`#1–300` in `1..30.json` + `#601–610` in `61.json`) | All `310` pushed to MongoDB & logged in `verification_log.csv` (all with resolved images) |
+| **v3 Workflow Verified (`fb-pipeline-v3.0`)** | `410` (`#1–400` in `1..40.json` + `#601–610` in `61.json`) | All `410` pushed to MongoDB & logged in `verification_log.csv` (all with resolved images) |
 | **v2 Legacy Unverified (`legacy-v2-2026.04`)** | `100` | Batches `41–50` (`#401–500`) |
-| **v1 Records Needing v2 Enrichment** | `200` | Batches `31–40` (`#301–400`) and `51–60` (`#501–600`, including `#600 Common kestrel`) |
+| **v1 Records Needing v2 Enrichment** | `100` | Batches `51–60` (`#501–600`, including `#600 Common kestrel`) |
 | **Remaining New Species (`#611–1394`)** | `784` | Ready for 10-species batches |
 | **Species With Optimized Images (`birdImages`)** | `607` (`2,417` JPEGs) | Covers `#1–610` except `#33`, `#64`, `#65` (`has_images=true` in master CSV — **do not re-scrape**) |
 | **Species Needing Images** | `784` (`+3` extinct/unphotographed) | `#611–1394` pending scrape (`#33`, `#64`, `#65` marked `no_images_available`) |
@@ -57,6 +57,16 @@
 | 2026-12-31 | `data/birdsV2/28.json` | `#271–280` | Enrich v3 (`fb-pipeline-v3.0`) | `0271`–`0280` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `242,087` (`89,917` in / `124,870` cache / `27,300` out) | `$0.48` | `10/10` passed | Updated in MongoDB | Skipped (`10/10` `complete`) |
 | 2026-12-31 | `data/birdsV2/29.json` | `#281–290` | Enrich v3 (`fb-pipeline-v3.0`) | `0281`–`0290` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `234,064` (`84,492` in / `124,876` cache / `24,696` out) | `$0.45` | `10/10` passed | Updated in MongoDB | Skipped (`10/10` `complete`) |
 | 2026-12-31 | `data/birdsV2/30.json` | `#291–300` | Enrich v3 (`fb-pipeline-v3.0`) | `0291`–`0300` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `236,489` (`84,962` in / `124,851` cache / `26,676` out) | `$0.47` | `10/10` passed | Updated in MongoDB | Skipped (`10/10` `complete`) |
+| 2026-12-31 | `data/birdsV2/31.json` | `#301–310` | Enrich v3 (`fb-pipeline-v3.0`) | `0301`–`0310` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `233,988` (`209,333` in / `0` cache / `24,655` out) | `$0.62` | `10/10` passed | Updated in MongoDB | Skipped (`10/10` `complete`) |
+| 2026-12-31 | `data/birdsV2/32.json` | `#311–320` | Enrich v3 (`fb-pipeline-v3.0`) | `0311`–`0320` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `233,241` (`208,532` in / `0` cache / `24,709` out) | `$0.62` | `10/10` passed | Updated in MongoDB | Skipped (`10/10` `complete`) |
+| 2026-12-31 | `data/birdsV2/33.json` | `#321–330` | Enrich v3 (`fb-pipeline-v3.0`) | `0321`–`0330` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `239,299` (`211,487` in / `0` cache / `27,812` out) | `$0.66` | `10/10` passed | Updated in MongoDB | Skipped (`10/10` `complete`) |
+| 2026-12-31 | `data/birdsV2/34.json` | `#331–340` | Enrich v3 (`fb-pipeline-v3.0`) | `0331`–`0340` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `243,119` (`143,520` in / `72,398` cache / `27,201` out) | `$0.56` | `10/10` passed | Updated in MongoDB | Skipped (`10/10` `complete`) |
+| 2026-12-31 | `data/birdsV2/35.json` | `#341–350` | Enrich v3 (`fb-pipeline-v3.0`) | `0341`–`0350` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `244,051` (`131,384` in / `84,437` cache / `28,230` out) | `$0.55` | `10/10` passed | Updated in MongoDB | Skipped (`10/10` `complete`) |
+| 2026-12-31 | `data/birdsV2/36.json` | `#351–360` | Enrich v3 (`fb-pipeline-v3.0`) | `0351`–`0360` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `259,381` (`156,574` in / `74,345` cache / `28,462` out) | `$0.60` | `10/10` passed | Updated in MongoDB | Skipped (`10/10` `complete`) |
+| 2026-12-31 | `data/birdsV2/37.json` | `#361–370` | Enrich v3 (`fb-pipeline-v3.0`) | `0361`–`0370` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `233,799` (`100,324` in / `108,595` cache / `24,880` out) | `$0.47` | `10/10` passed | Updated in MongoDB | Skipped (`10/10` `complete`) |
+| 2026-12-31 | `data/birdsV2/38.json` | `#371–380` | Enrich v3 (`fb-pipeline-v3.0`) | `0371`–`0380` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `268,538` (`132,715` in / `108,584` cache / `27,239` out) | `$0.56` | `10/10` passed | Updated in MongoDB | Skipped (`10/10` `complete`) |
+| 2026-12-31 | `data/birdsV2/39.json` | `#381–390` | Enrich v3 (`fb-pipeline-v3.0`) | `0381`–`0390` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `244,330` (`144,662` in / `74,325` cache / `25,343` out) | `$0.54` | `10/10` passed | Updated in MongoDB | Skipped (`10/10` `complete`) |
+| 2026-12-31 | `data/birdsV2/40.json` | `#391–400` | Enrich v3 (`fb-pipeline-v3.0`) | `0391`–`0400` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `264,007` (`131,016` in / `101,963` cache / `31,028` out) | `$0.58` | `10/10` passed | Updated in MongoDB | Skipped (`10/10` `complete`) |
 
 *\*Estimated API-equivalent cost uses the 75/25 Hydrogen (`flash`) + Neon (`pro`) blend (`$1.875/1M` input, `$0.469/1M` cache read, `$9.375/1M` output). Prior-session batches without granular cache splits use the `~$0.68 / 10 spp` blended rate.* **Always record tokens (`input`, `cache_read`, `output`, `total`) and estimated cost here and in `docs/pipeline-explainer.html` for every future data collection run.**
 
@@ -76,8 +86,8 @@
 
 - **Track A — Next New Species Batch (`data/birdsV2/62.json`, `#611–620`, 10 species)**:
   Run `pnpm pipeline:status --serials "611-620"` to inspect and confirm before execution.
-- **Track B — Next v1→v2 Enrichment Batch (`data/birdsV2/31.json`, `#301–310`, 10 species)**:
-  Run `pnpm pipeline:status --serials "301-310"` to inspect and confirm before execution. All `#301–600` already have images resolved in `birdImages`.
+- **Track B — Next v1→v2 Enrichment Batch (`data/birdsV2/51.json`, `#501–510`, 10 species)**:
+  Run `pnpm pipeline:status --serials "501-510"` to inspect and confirm before execution. All `#501–600` already have images resolved in `birdImages`.
 
 ---
 
