@@ -102,12 +102,16 @@ Birds updated via `upsert-birds-v2.js` carry a `version` field (`"YYYY.MM"` stri
 | `lengthCm` | Size measurement `Large · 75 cm` | Prefer a recorded `lengthCm`. Fall back to the recorded range when needed. |
 | `weightG` / `wingspanCm` | `intro-meta` grid rows 3+4 — `715–1015 g` / `85–95 cm`. Conditional on field presence (v2 only). |
 | `seasonalityInIndia` | Habitat & Range panel, labeled “Seasonal status in India” below Range size and Migration when recorded. |
-| `callDescription` | Not yet surfaced — prior attempt broke layout | Needs isolated panel with careful mobile testing |
-| `juvenileDescription` / `similarSpecies` | Not yet surfaced | Reserved for next detail page phase |
-
-**Rule:** Never surface a new v2 field without testing on mobile (6.1" target). The call description panel was reverted because it disrupted layout — add a `v-if` guard and test panel height on mobile before re-adding.
 
 Place five small marks beside the Size label. Fill one for Tiny, two for Small, three for Medium, four for Large, and five for Very large. Use the theme accent for filled marks and a muted text outline for open marks. The marks represent the catalog category because recorded lengths overlap across categories. Keep the plain-language category and recorded measurement in the value row, with the measurement in DM Mono. The marks are decorative for assistive technology. Hide the marks when the category is unknown and show any available length.
+
+**Pipeline v3.0 Monograph (`fb-pipeline-v3.0`):**
+
+Records verified by `fb-pipeline-v3.0` (`isV3PipelineBird`) activate the full monograph layout while keeping legacy v1/v2 records on the classic layout:
+
+- **First-viewport balance:** Keep `.bird-overview` reserved for the gallery (or archival plate when `meta.imageStatus === 'no_images_available'` / unphotographed historic taxa), identity, badges, core identification, full-width `Plumage` above tabular `DM Mono` biometrics (`Size`, `Weight`, `Wingspan`), and `Diet`.
+- **Habitat & Range:** Merge identical `migrationStatus` and `seasonalityInIndia` values into a single `Status in India` label; show `Movement` and `Presence in India` separately when orthogonal. Render non-geographic historical notes as static tags rather than Google search links.
+- **Below-the-fold monograph panels (`BirdV3Monograph.vue`):** Pair **Field Notes** (`Voice & vocalizations`, `Juvenile & immature`, and interactive **Similar in India** comparison chips that open matching catalog species or homepage `?q=` search) with **Classification & Reference** (`Order`, `Family`, and `Group` index links, external `eBird` species link with `DM Mono` taxon code, and concise `Ornithology v3.0` provenance). Omit any subsection whose text is null.
 
 ### 3.6b Detail Page — Info Panels
 

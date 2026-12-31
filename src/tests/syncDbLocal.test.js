@@ -6,9 +6,12 @@ import path from 'node:path';
 import birdModel from '#models/birdBasicModel.js';
 import metaModel from '#models/metaModel.js';
 import {
+  assertLoopbackMongoUri,
   buildDumpManifest,
   exportCollectionsToLocal,
+  normalizeDocForMongo,
   redactMongoSecrets,
+  syncCollectionsToLocalMongo,
 } from '../scripts/sync-db-local.js';
 
 describe('sync-db-local zero-retention dump', () => {
@@ -69,5 +72,81 @@ describe('sync-db-local zero-retention dump', () => {
     } finally {
       await rm(tempRoot, { recursive: true, force: true });
     }
+  });
+
+  it('guards local Mongo sync strictly to loopback URIs with a database name', () => {
+    assert.equal(
+      assertLoopbackMongoUri('mongodb://localhost:27017/featherBase'),
+      'mongodb://localhost:27017/featherBase',
+    );
+    assert.equal(
+      assertLoopbackMongoUri('mongodb://127.0.0.1:27017/featherBase'),
+      'mongodb://127.0.0.1:27017/featherBase',
+    );
+    assert.throws(
+      () => assertLoopbackMongoUri('mongodb+srv://cluster0.example.mongodb.net/featherBase'),
+      /Refusing non-local protocol/,
+    );
+    assert.throws(
+      () => assertLoopbackMongoUri('mongodb://10.0.0.8:27017/featherBase'),
+      /Refusing non-loopback host/,
+    );
+    assert.throws(
+      () => assertLoopbackMongoUri('mongodb://localhost:27017/'),
+      /must include a database name/,
+    );
+  });
+
+  it('normalizes JSON snapshot _id and timestamps and mirrors collections to local Mongo', async () => {
+    const normalized = normalizeDocForMongo({
+      _id: '6670635583c0c26e5d308ba5',
+      serialNumber: 1,
+      created_at: '2024-06-17T16:24:53.736Z',
+      updated_at: '2026-12-30T22:43:49.160Z',
+    });
+    assert.equal(typeof normalized._id, 'object');
+    assert.equal(String(normalized._id), '6670635583c0c26e5d308ba5');
+    assert.equal(normalized.created_at instanceof Date, true);
+    assert.equal(normalized.updated_at instanceof Date, true);
+
+    const store = { birds: [], meta: [] };
+    let closed = false;
+    const fakeConn = {
+      name: 'featherBase',
+      db: {
+        databaseName: 'featherBase',
+        collection(name) {
+          return {
+            async bulkWrite(ops) {
+              store[name] = ops.map((op) => op.replaceOne.replacement);
+            },
+            async deleteMany() {
+              return { deletedCount: 1 };
+            },
+            async countDocuments() {
+              return store[name].length;
+            },
+          };
+        },
+      },
+      async close() {
+        closed = true;
+      },
+    };
+
+    const summary = await syncCollectionsToLocalMongo(
+      [{ _id: '6670635583c0c26e5d308ba5', serialNumber: 1, name: 'Fulvous Whistling Duck' }],
+      [{ _id: '6670635583c0c26e5d308ba6', serialNumber: 1, images: [] }],
+      {
+        localUri: 'mongodb://localhost:27017/featherBase',
+        createConnection: async () => fakeConn,
+      },
+    );
+
+    assert.equal(closed, true);
+    assert.equal(summary.database, 'featherBase');
+    assert.equal(summary.birds.totalInLocal, 1);
+    assert.equal(summary.birds.removedStale, 1);
+    assert.equal(summary.meta.totalInLocal, 1);
   });
 });

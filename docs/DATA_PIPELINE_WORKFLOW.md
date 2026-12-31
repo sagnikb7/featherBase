@@ -53,7 +53,7 @@ Reply *"Go ahead"* (or *"Go ahead and upsert to MongoDB"* if `.env` `MONGO_DB` i
 3. Runs `pnpm validate-batch` (deterministic Joi enum/range gate).
 4. Logs audit rows (models, date, corrections, notes) to [`DataCollector/verification_log.csv`](../DataCollector/verification_log.csv) and updates [`DataCollector/PIPELINE_LEDGER.md`](../DataCollector/PIPELINE_LEDGER.md).
 5. When authorized for DB write: runs `pnpm upsert-birds-v2` (taxon-matched, drift-safe) and `pnpm verify-birds`.
-6. Checks `has_images` in `india_birds_master.csv`: skips any species already in `birdImages` (`597` species), and only runs `birdsImgCollector` → `imagebench-cli compress` → `birdImages` for species missing photos.
+6. Checks `has_images` in `india_birds_master.csv`: skips any species already in `birdImages` (`597` species), and only runs `birdsImgCollector` (recommended via Docker with host bind-mounts) → native macOS `imagebench-cli compress` → `birdImages` for species missing photos.
 
 ---
 
@@ -120,7 +120,57 @@ To guarantee zero overwrites or broken `/bird/:serial` URLs:
 
 ---
 
-## 6. Standard Commands Reference
+## 6. Image Collection Runtime: Docker vs Native Host (`birdsImgCollector` → `imagebench-cli`)
+
+Image collection and optimization span two tools with different OS requirements, making a **Hybrid Docker + Native macOS** split the cleanest and most reliable setup:
+
+| Dimension | Docker (`docker compose run` / `docker run`) — **Recommended for Step B1** | Native Host (`pnpm start`) |
+| --- | --- | --- |
+| **Node & Browser Determinism** | Pins `node:22-bookworm-slim`, `pnpm@12.6.0`, `puppeteer@26.3.0`, and Debian `/usr/bin/chromium` (`PUPPETEER_NO_SANDBOX=1`). Immune to host Node upgrades (e.g. Node 26) or macOS Chrome auto-updates. | Depends on host Node (`>=22.12`, can break CJS/Puppeteer internals on bleeding-edge Node 26) and a ~300 MB local Puppeteer Chrome cache. |
+| **File Download & Staging (`images/`)** | Bind-mounting `-v "$PWD/images:/app/images"` streams JPEGs directly onto the macOS filesystem in real time. **No `docker cp` or manual file moving out of the container is needed** (keep `./images` pre-created on macOS so VirtioFS maps container `node` UID writes to your host user). | Writes directly to `./images`. |
+| **`birdImages` Skip-Check Visibility** | `src/config.js` resolves `OPTIMISED_BIRDS_DIR` to `../birdImages/assets/images/optimised_birds` (`/birdImages/assets/images/optimised_birds` inside `/app`). Mount `-v "$(cd ../birdImages/assets/images/optimised_birds && pwd):/birdImages/assets/images/optimised_birds:ro"` alongside `./images:/app/images` so `loadOptimisedSpeciesSet()` sees existing CDN JPEGs inside Docker too (complementing the MongoDB `meta` skip check). | Resolves `../birdImages/assets/images/optimised_birds` natively on disk. |
+| **MongoDB Connectivity** | Works unchanged with MongoDB Atlas (`mongodb+srv://...` in `.env`). Only a host-local `mongod` requires changing `localhost:27017` to `host.docker.internal:27017`. | Connects directly to Atlas or `localhost:27017`. |
+| **Compression (`imagebench-cli`)** | **Do NOT containerize Step B2**: `imagebench-cli` is a native `arm64` macOS Swift binary bundling macOS `mozjpeg 4.1.5` and `exiftool 13.25`. Run it natively on macOS against the bind-mounted `birdsImgCollector/images` folder. | Same native macOS execution. |
+
+### Recommended End-to-End Image Batch Sequence (Run in Host Terminal)
+
+> **Note on eBird's Anubis PoW Gate:** Because `ebird.org/species/*` gates sessions behind an Anubis Proof-of-Work challenge (`#anubis_challenge`), run `birdsImgCollector` directly in your terminal rather than through an AI agent tool.
+
+```sh
+# 1. Build image once (or after birdsImgCollector code changes)
+cd /Users/sagnikbetal/Desktop/myProjects/birdsImgCollector
+mkdir -p images
+docker build -t birds-img-collector:local .
+
+# 2. Scrape pending serials in Docker (bind-mounts ./images RW + ../birdImages RO)
+docker run --rm \
+  --env-file .env \
+  --add-host=host.docker.internal:host-gateway \
+  -v "$PWD/images:/app/images" \
+  -v "/Users/sagnikbetal/Desktop/myProjects/birdImages/assets/images/optimised_birds:/birdImages/assets/images/optimised_birds:ro" \
+  birds-img-collector:local 601-610
+
+# 3. Compress staged JPEGs on macOS into birdImages (preserves exact filenames stored in MongoDB meta)
+IMAGEBENCH_CLI="/Users/sagnikbetal/Desktop/myProjects/imagebench/dist/ImageBench.app/Contents/MacOS/imagebench-cli"
+"$IMAGEBENCH_CLI" compress \
+  /Users/sagnikbetal/Desktop/myProjects/birdsImgCollector/images \
+  --output /Users/sagnikbetal/Desktop/myProjects/birdImages/assets/images/optimised_birds \
+  --preset web \
+  --metadata remove-all \
+  --json
+
+# 4. Clean staging folder once compressed JPEGs are verified in birdImages
+rm -f /Users/sagnikbetal/Desktop/myProjects/birdsImgCollector/images/*.jpg
+
+# 5. Refresh master CSV & local DB snapshot in featherBase
+cd /Users/sagnikbetal/Desktop/myProjects/featherBase
+pnpm pipeline:build-list
+pnpm db:sync-local
+```
+
+---
+
+## 7. Standard Commands Reference
 
 | Operation | Command |
 | --- | --- |

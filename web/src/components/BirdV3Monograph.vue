@@ -1,0 +1,147 @@
+<script setup lang="ts">
+import {
+  buildV3MonographModel,
+  isPlainPrimaryClick,
+  navigateToSimilarSpecies,
+} from '~/composables/v3Bird'
+import type { SimilarSpeciesItem } from '~/composables/v3Bird'
+import type { Bird } from '~/types/common'
+
+const props = defineProps<{
+  bird: Bird
+}>()
+
+const router = useRouter()
+const resolvingQuery = ref<string | null>(null)
+let lookupController: AbortController | undefined
+
+const monograph = computed(() => buildV3MonographModel(props.bird))
+
+async function onSimilarClick(event: MouseEvent, item: SimilarSpeciesItem) {
+  if (!isPlainPrimaryClick(event))
+    return
+
+  event.preventDefault()
+  if (resolvingQuery.value)
+    return
+
+  lookupController?.abort()
+  const controller = new AbortController()
+  lookupController = controller
+  resolvingQuery.value = item.query
+
+  try {
+    await navigateToSimilarSpecies(item, props.bird.serialNumber, target => router.push(target), controller.signal)
+  }
+  finally {
+    if (lookupController === controller) {
+      lookupController = undefined
+      resolvingQuery.value = null
+    }
+  }
+}
+
+onUnmounted(() => {
+  lookupController?.abort()
+})
+</script>
+
+<template>
+  <section
+    v-if="monograph.hasFieldNotes"
+    :class="monograph.panelClass"
+    :aria-label="monograph.fieldNotesAriaLabel"
+  >
+    <h2 class="panel-title">
+      {{ monograph.fieldNotesTitle }}
+    </h2>
+
+    <div class="detail-meta detail-meta--stacked">
+      <div v-if="monograph.callText" class="detail-meta-item">
+        <h3 class="detail-meta-label v3-note-heading">
+          Voice &amp; vocalizations
+        </h3>
+        <p class="v3-note-prose">
+          {{ monograph.callText }}
+        </p>
+      </div>
+
+      <div v-if="monograph.juvenileText" class="detail-meta-item">
+        <h3 class="detail-meta-label v3-note-heading">
+          Juvenile &amp; immature
+        </h3>
+        <p class="v3-note-prose">
+          {{ monograph.juvenileText }}
+        </p>
+      </div>
+
+      <div v-if="monograph.similarItems.length" class="detail-meta-item">
+        <h3 v-if="monograph.showSimilarHeading" class="detail-meta-label v3-note-heading">
+          Similar in India
+        </h3>
+        <div class="tag-row">
+          <a
+            v-for="item in monograph.similarItems"
+            :key="item.label"
+            :href="item.href"
+            class="detail-tag detail-tag--clickable v3-similar-chip"
+            :aria-busy="resolvingQuery === item.query"
+            @click="onSimilarClick($event, item)"
+          >
+            <span class="v3-similar-label">{{ item.label }}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section
+    class="bird-detail-panel bird-v3-panel bird-taxonomy-panel"
+    :class="{ 'bird-detail-panel--full': !monograph.hasFieldNotes }"
+    aria-label="Classification and reference"
+  >
+    <h2 class="panel-title">
+      Classification &amp; Reference
+    </h2>
+
+    <dl v-if="monograph.taxonomyRows.length" class="v3-lineage">
+      <div v-for="row in monograph.taxonomyRows" :key="row.label" class="v3-lineage-row">
+        <dt class="detail-meta-label">
+          {{ row.label }}
+        </dt>
+        <dd class="v3-lineage-dd">
+          <RouterLink
+            :to="row.to"
+            :class="row.linkClass"
+            :style="row.style"
+          >
+            <span class="v3-lineage-name">{{ row.value }}</span>
+            <span i-ph-caret-right class="group-pill-arrow" aria-hidden="true" />
+          </RouterLink>
+        </dd>
+      </div>
+    </dl>
+
+    <div v-if="monograph.hasColophon" class="v3-colophon">
+      <a
+        v-if="monograph.reference.ebirdUrl"
+        :href="monograph.reference.ebirdUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="v3-ebird-link"
+        :aria-label="monograph.reference.ebirdAriaLabel"
+      >
+        <span class="v3-ebird-label">eBird species account</span>
+        <span class="v3-ebird-meta">
+          <span v-if="monograph.reference.ebirdSlug" class="v3-ebird-code">{{ monograph.reference.ebirdSlug }}</span>
+          <span i-ph-arrow-square-out class="group-pill-arrow" aria-hidden="true" />
+        </span>
+      </a>
+
+      <p v-if="monograph.reference.provenanceText" class="v3-provenance">
+        <span>{{ monograph.reference.provenanceText }}</span>
+        <span v-if="monograph.reference.verifiedDate" class="v3-provenance-date">{{ monograph.reference.verifiedDate }}</span>
+      </p>
+    </div>
+  </section>
+</template>

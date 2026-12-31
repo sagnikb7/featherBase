@@ -574,7 +574,8 @@
 }
 
 .bird-row-group::before,
-.bird-badges .detail-tag--clickable::before {
+.bird-badges .detail-tag--clickable::before,
+.v3-lineage-link--group .v3-lineage-name::before {
   content: '';
   display: block;
   width: 7px;

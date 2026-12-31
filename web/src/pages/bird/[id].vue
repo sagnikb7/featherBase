@@ -4,13 +4,20 @@ import type { Bird, Image } from '~/types/common'
 import { getRarity, groupColor, isBotd, useIucnStatus } from '~/composables'
 import BirdCardShareOptions from '~/components/BirdCardShareOptions.vue'
 import BirdImage from '~/components/BirdImage.vue'
+import BirdV3Monograph from '~/components/BirdV3Monograph.vue'
 import SerialBadge from '~/components/SerialBadge.vue'
 import { birdLocationLinks, fetchBirdDetail, prepareAdjacentBird, resolveBirdNeighbors, takePreparedBird } from '~/composables/birdDetail'
 import { birdImageUrl } from '~/composables/birdImageUrl'
-import { formatBirdSize, formatSerial } from '~/composables/format'
+import { formatBirdSize, formatBirdWeight, formatBirdWingspan, formatSerial } from '~/composables/format'
 import { RARITY_TINT_PERCENT } from '~/composables/rarity'
 import type { PreparedBirdCard } from '~/composables/shareCard'
 import { prepareBirdCard, sharePreparedBirdCard } from '~/composables/shareCard'
+import {
+  isV3PipelineBird,
+  resolveArchivalNotice,
+  resolveV3Locations,
+  resolveV3MovementFacts,
+} from '~/composables/v3Bird'
 
 const route = useRoute()
 const router = useRouter()
@@ -26,7 +33,19 @@ const changingSpecies = computed(() => navigationStatus[-1] === 'loading' || nav
 const galleryNotice = ref('')
 
 const currentBird = ref<Bird | undefined>()
-const locationLinks = computed(() => birdLocationLinks(currentBird.value?.bestSeenAt))
+const isV3 = computed(() => isV3PipelineBird(currentBird.value))
+const displayedLocations = computed(() => isV3.value
+  ? resolveV3Locations(currentBird.value?.bestSeenAt)
+  : birdLocationLinks(currentBird.value?.bestSeenAt))
+const v3Movement = computed(() => resolveV3MovementFacts(currentBird.value))
+const habitatPrimaryLabel = computed(() => isV3.value ? v3Movement.value.primaryLabel : 'Migration')
+const habitatPrimaryValue = computed(() => isV3.value ? v3Movement.value.primaryValue : currentBird.value?.migrationStatus)
+const habitatSecondaryLabel = computed(() => isV3.value
+  ? v3Movement.value.secondaryLabel
+  : (currentBird.value?.seasonalityInIndia ? 'Seasonal status in India' : null))
+const habitatSecondaryValue = computed(() => isV3.value
+  ? v3Movement.value.secondaryValue
+  : currentBird.value?.seasonalityInIndia)
 const previousSerial = computed(() => currentBird.value?.neighbors?.previous)
 const nextSerial = computed(() => currentBird.value?.neighbors?.next)
 const nextStatus = computed(() => nextSerial.value === null ? 'end' : navigationStatus[1])
@@ -50,23 +69,9 @@ function closeConservationDetails() {
 onClickOutside(primaryBadges, closeConservationDetails)
 
 const birdSize = computed(() => formatBirdSize(currentBird.value?.size, currentBird.value?.lengthCm, currentBird.value?.sizeRange))
-
-const weightDisplay = computed(() => {
-  const w = currentBird.value?.weightG
-  if (!w)
-    return null
-  const useKg = w.max >= 1000
-  const fmt = (g: number) => useKg ? (g / 1000).toFixed(2) : `${g}`
-  const unit = useKg ? 'kg' : 'g'
-  return w.min === w.max ? `${fmt(w.min)} ${unit}` : `${fmt(w.min)}–${fmt(w.max)} ${unit}`
-})
-
-const wingspanDisplay = computed(() => {
-  const w = currentBird.value?.wingspanCm
-  if (!w)
-    return null
-  return w.min === w.max ? `${w.min} cm` : `${w.min}–${w.max} cm`
-})
+const weightDisplay = computed(() => formatBirdWeight(currentBird.value?.weightG))
+const wingspanDisplay = computed(() => formatBirdWingspan(currentBird.value?.wingspanCm))
+const archivalNotice = computed(() => isV3.value ? resolveArchivalNotice(currentBird.value, images.value.length) : null)
 
 const currentImageUrl = computed(() => {
   const img = images.value[activeImage.value]
@@ -286,6 +291,17 @@ void getBirdData(routeBirdId.value)
             :alt="currentBird.name"
             :colors="currentBird.colors"
           />
+          <div v-else-if="archivalNotice" class="bird-archival-plate">
+            <div class="bird-archival-inner">
+              <span class="bird-archival-eyebrow">{{ archivalNotice.eyebrow }}</span>
+              <p class="bird-archival-title">
+                {{ archivalNotice.title }}
+              </p>
+              <p class="bird-archival-copy">
+                {{ archivalNotice.description }}
+              </p>
+            </div>
+          </div>
           <div v-else class="bird-no-photo">
             <div i-ph-camera-slash class="bird-no-photo-icon" />
             <span class="bird-no-photo-label">No photo</span>
@@ -452,29 +468,31 @@ void getBirdData(routeBirdId.value)
         </p>
       </div>
 
-      <div class="intro-meta">
-        <div class="detail-meta-item">
-          <span class="detail-meta-label">Colors</span>
+      <div class="intro-meta" :class="{ 'intro-meta--v3': isV3 }">
+        <div class="detail-meta-item" :class="{ 'intro-meta-plumage': isV3 }">
+          <span class="detail-meta-label">{{ isV3 ? 'Plumage' : 'Colors' }}</span>
           <span class="detail-meta-value">{{ currentBird.colors }}</span>
         </div>
-        <div v-if="birdSize.label || birdSize.length" class="detail-meta-item">
-          <span class="detail-meta-label bird-size-label">
-            Size
-            <span v-if="birdSize.rank" class="bird-size-scale" aria-hidden="true">
-              <span v-for="step in birdSize.steps" :key="step" class="bird-size-dot" :class="{ 'bird-size-dot--filled': step <= birdSize.rank }" />
+        <div :class="isV3 ? 'intro-meta-specs' : 'intro-meta-legacy-specs'">
+          <div v-if="birdSize.label || birdSize.length" class="detail-meta-item">
+            <span class="detail-meta-label bird-size-label">
+              Size
+              <span v-if="birdSize.rank" class="bird-size-scale" aria-hidden="true">
+                <span v-for="step in birdSize.steps" :key="step" class="bird-size-dot" :class="{ 'bird-size-dot--filled': step <= birdSize.rank }" />
+              </span>
             </span>
-          </span>
-          <span class="detail-meta-value">
-            {{ birdSize.label }}<template v-if="birdSize.label && birdSize.length"> · </template><span v-if="birdSize.length" class="size-display-detail">{{ birdSize.length }}</span>
-          </span>
-        </div>
-        <div v-if="weightDisplay" class="detail-meta-item">
-          <span class="detail-meta-label">Weight</span>
-          <span class="detail-meta-value">{{ weightDisplay }}</span>
-        </div>
-        <div v-if="wingspanDisplay" class="detail-meta-item">
-          <span class="detail-meta-label">Wingspan</span>
-          <span class="detail-meta-value">{{ wingspanDisplay }}</span>
+            <span class="detail-meta-value">
+              {{ birdSize.label }}<template v-if="birdSize.label && birdSize.length"> · </template><span v-if="birdSize.length" class="size-display-detail">{{ birdSize.length }}</span>
+            </span>
+          </div>
+          <div v-if="weightDisplay" class="detail-meta-item">
+            <span class="detail-meta-label">Weight</span>
+            <span class="detail-meta-value" :class="{ 'size-display-detail': isV3 }">{{ weightDisplay }}</span>
+          </div>
+          <div v-if="wingspanDisplay" class="detail-meta-item">
+            <span class="detail-meta-label">Wingspan</span>
+            <span class="detail-meta-value" :class="{ 'size-display-detail': isV3 }">{{ wingspanDisplay }}</span>
+          </div>
         </div>
       </div>
 
@@ -496,21 +514,25 @@ void getBirdData(routeBirdId.value)
         <div v-if="currentBird.habitat?.length" class="tag-row">
           <span v-for="h in currentBird.habitat" :key="h" class="detail-tag capitalize">{{ h }}</span>
         </div>
-        <div v-if="locationLinks.length" class="detail-meta-item">
+        <div v-if="displayedLocations.length" class="detail-meta-item">
           <span class="detail-meta-label">Where to look</span>
           <div class="tag-row">
-            <a
-              v-for="location in locationLinks"
-              :key="location.name"
-              :href="location.href"
-              :aria-label="`Search Google for ${location.name} (opens in a new tab)`"
-              class="detail-tag detail-tag--clickable location-chip"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span>{{ location.name }}</span>
-              <span i-ph-arrow-square-out class="group-pill-arrow" aria-hidden="true" />
-            </a>
+            <template v-for="location in displayedLocations" :key="location.name">
+              <a
+                v-if="location.href"
+                :href="location.href"
+                :aria-label="`Search Google for ${location.name} (opens in a new tab)`"
+                class="detail-tag detail-tag--clickable location-chip"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>{{ location.name }}</span>
+                <span i-ph-arrow-square-out class="group-pill-arrow" aria-hidden="true" />
+              </a>
+              <span v-else class="detail-tag v3-historical-tag">
+                {{ location.name }}
+              </span>
+            </template>
           </div>
         </div>
         <div class="detail-meta-item detail-meta-pair">
@@ -519,16 +541,28 @@ void getBirdData(routeBirdId.value)
             <span class="detail-meta-value capitalize">{{ currentBird.distributionRangeSize }}</span>
           </div>
           <div>
-            <span class="detail-meta-label">Migration</span>
-            <span class="detail-meta-value capitalize">{{ currentBird.migrationStatus }}</span>
+            <span class="detail-meta-label">{{ habitatPrimaryLabel }}</span>
+            <span
+              class="detail-meta-value capitalize"
+              :class="{ 'v3-extirpated-value': isV3 && v3Movement.isExtirpated && !v3Movement.secondaryValue }"
+            >
+              {{ habitatPrimaryValue }}
+            </span>
           </div>
         </div>
-        <div v-if="currentBird.seasonalityInIndia" class="detail-meta-item">
-          <span class="detail-meta-label">Seasonal status in India</span>
-          <span class="detail-meta-value capitalize">{{ currentBird.seasonalityInIndia }}</span>
+        <div v-if="habitatSecondaryLabel && habitatSecondaryValue" class="detail-meta-item">
+          <span class="detail-meta-label">{{ habitatSecondaryLabel }}</span>
+          <span
+            class="detail-meta-value capitalize"
+            :class="{ 'v3-extirpated-value': isV3 && v3Movement.isExtirpated }"
+          >
+            {{ habitatSecondaryValue }}
+          </span>
         </div>
       </div>
     </div>
+
+    <BirdV3Monograph v-if="isV3" :bird="currentBird" />
   </div>
   <div v-else class="not-found">
     <div i-ph-binoculars class="not-found-icon" />

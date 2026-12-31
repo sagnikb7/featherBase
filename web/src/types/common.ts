@@ -5,6 +5,33 @@ interface BirdNeighbors {
   next: number | null
 }
 
+interface BirdFieldVerification {
+  verified?: boolean
+  date?: string
+  source?: string
+}
+
+export interface BirdOrnithologyVerification {
+  pipelineVersion?: string
+  verified?: boolean
+  status?: string
+  date?: string
+  source?: string
+  draftModel?: string
+  verifierModel?: string
+  correctionsCount?: number
+  notes?: string
+}
+
+export interface BirdVerification {
+  scientificName?: BirdFieldVerification
+  order?: BirdFieldVerification
+  family?: BirdFieldVerification
+  commonGroup?: BirdFieldVerification
+  ornithology?: BirdOrnithologyVerification
+  [key: string]: unknown
+}
+
 export interface Bird {
   _id: string
   name: string
@@ -17,7 +44,7 @@ export interface Bird {
   distributionRangeSize: string
   bestSeenAt: string | string[]
   migrationStatus: string
-  seasonalityInIndia?: string
+  seasonalityInIndia?: string | null
   order: string
   family: string
   commonGroup: string
@@ -26,23 +53,23 @@ export interface Bird {
   colors: string
   size: string
   sizeRange?: string
-  lengthCm?: number
-  weightG?: { min: number, max: number }
-  wingspanCm?: { min: number, max: number }
-  callDescription?: string
-  juvenileDescription?: string
-  similarSpecies?: string[]
+  lengthCm?: number | null
+  weightG?: { min: number, max: number } | null
+  wingspanCm?: { min: number, max: number } | null
+  callDescription?: string | null
+  juvenileDescription?: string | null
+  similarSpecies?: string[] | null
   diet: string[]
   speciesCode?: string
-  ebirdSlug?: string
+  ebirdSlug?: string | null
   version?: string
   pipelineVersion?: string
-  verification?: Record<string, unknown>
+  verification?: BirdVerification
   created_at: string
   updated_at: string
   __v: number
   meta: Meta
-};
+}
 
 export interface SingleBirdResponse {
   success: boolean

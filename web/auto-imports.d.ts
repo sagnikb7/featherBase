@@ -7,12 +7,16 @@ export {}
 declare global {
   const EffectScope: typeof import('vue')['EffectScope']
   const RARITY_TINT_PERCENT: typeof import('./src/composables/rarity')['RARITY_TINT_PERCENT']
+  const V3_PIPELINE_SIGNATURE: typeof import('./src/composables/v3Bird')['V3_PIPELINE_SIGNATURE']
   const asyncComputed: typeof import('@vueuse/core')['asyncComputed']
   const autoResetRef: typeof import('@vueuse/core')['autoResetRef']
   const baseUrl: typeof import('./src/composables/index')['baseUrl']
   const birdCardCaption: typeof import('./src/composables/shareCard')['birdCardCaption']
   const birdImageUrl: typeof import('./src/composables/birdImageUrl')['birdImageUrl']
   const birdLocationLinks: typeof import('./src/composables/birdDetail')['birdLocationLinks']
+  const buildSimilarSpeciesItems: typeof import('./src/composables/v3Bird')['buildSimilarSpeciesItems']
+  const buildV3MonographModel: typeof import('./src/composables/v3Bird')['buildV3MonographModel']
+  const canonicalBirdName: typeof import('./src/composables/v3Bird')['canonicalBirdName']
   const computed: typeof import('vue')['computed']
   const computedAsync: typeof import('@vueuse/core')['computedAsync']
   const computedEager: typeof import('@vueuse/core')['computedEager']
@@ -41,6 +45,9 @@ declare global {
   const fetchDailyBird: typeof import('./src/composables/botd')['fetchDailyBird']
   const fireUnlockConfetti: typeof import('./src/composables/confetti')['fireUnlockConfetti']
   const formatBirdSize: typeof import('./src/composables/format')['formatBirdSize']
+  const formatBirdWeight: typeof import('./src/composables/format')['formatBirdWeight']
+  const formatBirdWingspan: typeof import('./src/composables/format')['formatBirdWingspan']
+  const formatFieldIndexHeading: typeof import('./src/composables/v3Bird')['formatFieldIndexHeading']
   const formatSerial: typeof import('./src/composables/format')['formatSerial']
   const generateCard: typeof import('./src/composables/shareCard')['generateCard']
   const getCurrentInstance: typeof import('vue')['getCurrentInstance']
@@ -56,13 +63,17 @@ declare global {
   const injectLocal: typeof import('@vueuse/core')['injectLocal']
   const isBotd: typeof import('./src/composables/botd')['isBotd']
   const isDefined: typeof import('@vueuse/core')['isDefined']
+  const isPlainPrimaryClick: typeof import('./src/composables/v3Bird')['isPlainPrimaryClick']
   const isProxy: typeof import('vue')['isProxy']
   const isReactive: typeof import('vue')['isReactive']
   const isReadonly: typeof import('vue')['isReadonly']
   const isRef: typeof import('vue')['isRef']
+  const isV3PipelineBird: typeof import('./src/composables/v3Bird')['isV3PipelineBird']
   const makeDestructurable: typeof import('@vueuse/core')['makeDestructurable']
   const markRaw: typeof import('vue')['markRaw']
+  const navigateToSimilarSpecies: typeof import('./src/composables/v3Bird')['navigateToSimilarSpecies']
   const nextTick: typeof import('vue')['nextTick']
+  const normalizeSimilarSpeciesQuery: typeof import('./src/composables/v3Bird')['normalizeSimilarSpeciesQuery']
   const onActivated: typeof import('vue')['onActivated']
   const onBeforeMount: typeof import('vue')['onBeforeMount']
   const onBeforeRouteLeave: typeof import('vue-router')['onBeforeRouteLeave']
@@ -82,6 +93,7 @@ declare global {
   const onStartTyping: typeof import('@vueuse/core')['onStartTyping']
   const onUnmounted: typeof import('vue')['onUnmounted']
   const onUpdated: typeof import('vue')['onUpdated']
+  const parseHomeRouteFilters: typeof import('./src/composables/v3Bird')['parseHomeRouteFilters']
   const pausableWatch: typeof import('@vueuse/core')['pausableWatch']
   const prepareAdjacentBird: typeof import('./src/composables/birdDetail')['prepareAdjacentBird']
   const prepareBirdCard: typeof import('./src/composables/shareCard')['prepareBirdCard']
@@ -100,10 +112,15 @@ declare global {
   const refDefault: typeof import('@vueuse/core')['refDefault']
   const refThrottled: typeof import('@vueuse/core')['refThrottled']
   const refWithControl: typeof import('@vueuse/core')['refWithControl']
+  const resolveArchivalNotice: typeof import('./src/composables/v3Bird')['resolveArchivalNotice']
   const resolveBirdNeighbors: typeof import('./src/composables/birdDetail')['resolveBirdNeighbors']
   const resolveComponent: typeof import('vue')['resolveComponent']
   const resolveRef: typeof import('@vueuse/core')['resolveRef']
+  const resolveSimilarSpeciesSerial: typeof import('./src/composables/v3Bird')['resolveSimilarSpeciesSerial']
   const resolveUnref: typeof import('@vueuse/core')['resolveUnref']
+  const resolveV3Locations: typeof import('./src/composables/v3Bird')['resolveV3Locations']
+  const resolveV3MovementFacts: typeof import('./src/composables/v3Bird')['resolveV3MovementFacts']
+  const resolveV3Reference: typeof import('./src/composables/v3Bird')['resolveV3Reference']
   const saveBirdCard: typeof import('./src/composables/shareCard')['saveBirdCard']
   const setTheme: typeof import('./src/composables/settings')['setTheme']
   const settings: typeof import('./src/composables/settings')['settings']
@@ -327,12 +344,16 @@ declare module 'vue' {
   interface ComponentCustomProperties {
     readonly EffectScope: UnwrapRef<typeof import('vue')['EffectScope']>
     readonly RARITY_TINT_PERCENT: UnwrapRef<typeof import('./src/composables/rarity')['RARITY_TINT_PERCENT']>
+    readonly V3_PIPELINE_SIGNATURE: UnwrapRef<typeof import('./src/composables/v3Bird')['V3_PIPELINE_SIGNATURE']>
     readonly asyncComputed: UnwrapRef<typeof import('@vueuse/core')['asyncComputed']>
     readonly autoResetRef: UnwrapRef<typeof import('@vueuse/core')['autoResetRef']>
     readonly baseUrl: UnwrapRef<typeof import('./src/composables/index')['baseUrl']>
     readonly birdCardCaption: UnwrapRef<typeof import('./src/composables/shareCard')['birdCardCaption']>
     readonly birdImageUrl: UnwrapRef<typeof import('./src/composables/birdImageUrl')['birdImageUrl']>
     readonly birdLocationLinks: UnwrapRef<typeof import('./src/composables/birdDetail')['birdLocationLinks']>
+    readonly buildSimilarSpeciesItems: UnwrapRef<typeof import('./src/composables/v3Bird')['buildSimilarSpeciesItems']>
+    readonly buildV3MonographModel: UnwrapRef<typeof import('./src/composables/v3Bird')['buildV3MonographModel']>
+    readonly canonicalBirdName: UnwrapRef<typeof import('./src/composables/v3Bird')['canonicalBirdName']>
     readonly computed: UnwrapRef<typeof import('vue')['computed']>
     readonly computedAsync: UnwrapRef<typeof import('@vueuse/core')['computedAsync']>
     readonly computedEager: UnwrapRef<typeof import('@vueuse/core')['computedEager']>
@@ -361,6 +382,9 @@ declare module 'vue' {
     readonly fetchDailyBird: UnwrapRef<typeof import('./src/composables/botd')['fetchDailyBird']>
     readonly fireUnlockConfetti: UnwrapRef<typeof import('./src/composables/confetti')['fireUnlockConfetti']>
     readonly formatBirdSize: UnwrapRef<typeof import('./src/composables/format')['formatBirdSize']>
+    readonly formatBirdWeight: UnwrapRef<typeof import('./src/composables/format')['formatBirdWeight']>
+    readonly formatBirdWingspan: UnwrapRef<typeof import('./src/composables/format')['formatBirdWingspan']>
+    readonly formatFieldIndexHeading: UnwrapRef<typeof import('./src/composables/v3Bird')['formatFieldIndexHeading']>
     readonly formatSerial: UnwrapRef<typeof import('./src/composables/format')['formatSerial']>
     readonly generateCard: UnwrapRef<typeof import('./src/composables/shareCard')['generateCard']>
     readonly getCurrentInstance: UnwrapRef<typeof import('vue')['getCurrentInstance']>
@@ -376,13 +400,17 @@ declare module 'vue' {
     readonly injectLocal: UnwrapRef<typeof import('@vueuse/core')['injectLocal']>
     readonly isBotd: UnwrapRef<typeof import('./src/composables/botd')['isBotd']>
     readonly isDefined: UnwrapRef<typeof import('@vueuse/core')['isDefined']>
+    readonly isPlainPrimaryClick: UnwrapRef<typeof import('./src/composables/v3Bird')['isPlainPrimaryClick']>
     readonly isProxy: UnwrapRef<typeof import('vue')['isProxy']>
     readonly isReactive: UnwrapRef<typeof import('vue')['isReactive']>
     readonly isReadonly: UnwrapRef<typeof import('vue')['isReadonly']>
     readonly isRef: UnwrapRef<typeof import('vue')['isRef']>
+    readonly isV3PipelineBird: UnwrapRef<typeof import('./src/composables/v3Bird')['isV3PipelineBird']>
     readonly makeDestructurable: UnwrapRef<typeof import('@vueuse/core')['makeDestructurable']>
     readonly markRaw: UnwrapRef<typeof import('vue')['markRaw']>
+    readonly navigateToSimilarSpecies: UnwrapRef<typeof import('./src/composables/v3Bird')['navigateToSimilarSpecies']>
     readonly nextTick: UnwrapRef<typeof import('vue')['nextTick']>
+    readonly normalizeSimilarSpeciesQuery: UnwrapRef<typeof import('./src/composables/v3Bird')['normalizeSimilarSpeciesQuery']>
     readonly onActivated: UnwrapRef<typeof import('vue')['onActivated']>
     readonly onBeforeMount: UnwrapRef<typeof import('vue')['onBeforeMount']>
     readonly onBeforeRouteLeave: UnwrapRef<typeof import('vue-router')['onBeforeRouteLeave']>
@@ -402,6 +430,7 @@ declare module 'vue' {
     readonly onStartTyping: UnwrapRef<typeof import('@vueuse/core')['onStartTyping']>
     readonly onUnmounted: UnwrapRef<typeof import('vue')['onUnmounted']>
     readonly onUpdated: UnwrapRef<typeof import('vue')['onUpdated']>
+    readonly parseHomeRouteFilters: UnwrapRef<typeof import('./src/composables/v3Bird')['parseHomeRouteFilters']>
     readonly pausableWatch: UnwrapRef<typeof import('@vueuse/core')['pausableWatch']>
     readonly prepareAdjacentBird: UnwrapRef<typeof import('./src/composables/birdDetail')['prepareAdjacentBird']>
     readonly prepareBirdCard: UnwrapRef<typeof import('./src/composables/shareCard')['prepareBirdCard']>
@@ -420,10 +449,15 @@ declare module 'vue' {
     readonly refDefault: UnwrapRef<typeof import('@vueuse/core')['refDefault']>
     readonly refThrottled: UnwrapRef<typeof import('@vueuse/core')['refThrottled']>
     readonly refWithControl: UnwrapRef<typeof import('@vueuse/core')['refWithControl']>
+    readonly resolveArchivalNotice: UnwrapRef<typeof import('./src/composables/v3Bird')['resolveArchivalNotice']>
     readonly resolveBirdNeighbors: UnwrapRef<typeof import('./src/composables/birdDetail')['resolveBirdNeighbors']>
     readonly resolveComponent: UnwrapRef<typeof import('vue')['resolveComponent']>
     readonly resolveRef: UnwrapRef<typeof import('@vueuse/core')['resolveRef']>
+    readonly resolveSimilarSpeciesSerial: UnwrapRef<typeof import('./src/composables/v3Bird')['resolveSimilarSpeciesSerial']>
     readonly resolveUnref: UnwrapRef<typeof import('@vueuse/core')['resolveUnref']>
+    readonly resolveV3Locations: UnwrapRef<typeof import('./src/composables/v3Bird')['resolveV3Locations']>
+    readonly resolveV3MovementFacts: UnwrapRef<typeof import('./src/composables/v3Bird')['resolveV3MovementFacts']>
+    readonly resolveV3Reference: UnwrapRef<typeof import('./src/composables/v3Bird')['resolveV3Reference']>
     readonly saveBirdCard: UnwrapRef<typeof import('./src/composables/shareCard')['saveBirdCard']>
     readonly setTheme: UnwrapRef<typeof import('./src/composables/settings')['setTheme']>
     readonly settings: UnwrapRef<typeof import('./src/composables/settings')['settings']>
@@ -640,12 +674,16 @@ declare module '@vue/runtime-core' {
   interface ComponentCustomProperties {
     readonly EffectScope: UnwrapRef<typeof import('vue')['EffectScope']>
     readonly RARITY_TINT_PERCENT: UnwrapRef<typeof import('./src/composables/rarity')['RARITY_TINT_PERCENT']>
+    readonly V3_PIPELINE_SIGNATURE: UnwrapRef<typeof import('./src/composables/v3Bird')['V3_PIPELINE_SIGNATURE']>
     readonly asyncComputed: UnwrapRef<typeof import('@vueuse/core')['asyncComputed']>
     readonly autoResetRef: UnwrapRef<typeof import('@vueuse/core')['autoResetRef']>
     readonly baseUrl: UnwrapRef<typeof import('./src/composables/index')['baseUrl']>
     readonly birdCardCaption: UnwrapRef<typeof import('./src/composables/shareCard')['birdCardCaption']>
     readonly birdImageUrl: UnwrapRef<typeof import('./src/composables/birdImageUrl')['birdImageUrl']>
     readonly birdLocationLinks: UnwrapRef<typeof import('./src/composables/birdDetail')['birdLocationLinks']>
+    readonly buildSimilarSpeciesItems: UnwrapRef<typeof import('./src/composables/v3Bird')['buildSimilarSpeciesItems']>
+    readonly buildV3MonographModel: UnwrapRef<typeof import('./src/composables/v3Bird')['buildV3MonographModel']>
+    readonly canonicalBirdName: UnwrapRef<typeof import('./src/composables/v3Bird')['canonicalBirdName']>
     readonly computed: UnwrapRef<typeof import('vue')['computed']>
     readonly computedAsync: UnwrapRef<typeof import('@vueuse/core')['computedAsync']>
     readonly computedEager: UnwrapRef<typeof import('@vueuse/core')['computedEager']>
@@ -674,6 +712,9 @@ declare module '@vue/runtime-core' {
     readonly fetchDailyBird: UnwrapRef<typeof import('./src/composables/botd')['fetchDailyBird']>
     readonly fireUnlockConfetti: UnwrapRef<typeof import('./src/composables/confetti')['fireUnlockConfetti']>
     readonly formatBirdSize: UnwrapRef<typeof import('./src/composables/format')['formatBirdSize']>
+    readonly formatBirdWeight: UnwrapRef<typeof import('./src/composables/format')['formatBirdWeight']>
+    readonly formatBirdWingspan: UnwrapRef<typeof import('./src/composables/format')['formatBirdWingspan']>
+    readonly formatFieldIndexHeading: UnwrapRef<typeof import('./src/composables/v3Bird')['formatFieldIndexHeading']>
     readonly formatSerial: UnwrapRef<typeof import('./src/composables/format')['formatSerial']>
     readonly generateCard: UnwrapRef<typeof import('./src/composables/shareCard')['generateCard']>
     readonly getCurrentInstance: UnwrapRef<typeof import('vue')['getCurrentInstance']>
@@ -689,13 +730,17 @@ declare module '@vue/runtime-core' {
     readonly injectLocal: UnwrapRef<typeof import('@vueuse/core')['injectLocal']>
     readonly isBotd: UnwrapRef<typeof import('./src/composables/botd')['isBotd']>
     readonly isDefined: UnwrapRef<typeof import('@vueuse/core')['isDefined']>
+    readonly isPlainPrimaryClick: UnwrapRef<typeof import('./src/composables/v3Bird')['isPlainPrimaryClick']>
     readonly isProxy: UnwrapRef<typeof import('vue')['isProxy']>
     readonly isReactive: UnwrapRef<typeof import('vue')['isReactive']>
     readonly isReadonly: UnwrapRef<typeof import('vue')['isReadonly']>
     readonly isRef: UnwrapRef<typeof import('vue')['isRef']>
+    readonly isV3PipelineBird: UnwrapRef<typeof import('./src/composables/v3Bird')['isV3PipelineBird']>
     readonly makeDestructurable: UnwrapRef<typeof import('@vueuse/core')['makeDestructurable']>
     readonly markRaw: UnwrapRef<typeof import('vue')['markRaw']>
+    readonly navigateToSimilarSpecies: UnwrapRef<typeof import('./src/composables/v3Bird')['navigateToSimilarSpecies']>
     readonly nextTick: UnwrapRef<typeof import('vue')['nextTick']>
+    readonly normalizeSimilarSpeciesQuery: UnwrapRef<typeof import('./src/composables/v3Bird')['normalizeSimilarSpeciesQuery']>
     readonly onActivated: UnwrapRef<typeof import('vue')['onActivated']>
     readonly onBeforeMount: UnwrapRef<typeof import('vue')['onBeforeMount']>
     readonly onBeforeRouteLeave: UnwrapRef<typeof import('vue-router')['onBeforeRouteLeave']>
@@ -715,6 +760,7 @@ declare module '@vue/runtime-core' {
     readonly onStartTyping: UnwrapRef<typeof import('@vueuse/core')['onStartTyping']>
     readonly onUnmounted: UnwrapRef<typeof import('vue')['onUnmounted']>
     readonly onUpdated: UnwrapRef<typeof import('vue')['onUpdated']>
+    readonly parseHomeRouteFilters: UnwrapRef<typeof import('./src/composables/v3Bird')['parseHomeRouteFilters']>
     readonly pausableWatch: UnwrapRef<typeof import('@vueuse/core')['pausableWatch']>
     readonly prepareAdjacentBird: UnwrapRef<typeof import('./src/composables/birdDetail')['prepareAdjacentBird']>
     readonly prepareBirdCard: UnwrapRef<typeof import('./src/composables/shareCard')['prepareBirdCard']>
@@ -733,10 +779,15 @@ declare module '@vue/runtime-core' {
     readonly refDefault: UnwrapRef<typeof import('@vueuse/core')['refDefault']>
     readonly refThrottled: UnwrapRef<typeof import('@vueuse/core')['refThrottled']>
     readonly refWithControl: UnwrapRef<typeof import('@vueuse/core')['refWithControl']>
+    readonly resolveArchivalNotice: UnwrapRef<typeof import('./src/composables/v3Bird')['resolveArchivalNotice']>
     readonly resolveBirdNeighbors: UnwrapRef<typeof import('./src/composables/birdDetail')['resolveBirdNeighbors']>
     readonly resolveComponent: UnwrapRef<typeof import('vue')['resolveComponent']>
     readonly resolveRef: UnwrapRef<typeof import('@vueuse/core')['resolveRef']>
+    readonly resolveSimilarSpeciesSerial: UnwrapRef<typeof import('./src/composables/v3Bird')['resolveSimilarSpeciesSerial']>
     readonly resolveUnref: UnwrapRef<typeof import('@vueuse/core')['resolveUnref']>
+    readonly resolveV3Locations: UnwrapRef<typeof import('./src/composables/v3Bird')['resolveV3Locations']>
+    readonly resolveV3MovementFacts: UnwrapRef<typeof import('./src/composables/v3Bird')['resolveV3MovementFacts']>
+    readonly resolveV3Reference: UnwrapRef<typeof import('./src/composables/v3Bird')['resolveV3Reference']>
     readonly saveBirdCard: UnwrapRef<typeof import('./src/composables/shareCard')['saveBirdCard']>
     readonly setTheme: UnwrapRef<typeof import('./src/composables/settings')['setTheme']>
     readonly settings: UnwrapRef<typeof import('./src/composables/settings')['settings']>

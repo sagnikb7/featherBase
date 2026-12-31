@@ -6,8 +6,10 @@ import InstallBanner from '~/components/InstallBanner.vue'
 import { baseUrl, fetchDailyBird } from '~/composables'
 import SerialBadge from '~/components/SerialBadge.vue'
 import { birdImageUrl } from '~/composables/birdImageUrl'
+import { formatFieldIndexHeading, parseHomeRouteFilters } from '~/composables/v3Bird'
 
 const route = useRoute()
+const router = useRouter()
 
 interface GroupEntry { title: string, count: number }
 
@@ -61,6 +63,14 @@ watch(canRotateHint, (rotate) => {
 }, { immediate: true })
 
 const selectedGroup = ref('')
+const selectedOrder = ref('')
+const selectedFamily = ref('')
+const hasTaxonomyFilter = computed(() => Boolean(selectedGroup.value || selectedOrder.value || selectedFamily.value))
+const fieldIndexHeading = computed(() => formatFieldIndexHeading({
+  group: selectedGroup.value,
+  order: selectedOrder.value,
+  family: selectedFamily.value,
+}))
 const groups = ref<GroupEntry[]>([])
 const birds = ref<BirdListEntry[]>([])
 const searchResults = ref<BirdListEntry[]>([])
@@ -110,7 +120,19 @@ async function fetchGroups() {
 }
 
 function selectGroup(group: string) {
+  const hadRouteTaxonomy = Boolean(route.query.group || route.query.order || route.query.family)
   selectedGroup.value = group
+  selectedOrder.value = ''
+  selectedFamily.value = ''
+  if (hadRouteTaxonomy) {
+    const nextQuery = { ...route.query }
+    delete nextQuery.group
+    delete nextQuery.order
+    delete nextQuery.family
+    if (group)
+      nextQuery.group = group
+    void router.replace({ path: '/', query: nextQuery })
+  }
   onGroupChange()
 }
 
@@ -137,6 +159,10 @@ async function fetchBirds(page = 1) {
     const params = new URLSearchParams({ page: String(page), size: String(PAGE_SIZE) })
     if (selectedGroup.value)
       params.set('group', selectedGroup.value)
+    if (selectedOrder.value)
+      params.set('order', selectedOrder.value)
+    if (selectedFamily.value)
+      params.set('family', selectedFamily.value)
 
     const response = await fetch(`${baseUrl}/v1.0/birds?${params}`)
     const result = await response.json()
@@ -190,7 +216,7 @@ async function searchBirds(query: string, request: AbortController) {
   }
 }
 
-function onSearchInput() {
+function triggerSearch(immediate = false) {
   clearTimeout(blurTimer)
   stopSearch()
   searchResults.value = []
@@ -203,11 +229,24 @@ function onSearchInput() {
   const query = normalizedSearch.value
   searchRequest = request
   searching.value = true
-  searchTimer = setTimeout(() => searchBirds(query, request), 300)
+  if (immediate)
+    void searchBirds(query, request)
+  else
+    searchTimer = setTimeout(() => searchBirds(query, request), 300)
+}
+
+function onSearchInput() {
+  triggerSearch(false)
 }
 
 function clearSearch() {
   searchQuery.value = ''
+  if (route.query.q || route.query.search) {
+    const nextQuery = { ...route.query }
+    delete nextQuery.q
+    delete nextQuery.search
+    void router.replace({ path: '/', query: nextQuery })
+  }
   onSearchInput()
 }
 
@@ -280,6 +319,27 @@ watch([fieldIndex, birds, isPhone], ([list, , phone], _, onCleanup) => {
 const sentinel = ref<HTMLElement | null>(null)
 let observer: IntersectionObserver | null = null
 
+function applyRouteFilters(query: Record<string, unknown>, initialLoad = false) {
+  const parsed = parseHomeRouteFilters(query)
+  const taxonomyChanged = parsed.group !== selectedGroup.value
+    || parsed.order !== selectedOrder.value
+    || parsed.family !== selectedFamily.value
+
+  selectedGroup.value = parsed.group
+  selectedOrder.value = parsed.order
+  selectedFamily.value = parsed.family
+
+  if (parsed.q !== searchQuery.value && (parsed.q || initialLoad)) {
+    searchQuery.value = parsed.q
+    triggerSearch(true)
+  }
+
+  if (!initialLoad && taxonomyChanged) {
+    birds.value = []
+    fetchBirds(1)
+  }
+}
+
 onMounted(() => {
   observer = new IntersectionObserver(
     (entries) => {
@@ -289,10 +349,8 @@ onMounted(() => {
     { rootMargin: '200px' },
   )
 
-  // Pre-select group from query param (e.g. navigating from detail page group pill)
-  const groupFromQuery = route.query.group as string | undefined
-  if (groupFromQuery)
-    selectedGroup.value = groupFromQuery
+  applyRouteFilters(route.query, true)
+  watch(() => route.query, nextQuery => applyRouteFilters(nextQuery, false))
 
   fetchGroups()
 
@@ -382,8 +440,8 @@ onUnmounted(() => {
       <div v-if="groups.length" class="group-chips">
         <button
           class="group-chip"
-          :class="{ active: selectedGroup === '' }"
-          :aria-pressed="selectedGroup === ''"
+          :class="{ active: !hasTaxonomyFilter }"
+          :aria-pressed="!hasTaxonomyFilter"
           @click="selectGroup('')"
         >
           All
@@ -412,7 +470,7 @@ onUnmounted(() => {
 
     <InstallBanner />
 
-    <div v-if="botdLoading && !selectedGroup" class="botd-card botd-skeleton" aria-hidden="true">
+    <div v-if="botdLoading && !hasTaxonomyFilter" class="botd-card botd-skeleton" aria-hidden="true">
       <div class="botd-copy">
         <div class="botd-skeleton-label" />
         <div class="botd-skeleton-name" />
@@ -422,7 +480,7 @@ onUnmounted(() => {
     </div>
 
     <a
-      v-else-if="birdOfTheDay && !selectedGroup"
+      v-else-if="birdOfTheDay && !hasTaxonomyFilter"
       :href="`/bird/${birdOfTheDay.serialNumber}`"
       class="botd-card"
       :class="{ 'botd-card--text': !dailyPhoto }"
@@ -446,7 +504,7 @@ onUnmounted(() => {
     <div v-if="!loading" class="index-header">
       <span class="index-header-label">
         <span i-ph-list-dashes class="index-header-icon" />
-        {{ selectedGroup ? selectedGroup : 'Field Index' }}
+        {{ fieldIndexHeading }}
       </span>
       <span class="index-header-count">{{ totalCount }} species</span>
     </div>

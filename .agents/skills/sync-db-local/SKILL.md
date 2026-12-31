@@ -7,9 +7,9 @@ description: >-
   local, create a local backup/dump, or pull production/Atlas records locally.
 ---
 
-# Sync / Dump MongoDB to Local Snapshot (Zero Credential Retention)
+# Sync / Dump MongoDB to Local Snapshot & Local MongoDB (Zero Credential Retention)
 
-Creates a deterministic local JSON copy of the `birds` and `meta` collections in `data/local-dump/` (gitignored) without ever storing, echoing, or remembering the MongoDB connection string.
+Creates a deterministic local JSON copy of the `birds` and `meta` collections in `data/local-dump/` (gitignored) **and** mirrors both collections into the local MongoDB instance at `mongodb://127.0.0.1:27017/featherBase` (configurable via `LOCAL_MONGO_DB`), without ever storing, echoing, or remembering the cloud MongoDB connection string.
 
 ## Non-Negotiable Security & Privacy Guardrails
 
@@ -26,11 +26,13 @@ Creates a deterministic local JSON copy of the `birds` and `meta` collections in
 
 ## Commands
 
-| Goal | Command | Output Location |
+| Goal | Command | Output / Target |
 | --- | --- | --- |
-| Sync latest local mirror (`birds.json`, `meta.json`, `manifest.json`) | `pnpm db:sync-local` | `data/local-dump/latest/` |
-| Sync latest + keep a timestamped backup snapshot | `pnpm db:dump` | `data/local-dump/latest/` + `data/local-dump/snapshots/dump-<ISO>/` |
-| One-time hidden TTY prompt (when `.env` has no `MONGO_DB`) | `pnpm db:dump --prompt-uri` | Same as above; URI is muted & discarded immediately |
+| Sync Atlas → local JSON mirror **and** `localhost:27017/featherBase` | `pnpm db:sync-local` | `data/local-dump/latest/` + local Mongo `featherBase` (`birds`, `meta`) |
+| Sync Atlas → local JSON + timestamped backup **and** local Mongo | `pnpm db:dump` | `data/local-dump/latest/` + `snapshots/dump-<ISO>/` + local Mongo `featherBase` |
+| Hydrate `localhost:27017/featherBase` directly from `data/local-dump/latest/` (no Atlas call) | `node src/scripts/sync-db-local.js --from-local-dump` | Local Mongo `featherBase` (`birds`, `meta`) |
+| Dump JSON files only (skip local `mongod`) | `pnpm db:sync-local -- --skip-local-mongo` | `data/local-dump/latest/` |
+| One-time hidden TTY prompt (when `.env` has no `MONGO_DB`) | `pnpm db:dump --prompt-uri` | Same as `db:dump`; URI is muted & discarded immediately |
 
 ---
 

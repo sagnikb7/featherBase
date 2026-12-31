@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatBirdSize } from '../src/composables/format'
+import { formatBirdSize, formatBirdWeight, formatBirdWingspan } from '../src/composables/format'
 import { getIucnStatusLabel } from '../src/composables/iucn'
 
 describe('formatBirdSize', () => {
@@ -36,5 +36,20 @@ describe('getIucnStatusLabel', () => {
     expect(getIucnStatusLabel('DD')).toBe('Data Deficient')
     expect(getIucnStatusLabel('NE')).toBe('Not Evaluated')
     expect(getIucnStatusLabel(null)).toBe('')
+  })
+})
+
+describe('formatBirdWeight and formatBirdWingspan', () => {
+  it('formats gram and kilogram ranges with non-breaking unit spacing', () => {
+    expect(formatBirdWeight({ min: 180, max: 240 })).toBe('180–240\u00A0g')
+    expect(formatBirdWeight({ min: 300, max: 300 })).toBe('300\u00A0g')
+    expect(formatBirdWeight({ min: 712, max: 1050 })).toBe('0.71–1.05\u00A0kg')
+    expect(formatBirdWeight(null)).toBeNull()
+  })
+
+  it('formats wingspan ranges and single measurements cleanly', () => {
+    expect(formatBirdWingspan({ min: 85, max: 95 })).toBe('85–95\u00A0cm')
+    expect(formatBirdWingspan({ min: 120, max: 120 })).toBe('120\u00A0cm')
+    expect(formatBirdWingspan(undefined)).toBeNull()
   })
 })

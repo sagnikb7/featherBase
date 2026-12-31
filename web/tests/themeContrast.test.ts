@@ -89,6 +89,7 @@ describe.each([
     }
     expect(contrast(color('danger-text'), color('bg-raised')), 'offline banner').toBeGreaterThanOrEqual(4.5)
     expect(contrast(color('danger-text'), color('danger-light', color('bg'))), 'error text').toBeGreaterThanOrEqual(4.5)
+    expect(contrast(color('accent'), color('bg-muted')), 'v3 control accent boundary on muted hover').toBeGreaterThanOrEqual(3)
   })
 
   it('distinguishes the selected theme card from its neighbors', () => {

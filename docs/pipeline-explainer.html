@@ -1013,13 +1013,13 @@
           <svg class="ring-svg" width="64" height="64" viewBox="0 0 42 42" aria-hidden="true">
             <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-pending)" stroke-width="4.6" />
             <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v1)" stroke-width="4.6" stroke-dasharray="43.8 56.2" stroke-dashoffset="0" />
-            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v2)" stroke-width="4.6" stroke-dasharray="15.1 84.9" stroke-dashoffset="0" />
-            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v3)" stroke-width="4.6" stroke-dasharray="7.9 92.1" stroke-dashoffset="0" />
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v2)" stroke-width="4.6" stroke-dasharray="18.7 81.3" stroke-dashoffset="0" />
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v3)" stroke-width="4.6" stroke-dasharray="11.5 88.5" stroke-dashoffset="0" />
           </svg>
           <div class="kpi-meta">
             <div class="kpi-label">Species data collected</div>
             <div class="kpi-value">610 / 1,394</div>
-            <div class="kpi-detail">210 rich v2/v3 · 400 v1 · 784 left</div>
+            <div class="kpi-detail">260 rich v2/v3 · 350 v1 · 784 left</div>
           </div>
         </div>
 
@@ -1027,12 +1027,12 @@
         <div class="kpi-card">
           <svg class="ring-svg" width="64" height="64" viewBox="0 0 42 42" aria-hidden="true">
             <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-pending)" stroke-width="4.6" />
-            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v3)" stroke-width="4.6" stroke-dasharray="7.9 92.1" stroke-dashoffset="0" />
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v3)" stroke-width="4.6" stroke-dasharray="11.5 88.5" stroke-dashoffset="0" />
           </svg>
           <div class="kpi-meta">
             <div class="kpi-label">v3 two-agent verified</div>
-            <div class="kpi-value">110 / 1,394</div>
-            <div class="kpi-detail">Batches 01–10 &amp; 61 in MongoDB</div>
+            <div class="kpi-value">160 / 1,394</div>
+            <div class="kpi-detail">Batches 01–15 &amp; 61 in MongoDB</div>
           </div>
         </div>
 
@@ -1075,11 +1075,11 @@
             <span class="serial-badge">43.8% in DB / staged</span>
           </div>
 
-          <div class="progress-bar-track" role="img" aria-label="Data progress: 110 v3 verified, 100 April v2, 400 v1 baseline, 784 remaining">
+          <div class="progress-bar-track" role="img" aria-label="Data progress: 160 v3 verified, 100 April v2, 350 v1 baseline, 784 remaining">
             <div
               class="progress-seg"
-              style="width: 7.9%; background: var(--status-v3);"
-              onmousemove="showTip(event, 'v3_verified (fb-pipeline-v3.0): 110 species — #0001–0100 & #0601–0610 (all in MongoDB)')"
+              style="width: 11.5%; background: var(--status-v3);"
+              onmousemove="showTip(event, 'v3_verified (fb-pipeline-v3.0): 160 species — #0001–0150 & #0601–0610 (all in MongoDB)')"
               onmouseleave="hideTip()"
             ></div>
             <div
@@ -1090,8 +1090,8 @@
             ></div>
             <div
               class="progress-seg"
-              style="width: 28.7%; background: var(--status-v1);"
-              onmousemove="showTip(event, 'v1_needs_v2 (legacy-v1-2024): 400 species — #0101–0400 & #0501–0600')"
+              style="width: 25.1%; background: var(--status-v1);"
+              onmousemove="showTip(event, 'v1_needs_v2 (legacy-v1-2024): 350 species — #0151–0400 & #0501–0600')"
               onmouseleave="hideTip()"
             ></div>
             <div
@@ -1108,7 +1108,7 @@
                 <span class="swatch" style="background: var(--status-v3);"></span>
                 <span>Done — Two-agent verified (<code>fb-pipeline-v3.0</code>)</span>
               </span>
-              <span class="ledger-count">110 spp · 0001–0100, 0601–0610</span>
+              <span class="ledger-count">160 spp · 0001–0150, 0601–0610</span>
             </div>
             <div class="ledger-row">
               <span class="ledger-left">
@@ -1122,7 +1122,7 @@
                 <span class="swatch" style="background: var(--status-v1);"></span>
                 <span>In catalog (v1 baseline) — Needs v3 enrichment</span>
               </span>
-              <span class="ledger-count">400 spp · 0101–0400, 0501–0600</span>
+              <span class="ledger-count">350 spp · 0151–0400, 0501–0600</span>
             </div>
             <div class="ledger-row">
               <span class="ledger-left">
@@ -1185,7 +1185,7 @@
                 <span class="swatch" style="background: var(--status-v2);"></span>
                 <span>Wikipedia clean Markdown archived (<code>wiki_archive/</code>)</span>
               </span>
-              <span class="ledger-count">110 / 1,394 cached</span>
+              <span class="ledger-count">160 / 1,394 cached</span>
             </div>
             <div class="ledger-row">
               <span class="ledger-left">
@@ -1414,9 +1414,9 @@
           <div class="sim-box">
             <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px;">
               <label for="batch-slider" style="font-weight: 600; font-size: 0.9rem;">Simulate remaining batches</label>
-              <span id="sim-count" class="serial-badge">128 batches (1,280 spp)</span>
+              <span id="sim-count" class="serial-badge">124 batches (1,240 spp)</span>
             </div>
-            <input id="batch-slider" class="sim-slider" type="range" min="1" max="128" value="128" oninput="updateCostSim()" />
+            <input id="batch-slider" class="sim-slider" type="range" min="1" max="124" value="124" oninput="updateCostSim()" />
 
             <div class="ledger-list">
               <div class="ledger-row">
@@ -1446,7 +1446,7 @@
             <h2 class="section-heading">Recorded run costs &amp; token usage</h2>
             <p class="section-sub">Estimated API-equivalent cost using the 75/25 Hydrogen + Neon blend (<code>$1.875/1M in</code>, <code>$0.469/1M cache read</code>, <code>$9.375/1M out</code>). Prior-session batches without granular cache splits use the <code>~$0.68 / 10 spp</code> simulator rate.</p>
           </div>
-          <span class="serial-badge">110 spp · ~$6.61 total</span>
+          <span class="serial-badge">160 spp · ~$9.26 total</span>
         </div>
         <div style="overflow-x: auto;">
           <table style="width: 100%; border-collapse: collapse; font-size: 0.86rem;">
@@ -1687,7 +1687,7 @@
       let isLight = true;
       let note = 'New Wikipedia species appended safely above #0600.';
 
-      if (batchNo >= 1 && batchNo <= 10) {
+      if (batchNo >= 1 && batchNo <= 15) {
         dataStatus = 'v3 verified — 10/10 stamped fb-pipeline-v3.0 in MongoDB (data/birdsV2/' + batchNo + '.json)';
         dataColor = 'var(--status-v3)';
         isLight = false;
@@ -1704,12 +1704,12 @@
         dataColor = 'var(--status-v2)';
         isLight = false;
         note = 'Previously enriched in April 2026; can be re-audited later with --track reverify-legacy.';
-      } else if (batchNo >= 11 && batchNo <= 60) {
+      } else if (batchNo >= 16 && batchNo <= 60) {
         dataStatus = 'v1 baseline in MongoDB — 10/10 awaiting v3 enrichment';
         dataColor = 'var(--status-v1)';
         isLight = false;
-        note = batchNo === 11
-          ? 'Recommended next local enrichment batch (#0101–0110 -> data/birdsV2/11.json).'
+        note = batchNo === 16
+          ? 'Recommended next local enrichment batch (#0151–0160 -> data/birdsV2/16.json).'
           : 'Existing v1 MongoDB records with locked serials.';
       }
 
@@ -1789,6 +1789,11 @@
       8: { label: 'Batch 08', serials: '#0071–0080', input: 87521, cache: 147068, output: 34470, total: 269059, cost: 0.56, note: '' },
       9: { label: 'Batch 09', serials: '#0081–0090', input: 98015, cache: 147068, output: 35891, total: 280974, cost: 0.59, note: '' },
       10: { label: 'Batch 10', serials: '#0091–0100', input: 93839, cache: 147058, output: 31424, total: 272321, cost: 0.54, note: '' },
+      11: { label: 'Batch 11', serials: '#0101–0110', input: 75060, cache: 154875, output: 29606, total: 259541, cost: 0.49, note: '' },
+      12: { label: 'Batch 12', serials: '#0111–0120', input: 87998, cache: 150977, output: 30760, total: 269735, cost: 0.52, note: '' },
+      13: { label: 'Batch 13', serials: '#0121–0130', input: 91955, cache: 149020, output: 33473, total: 274448, cost: 0.56, note: '' },
+      14: { label: 'Batch 14', serials: '#0131–0140', input: 82386, cache: 152922, output: 31368, total: 266676, cost: 0.52, note: '' },
+      15: { label: 'Batch 15', serials: '#0141–0150', input: 97155, cache: 152925, output: 33035, total: 283115, cost: 0.56, note: '' },
       61: { label: 'Batch 61', serials: '#0601–0610', input: 49062, cache: 77440, output: 17263, total: '~285k*', cost: 0.63, note: '#601–605 (~$0.34*) + #606–610 ($0.29 actual)' }
     };
 
@@ -1813,7 +1818,7 @@
       });
       rows.push(
         '<tr style="font-weight: 600;">' +
-          '<td colspan="6" style="padding: 10px;">Total across 11 completed v3 batches (110 species)</td>' +
+          '<td colspan="6" style="padding: 10px;">Total across 16 completed v3 batches (160 species)</td>' +
           '<td style="padding: 10px; text-align: right; color: var(--accent);">~$' + totalCost.toFixed(2) + '</td>' +
         '</tr>'
       );
@@ -1930,11 +1935,11 @@
       },
       imgcollect: {
         badge: 'Track B1',
-        title: 'birdsImgCollector + ebirdSlug persistence',
-        cmd: 'cd ../birdsImgCollector && pnpm start <serials>',
-        files: 'Downloads raw JPEGs to images/ & updates MongoDB meta + birds.ebirdSlug',
-        engine: 'Offline ebird.csv lookup + downloader',
-        guard: 'Persists ebirdSlug, marks zero-media pages as no_images_available, and fails fast if Anubis PoW gate is served.'
+        title: 'birdsImgCollector (Docker + bind mount) + meta persistence',
+        cmd: 'cd ../birdsImgCollector && docker run --rm --env-file .env -v "$PWD/images:/app/images" -v "$(cd ../birdImages/assets/images/optimised_birds && pwd):/birdImages/assets/images/optimised_birds:ro" birds-img-collector:local <serials>',
+        files: 'Streams raw JPEGs via bind mount to host images/ & updates MongoDB meta + birds.ebirdSlug',
+        engine: 'Docker (node:22 + Debian Chromium + Puppeteer 26) + offline ebird.csv',
+        guard: 'Pins Node 22/Chromium away from host Node 26, mounts birdImages RO for duplicate skip checks, persists ebirdSlug, and marks zero-media taxa as no_images_available (run manually in terminal due to eBird Anubis PoW gate).'
       },
       imgbench: {
         badge: 'Track B2',

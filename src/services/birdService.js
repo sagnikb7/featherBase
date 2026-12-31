@@ -60,12 +60,21 @@ const getDailyBird = async (day) => {
  * @param {string} search
  * @param {{ orders: string[], families: string[], groups: string[] }} lists
  */
+const buildNameWordBoundaryPattern = (search) => {
+  const escaped = escapeRegex(search);
+  const hyphenSpaceFlexible = escaped.replace(/[-\s–—]+/g, '[-\\s–—]+');
+  return hyphenSpaceFlexible.replace(/\bgrey\b|\bgray\b/gi, 'gr[ae]y');
+};
+
 const buildSearchFilterFromLists = (search, { orders = [], families = [], groups = [] } = {}) => {
   if (/^\d+$/.test(search)) {
     return { serialNumber: Number(search) };
   }
 
-  const wordBoundaryRegex = { $regex: `\\b${escapeRegex(search)}`, $options: 'i' };
+  const wordBoundaryRegex = {
+    $regex: `\\b${buildNameWordBoundaryPattern(search)}`,
+    $options: 'i',
+  };
 
   const matchedOrders = prefixMatch(orders, search);
   const matchedFamilies = prefixMatch(families, search);

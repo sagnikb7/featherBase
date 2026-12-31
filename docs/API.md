@@ -20,7 +20,7 @@ Use the public positive integer `serialNumber` for `:id`. Invalid query or path 
 
 - `page` is one-based and defaults to 1. `size` defaults to 10 and accepts 1–100. Pagination includes `page`, `size`, `total`, `totalPages`, `hasNext`, and `hasPrevious`.
 - `search` is trimmed and accepts up to 100 characters. Digits alone perform an exact serial match. Text requires at least three characters.
-- Text matches case-insensitive word prefixes in the common or scientific name. For example, `owl` finds `Barn Owl` and `Owlet`. It also matches the start of known order, family, or group names. Matching taxonomy values join the name alternatives in the same query.
+- Text matches case-insensitive word prefixes in the common or scientific name, treating hyphens and spaces interchangeably and matching `grey`/`gray` variants. For example, `owl` finds `Barn Owl` and `Owlet`, and `Lesser Whistling-Duck` matches `Lesser Whistling Duck`. It also matches the start of known order, family, or group names. Matching taxonomy values join the name alternatives in the same query.
 - `group`, `family`, and `order` are additional case-insensitive exact filters. They narrow the search results. The service caches taxonomy lookups for one hour.
 
 ## Admin update

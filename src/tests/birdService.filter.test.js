@@ -96,6 +96,23 @@ describe('name search — word-boundary regex', () => {
     assert.match('Barn owl', re);
     assert.match('BARN OWL', re);
   });
+
+  it('matches hyphenated and space-separated common names interchangeably', () => {
+    const fromHyphen = toRegex(getOrClause(buildSearchFilterFromLists('Lesser Whistling-Duck', LISTS), 'name').name);
+    assert.match('Lesser Whistling Duck', fromHyphen);
+    assert.match('Lesser Whistling-Duck', fromHyphen);
+
+    const fromSpace = toRegex(getOrClause(buildSearchFilterFromLists('Knob billed Duck', LISTS), 'name').name);
+    assert.match('Knob-billed Duck', fromSpace);
+  });
+
+  it('matches British grey and American gray spellings interchangeably', () => {
+    const fromGrey = toRegex(getOrClause(buildSearchFilterFromLists('Grey Francolin', LISTS), 'name').name);
+    assert.match('Gray Francolin', fromGrey);
+
+    const fromGray = toRegex(getOrClause(buildSearchFilterFromLists('Gray-bellied Cuckoo', LISTS), 'name').name);
+    assert.match('Grey-bellied Cuckoo', fromGray);
+  });
 });
 
 // ─── Scientific name — word-boundary on genus AND species ────────────────────

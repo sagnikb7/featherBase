@@ -89,19 +89,32 @@ Every time a batch finishes, complete all of the following without waiting to be
 4. Re-sync the local MongoDB snapshot (`pnpm db:sync-local`) after any DB write.
 5. With user authorization to push, stage and commit only the relevant pipeline files (`data/birdsV2/*.json`, `DataCollector/PIPELINE_LEDGER.md`, `DataCollector/verification_log.csv`, `DataCollector/india_birds_master.csv`, `DataCollector/wiki_archive/*.md`, `docs/pipeline-explainer.html`, and any updated skill/doc files) and push to the remote. Never commit `.env` or `data/local-dump/*`.
 
-### Phase 4 — Conditional Image Collection & Compression (`has_images=false` Only)
+### Phase 4 — Conditional Image Collection & Compression (`imageStatus === 'pending'` Only)
 
-Filter the batch to serials where `has_images=false` in `DataCollector/india_birds_master.csv`, then:
+Filter the batch to serials where `image_status === 'pending'` (`has_images=false` and not `no_images_available`) in `DataCollector/india_birds_master.csv`.
 
-1. Collect images & store `ebirdSlug` + `meta.images` in MongoDB:
+> **Operational Policy Note:** `ebird.org/species/*` gates sessions behind an Anubis Proof-of-Work anti-bot challenge (`#anubis_challenge`). Never execute `birdsImgCollector` from agent tools to solve or wait out the PoW gate — give the user the Docker + `imagebench-cli` command block below to run in their terminal, then verify outputs and update the ledger/HTML report once they confirm completion.
+
+**Why Hybrid Docker + Native macOS is preferred:**
+- **Step B1 (`birdsImgCollector` in Docker)**: Pins `node:22-bookworm-slim` + Debian `/usr/bin/chromium` + `puppeteer@26.3.0` (avoiding host Node 26 / Chrome drift). Bind-mounting `-v "$PWD/images:/app/images"` streams raw JPEGs straight onto macOS (no `docker cp` needed), and mounting `../birdImages/.../optimised_birds` read-only at `/birdImages/assets/images/optimised_birds:ro` preserves the secondary file-existence skip check inside the container.
+- **Step B2 (`imagebench-cli` native on macOS)**: Runs the native `arm64` macOS `mozjpeg 4.1.5` + `exiftool 13.25` binary directly against the bind-mounted `birdsImgCollector/images` directory into `birdImages`, preserving exact filenames recorded in MongoDB `meta.images`, followed by `rm -f .../images/*.jpg` cleanup.
+
+1. Collect images & store `ebirdSlug` + `meta.images` in MongoDB (user runs in terminal):
    ```sh
-   cd /Users/sagnikbetal/Desktop/myProjects/birdsImgCollector && pnpm start 601-612
+   cd /Users/sagnikbetal/Desktop/myProjects/birdsImgCollector && mkdir -p images
+   docker build -t birds-img-collector:local .
+   docker run --rm --env-file .env \
+     --add-host=host.docker.internal:host-gateway \
+     -v "$PWD/images:/app/images" \
+     -v "/Users/sagnikbetal/Desktop/myProjects/birdImages/assets/images/optimised_birds:/birdImages/assets/images/optimised_birds:ro" \
+     birds-img-collector:local 601-610
    ```
-2. Compress with `imagebench-cli` into `birdImages`:
+2. Compress with native macOS `imagebench-cli` into `birdImages` and clear staging `images/`:
    ```sh
    /Users/sagnikbetal/Desktop/myProjects/imagebench/dist/ImageBench.app/Contents/MacOS/imagebench-cli compress \
      /Users/sagnikbetal/Desktop/myProjects/birdsImgCollector/images \
      --output /Users/sagnikbetal/Desktop/myProjects/birdImages/assets/images/optimised_birds \
      --preset web --metadata remove-all --json
+   rm -f /Users/sagnikbetal/Desktop/myProjects/birdsImgCollector/images/*.jpg
    ```
-3. Re-run `pnpm pipeline:build-list --from-file ...` (or refresh image counts) and update `DataCollector/PIPELINE_LEDGER.md`.
+3. Re-run `pnpm pipeline:build-list` and `pnpm db:sync-local`, then update `DataCollector/PIPELINE_LEDGER.md` and `docs/pipeline-explainer.html`.
