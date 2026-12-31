@@ -11,7 +11,11 @@ import {
   reconcileSpeciesCatalog,
 } from '../scripts/build-species-list.js';
 import { convertWikipediaWikitextToMarkdown } from '../scripts/archive-wikipedia.js';
-import { mapBirdV2, processUpsertRecord } from '../scripts/upsert-birds-v2.js';
+import {
+  mapBirdV2,
+  processUpsertRecord,
+  syncMasterWikipediaUrls,
+} from '../scripts/upsert-birds-v2.js';
 import { appendBatchVerificationCsv } from '../scripts/record-batch-verification.js';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -322,9 +326,14 @@ describe('upsert-birds-v2 drift-safe persistence', () => {
     assert.equal(createdDoc.verification.ornithology.verifierModel, 'Gemini 4 Neon');
   });
 
-  it('maps v2 fields deterministically and records audit rows into verification CSV', async () => {
-    const mapped = mapBirdV2(validFixtureRecord, ebirdMaps.scientificNameMap.get('branta leucopsis'));
+  it('maps v2 fields deterministically and records audit rows into verification CSV', async (t) => {
+    const mapped = mapBirdV2(
+      validFixtureRecord,
+      ebirdMaps.scientificNameMap.get('branta leucopsis'),
+      'https://en.wikipedia.org/wiki/Barnacle_goose',
+    );
     assert.equal(mapped.ebirdSlug, 'bargoo');
+    assert.equal(mapped.wikipediaUrl, 'https://en.wikipedia.org/wiki/Barnacle_goose');
     assert.equal(mapped.size, 'large');
     assert.deepEqual(mapped.weightG, { min: 1210, max: 2230 });
 
@@ -332,11 +341,32 @@ describe('upsert-birds-v2 drift-safe persistence', () => {
     try {
       const batchPath = path.join(dir, 'batch.json');
       const csvPath = path.join(dir, 'verification.csv');
+      const masterPath = path.join(dir, 'master.csv');
       await writeFile(batchPath, JSON.stringify([validFixtureRecord]), 'utf8');
       const count = await appendBatchVerificationCsv(batchPath, csvPath);
       assert.equal(count, 1);
       const csvText = await readFile(csvPath, 'utf8');
       assert.match(csvText, /601,Barnacle goose,Branta leucopsis,bargoo,fb-pipeline-v3\.0,verified,2026-12-30/);
+
+      await writeFile(
+        masterPath,
+        [
+          'serial_number,scientific_name,wiki_scientific_name,wikipedia_url',
+          '601,Branta leucopsis,Branta leucopsis,https://en.wikipedia.org/wiki/Barnacle_goose',
+        ].join('\n'),
+        'utf8',
+      );
+      t.mock.method(birdModel, 'get', async () => [
+        { _id: 'id-601', serialNumber: 601, scientificName: 'Branta leucopsis' },
+      ]);
+      const update = t.mock.method(birdModel, 'update', async () => {});
+      const syncStats = await syncMasterWikipediaUrls(masterPath);
+      assert.deepEqual(syncStats, { scanned: 1, updated: 1 });
+      assert.equal(update.mock.callCount(), 1);
+      assert.deepEqual(update.mock.calls[0].arguments, [
+        { _id: 'id-601' },
+        { $set: { wikipediaUrl: 'https://en.wikipedia.org/wiki/Barnacle_goose' } },
+      ]);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

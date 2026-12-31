@@ -10,9 +10,16 @@ import {
   sizeCategoryForLengthCm,
   validateBirdRecord,
 } from './birdBatchSchema.js';
-import { DEFAULT_EBIRD_CSV_PATH, loadEbirdCsv, normalizeCommonNameKey } from './ebirdCsv.js';
+import {
+  DEFAULT_EBIRD_CSV_PATH,
+  loadEbirdCsv,
+  normalizeCommonNameKey,
+  readCsvObjects,
+} from './ebirdCsv.js';
 import birdBasicModel from '#models/birdBasicModel.js';
 import { generateMD5Hash } from '#utils/common.js';
+
+const DEFAULT_MASTER_CSV_PATH = path.join(process.cwd(), 'DataCollector/india_birds_master.csv');
 
 const SKIP_ON_UPDATE = new Set([
   'order', 'family', 'commonGroup', 'scientificName', 'name',
@@ -58,12 +65,15 @@ function mapVerificationMeta(meta) {
   };
 }
 
-export function mapBirdV2(fc, csvRow = null) {
+export function mapBirdV2(fc, csvRow = null, wikipediaUrl = null) {
   const lengthCm = fc.Size_of_the_bird.length_cm;
   const category = fc.Size_of_the_bird.category.toLowerCase();
   const canonicalSciName = csvRow ? csvRow.scientificName : fc.Scientific_Name.trim();
   const slugFields = csvRow?.speciesCode
     ? { speciesCode: csvRow.speciesCode, ebirdSlug: csvRow.speciesCode }
+    : {};
+  const cleanWikiUrl = typeof wikipediaUrl === 'string' && wikipediaUrl.trim()
+    ? { wikipediaUrl: wikipediaUrl.trim() }
     : {};
 
   return {
@@ -91,6 +101,7 @@ export function mapBirdV2(fc, csvRow = null) {
     similarSpecies: Array.isArray(fc.Similar_species_in_India) ? fc.Similar_species_in_India : [],
     diet: toStringList(fc.Diet, true),
     ...slugFields,
+    ...cleanWikiUrl,
     ...(fc.Verification ? { pipelineVersion: fc.Verification.pipeline_version || PIPELINE_SIGNATURE } : {}),
     version: currentVersion(),
   };
@@ -142,10 +153,57 @@ async function findExistingBirdByTaxon(fc, csvRow) {
   return { record: null, matchedBy: null };
 }
 
-export async function processUpsertRecord(fc, targetSerial, ebirdMaps, { dryRun = false } = {}) {
+async function loadMasterWikiLookup(masterCsvPath = DEFAULT_MASTER_CSV_PATH) {
+  const rows = await readCsvObjects(masterCsvPath);
+  const bySerial = new Map();
+  const bySci = new Map();
+  for (const row of rows) {
+    const url = row.wikipedia_url?.trim();
+    if (url) {
+      const serial = Number(row.serial_number);
+      if (Number.isInteger(serial)) bySerial.set(serial, url);
+      if (row.scientific_name) bySci.set(row.scientific_name.trim().toLowerCase(), url);
+      if (row.wiki_scientific_name) bySci.set(row.wiki_scientific_name.trim().toLowerCase(), url);
+    }
+  }
+  return { bySerial, bySci };
+}
+
+function lookupWikiUrl(wikiLookup, serial, sciName) {
+  if (!wikiLookup) return null;
+  return (sciName && wikiLookup.bySci.get(sciName.trim().toLowerCase()))
+    || wikiLookup.bySerial.get(serial)
+    || null;
+}
+
+export async function syncMasterWikipediaUrls(masterCsvPath = DEFAULT_MASTER_CSV_PATH) {
+  const wikiLookup = await loadMasterWikiLookup(masterCsvPath);
+  const birds = await birdBasicModel.get(
+    {},
+    { serialNumber: 1 },
+    { serialNumber: 1, scientificName: 1, wikipediaUrl: 1 },
+  );
+  let updatedCount = 0;
+
+  for (const bird of birds) {
+    const targetUrl = lookupWikiUrl(wikiLookup, bird.serialNumber, bird.scientificName);
+    if (targetUrl && bird.wikipediaUrl !== targetUrl) {
+      await birdBasicModel.update({ _id: bird._id }, { $set: { wikipediaUrl: targetUrl } });
+      updatedCount += 1;
+    }
+  }
+  return { scanned: birds.length, updated: updatedCount };
+}
+
+export async function processUpsertRecord(
+  fc,
+  targetSerial,
+  ebirdMaps,
+  { dryRun = false, wikipediaUrl = null } = {},
+) {
   validateBirdRecord(fc);
   const csvRow = resolveCsvTaxon(fc, ebirdMaps);
-  const mapped = mapBirdV2(fc, csvRow);
+  const mapped = mapBirdV2(fc, csvRow, wikipediaUrl);
 
   if (dryRun) {
     return {
@@ -206,7 +264,10 @@ function expectedSerial(fileNumber, index) {
 }
 
 const upsertBirds = async (fileNumbers, { dryRun = false, baseDir = 'data/birdsV2' } = {}) => {
-  const ebirdMaps = await loadEbirdCsv(DEFAULT_EBIRD_CSV_PATH);
+  const [ebirdMaps, wikiLookup] = await Promise.all([
+    loadEbirdCsv(DEFAULT_EBIRD_CSV_PATH),
+    loadMasterWikiLookup(),
+  ]);
   const log = { version: currentVersion(), dryRun, files: [] };
 
   for (const fileNumber of fileNumbers) {
@@ -219,8 +280,9 @@ const upsertBirds = async (fileNumbers, { dryRun = false, baseDir = 'data/birdsV
     for (let index = 0; index < birds.length; index += 1) {
       const fc = birds[index];
       const serial = fc.Serial_Number ?? expectedSerial(fileNumber, index);
+      const wikipediaUrl = lookupWikiUrl(wikiLookup, serial, fc.Scientific_Name);
       try {
-        const res = await processUpsertRecord(fc, serial, ebirdMaps, { dryRun });
+        const res = await processUpsertRecord(fc, serial, ebirdMaps, { dryRun, wikipediaUrl });
         console.log(`  [${res.outcome}] #${res.serialNumber} ${res.name} (${res.scientificName})`);
         fileLog.results.push(res);
       } catch (err) {
@@ -245,8 +307,15 @@ const upsertBirds = async (fileNumbers, { dryRun = false, baseDir = 'data/birdsV
 
 export default upsertBirds;
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const args = process.argv.slice(2);
+async function runCli(args) {
+  if (args.includes('--sync-wiki-urls')) {
+    await runCatalogScript(requireMongoURI(), async () => {
+      const stats = await syncMasterWikipediaUrls();
+      console.log(`Synced wikipediaUrl across ${stats.scanned} birds (${stats.updated} updated).`);
+    });
+    return;
+  }
+
   const dryRun = args.includes('--dry-run');
   const dirFlagIdx = args.indexOf('--dir');
   const dirValueIdx = dirFlagIdx !== -1 ? dirFlagIdx + 1 : -1;
@@ -273,4 +342,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       console.log('Done.');
     });
   }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  await runCli(process.argv.slice(2));
 }

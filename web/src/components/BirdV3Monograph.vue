@@ -123,20 +123,23 @@ onUnmounted(() => {
     </dl>
 
     <div v-if="monograph.hasColophon" class="v3-colophon">
-      <a
-        v-if="monograph.reference.ebirdUrl"
-        :href="monograph.reference.ebirdUrl"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="v3-ebird-link"
-        :aria-label="monograph.reference.ebirdAriaLabel"
-      >
-        <span class="v3-ebird-label">eBird species account</span>
-        <span class="v3-ebird-meta">
-          <span v-if="monograph.reference.ebirdSlug" class="v3-ebird-code">{{ monograph.reference.ebirdSlug }}</span>
-          <span i-ph-arrow-square-out class="group-pill-arrow" aria-hidden="true" />
-        </span>
-      </a>
+      <div v-if="monograph.reference.links.length" class="v3-ref-links">
+        <a
+          v-for="link in monograph.reference.links"
+          :key="link.label"
+          :href="link.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="v3-ebird-link"
+          :aria-label="link.ariaLabel"
+        >
+          <span class="v3-ebird-label">{{ link.label }}</span>
+          <span class="v3-ebird-meta">
+            <span v-if="link.code" class="v3-ebird-code">{{ link.code }}</span>
+            <span i-ph-arrow-square-out class="group-pill-arrow" aria-hidden="true" />
+          </span>
+        </a>
+      </div>
 
       <p v-if="monograph.reference.provenanceText" class="v3-provenance">
         <span>{{ monograph.reference.provenanceText }}</span>

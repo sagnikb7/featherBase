@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>featherBase — Data &amp; Image Pipeline Reference</title>
+  <link rel="icon" href="../web/public/featherbase-favicon.png" type="image/png" sizes="32x32" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -165,13 +166,13 @@
     /* ── Layout Shell ── */
     .container {
       max-width: 1240px;
-      margin: 0 auto;
-      padding: 0 20px;
+      margin-inline: auto;
+      padding-inline: 20px;
     }
 
     @media (min-width: 768px) {
       .container {
-        padding: 0 32px;
+        padding-inline: 32px;
       }
     }
 
@@ -190,7 +191,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      padding: 14px 0 12px;
+      padding: 16px 0 12px;
     }
 
     .brand {
@@ -200,13 +201,11 @@
       min-width: 0;
     }
 
-    .brand-mark {
-      width: 42px;
-      height: 42px;
+    .brand-logo {
+      width: 44px;
+      height: 44px;
       border-radius: var(--radius-md);
-      background-color: #17503d;
-      display: grid;
-      place-items: center;
+      display: block;
       flex-shrink: 0;
       border: 1px solid rgba(255, 254, 250, 0.14);
     }
@@ -307,7 +306,8 @@
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding-bottom: 10px;
+      padding: 4px 4px 14px;
+      margin-inline: -4px;
       scrollbar-width: thin;
     }
 
@@ -339,7 +339,13 @@
 
     /* ── Main Content & Panels ── */
     main {
-      padding: 24px 0 56px;
+      padding-block: 28px 64px;
+    }
+
+    @media (min-width: 768px) {
+      main {
+        padding-block: 32px 72px;
+      }
     }
 
     .tab-panel {
@@ -1074,15 +1080,14 @@
     <div class="container">
       <div class="masthead-top">
         <div class="brand">
-          <div class="brand-mark" aria-hidden="true">
-            <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
-              <path
-                d="M25.5 8.5C21.2 8.5 17.6 10.7 15.3 14.1L8.2 15.8C6.9 16.1 6.5 17.8 7.6 18.6L11.8 21.6L9.4 25.2C9.1 25.7 9.5 26.3 10.1 26.3H14.6C19.8 26.3 24.1 22.1 24.4 16.9L26.8 10.2C27.1 9.3 26.4 8.5 25.5 8.5Z"
-                fill="#fffefa"
-              />
-              <circle cx="21.2" cy="12.4" r="1.35" fill="#17503d" />
-            </svg>
-          </div>
+          <img
+            class="brand-logo"
+            src="../web/public/featherbase-mark.png"
+            width="44"
+            height="44"
+            alt=""
+            onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://featherbase.netlify.app/featherbase-mark.png';}"
+          />
           <div class="brand-copy">
             <div class="brand-title-row">
               <h1 class="brand-wordmark">featherBase</h1>

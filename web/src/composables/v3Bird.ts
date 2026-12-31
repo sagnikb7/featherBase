@@ -30,10 +30,20 @@ interface V3MovementFacts {
   isExtirpated: boolean
 }
 
+interface V3ExternalLink {
+  label: string
+  url: string
+  ariaLabel: string
+  code: string | null
+}
+
 interface V3ReferenceInfo {
   ebirdSlug: string | null
   ebirdUrl: string | null
   ebirdAriaLabel: string
+  wikipediaUrl: string | null
+  wikipediaAriaLabel: string
+  links: V3ExternalLink[]
   provenanceText: string | null
   verifiedDate: string | null
 }
@@ -211,11 +221,25 @@ function formatProvenanceSource(ornithology?: BirdOrnithologyVerification): stri
   return raw.replace(/\s*\+\s*/g, ' & ')
 }
 
+const WIKIPEDIA_WIKI_PREFIX = 'https://en.wikipedia.org/wiki/'
+
 function resolveEbirdSlug(bird?: Bird | null): string | null {
   if (!bird)
     return null
   const raw = bird.meta?.ebirdSlug || bird.ebirdSlug || bird.speciesCode || ''
   return raw.trim() || null
+}
+
+function resolveWikipediaUrl(bird?: Bird | null): string | null {
+  if (!bird)
+    return null
+  const stored = bird.wikipediaUrl?.trim()
+  if (stored && stored.startsWith(WIKIPEDIA_WIKI_PREFIX))
+    return stored
+  const sci = bird.scientificName?.trim()
+  if (!sci)
+    return null
+  return `${WIKIPEDIA_WIKI_PREFIX}${encodeURIComponent(sci.replace(/\s+/g, '_'))}`
 }
 
 function hasVerifiedOrnithology(bird?: Bird | null): boolean {
@@ -229,6 +253,16 @@ function hasVerifiedOrnithology(bird?: Bird | null): boolean {
 export function resolveV3Reference(bird?: Bird | null): V3ReferenceInfo {
   const ebirdSlug = resolveEbirdSlug(bird)
   const ebirdUrl = ebirdSlug ? `https://ebird.org/species/${encodeURIComponent(ebirdSlug)}` : null
+  const wikipediaUrl = resolveWikipediaUrl(bird)
+  const birdName = bird?.name ?? 'species'
+  const ebirdAriaLabel = `Open ${birdName} on eBird (opens in a new tab)`
+  const wikipediaAriaLabel = `Open ${birdName} on Wikipedia (opens in a new tab)`
+  const links: V3ExternalLink[] = []
+  if (ebirdUrl)
+    links.push({ label: 'eBird', url: ebirdUrl, ariaLabel: ebirdAriaLabel, code: ebirdSlug })
+  if (wikipediaUrl)
+    links.push({ label: 'Wikipedia', url: wikipediaUrl, ariaLabel: wikipediaAriaLabel, code: null })
+
   const ornithology = bird?.verification?.ornithology
   const provenanceText = hasVerifiedOrnithology(bird)
     ? `Verified · ${formatProvenanceSource(ornithology)} · Ornithology v3.0`
@@ -237,7 +271,10 @@ export function resolveV3Reference(bird?: Bird | null): V3ReferenceInfo {
   return {
     ebirdSlug,
     ebirdUrl,
-    ebirdAriaLabel: `Open ${bird?.name ?? 'species'} on eBird (opens in a new tab)`,
+    ebirdAriaLabel,
+    wikipediaUrl,
+    wikipediaAriaLabel,
+    links,
     provenanceText,
     verifiedDate: ornithology?.date?.trim() || null,
   }
@@ -284,7 +321,7 @@ export function buildV3MonographModel(bird: Bird): V3MonographModel {
     fieldNotesAriaLabel: hasProseNotes ? 'Field notes and similar species' : 'Similar species in India',
     panelClass: hasFieldNotes ? 'bird-detail-panel bird-v3-panel bird-field-notes' : '',
     taxonomyRows: buildTaxonomyRows(bird),
-    hasColophon: Boolean(reference.ebirdUrl || reference.provenanceText),
+    hasColophon: Boolean(reference.links.length > 0 || reference.provenanceText),
     reference,
   }
 }

@@ -62,6 +62,7 @@ export interface Bird {
   diet: string[]
   speciesCode?: string
   ebirdSlug?: string | null
+  wikipediaUrl?: string | null
   version?: string
   pipelineVersion?: string
   verification?: BirdVerification

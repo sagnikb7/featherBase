@@ -201,7 +201,8 @@ const PATCHABLE_FIELDS = new Set([
   'bestSeenAt', 'migrationStatus', 'seasonalityInIndia', 'order', 'family',
   'commonGroup', 'rarity', 'identification', 'colors', 'size', 'sizeRange',
   'lengthCm', 'weightG', 'wingspanCm', 'callDescription', 'juvenileDescription',
-  'similarSpecies', 'diet', 'speciesCode', 'ebirdSlug', 'version', 'pipelineVersion', 'verification',
+  'similarSpecies', 'diet', 'speciesCode', 'ebirdSlug', 'wikipediaUrl',
+  'version', 'pipelineVersion', 'verification',
 ]);
 
 const updateBird = async (serialNumber, patch) => {

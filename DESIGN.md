@@ -111,7 +111,7 @@ Records verified by `fb-pipeline-v3.0` (`isV3PipelineBird`) activate the full mo
 
 - **First-viewport balance:** Keep `.bird-overview` reserved for the gallery (or archival plate when `meta.imageStatus === 'no_images_available'` / unphotographed historic taxa), identity, badges, core identification, full-width `Plumage` above tabular `DM Mono` biometrics (`Size`, `Weight`, `Wingspan`), and `Diet`.
 - **Habitat & Range:** Merge identical `migrationStatus` and `seasonalityInIndia` values into a single `Status in India` label; show `Movement` and `Presence in India` separately when orthogonal. Render non-geographic historical notes as static tags rather than Google search links.
-- **Below-the-fold monograph panels (`BirdV3Monograph.vue`):** Pair **Field Notes** (`Voice & vocalizations`, `Juvenile & immature`, and interactive **Similar in India** comparison chips that open matching catalog species or homepage `?q=` search) with **Classification & Reference** (`Order`, `Family`, and `Group` index links, external `eBird` species link with `DM Mono` taxon code, and concise `Ornithology v3.0` provenance). Omit any subsection whose text is null.
+- **Below-the-fold monograph panels (`BirdV3Monograph.vue`):** Pair **Field Notes** (`Voice & vocalizations`, `Juvenile & immature`, and interactive **Similar in India** comparison chips that open matching catalog species or homepage `?q=` search) with **Classification & Reference** (`Order`, `Family`, and `Group` index links, side-by-side external `eBird` and `Wikipedia` reference links, and concise `Ornithology v3.0` provenance). Omit any subsection whose text is null.
 
 ### 3.6b Detail Page — Info Panels
 

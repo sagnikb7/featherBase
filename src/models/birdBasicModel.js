@@ -36,6 +36,7 @@ const schema = new mongoose.Schema(
     diet: { type: [String] },
     speciesCode: { type: String },
     ebirdSlug: { type: String },
+    wikipediaUrl: { type: String },
     version: { type: String },
     pipelineVersion: { type: String },
     verification: { type: mongoose.Schema.Types.Mixed },

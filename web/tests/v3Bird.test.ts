@@ -61,6 +61,7 @@ function makeBird(overrides: Partial<Bird> = {}): Bird {
     similarSpecies: ['Lesser Whistling-Duck', 'Knob-billed Duck'],
     diet: ['seeds', 'bulbs'],
     speciesCode: 'fuwduc',
+    wikipediaUrl: 'https://en.wikipedia.org/wiki/Fulvous_whistling_duck',
     version: '2026.12',
     pipelineVersion: V3_PIPELINE_SIGNATURE,
     verification,
@@ -220,16 +221,38 @@ describe('habitat, provenance, and home route query helpers', () => {
     expect(locations[1].href).toContain('https://www.google.com/search?q=')
   })
 
-  it('formats eBird URLs and clean provenance without model jargon', () => {
+  it('formats eBird and Wikipedia URLs with scientific-name fallback and clean provenance', () => {
     const ref = resolveV3Reference(makeBird())
     expect(ref).toEqual({
       ebirdSlug: 'fuwduc',
       ebirdUrl: 'https://ebird.org/species/fuwduc',
       ebirdAriaLabel: 'Open Fulvous Whistling Duck on eBird (opens in a new tab)',
+      wikipediaUrl: 'https://en.wikipedia.org/wiki/Fulvous_whistling_duck',
+      wikipediaAriaLabel: 'Open Fulvous Whistling Duck on Wikipedia (opens in a new tab)',
+      links: [
+        {
+          label: 'eBird',
+          url: 'https://ebird.org/species/fuwduc',
+          ariaLabel: 'Open Fulvous Whistling Duck on eBird (opens in a new tab)',
+          code: 'fuwduc',
+        },
+        {
+          label: 'Wikipedia',
+          url: 'https://en.wikipedia.org/wiki/Fulvous_whistling_duck',
+          ariaLabel: 'Open Fulvous Whistling Duck on Wikipedia (opens in a new tab)',
+          code: null,
+        },
+      ],
       provenanceText: 'Verified · Wikipedia & eBird · Ornithology v3.0',
       verifiedDate: '2026-12-31',
     })
     expect(ref.provenanceText).not.toContain('Gemini')
+
+    const fallbackRef = resolveV3Reference(makeBird({
+      wikipediaUrl: undefined,
+      scientificName: 'Dendrocygna bicolor',
+    }))
+    expect(fallbackRef.wikipediaUrl).toBe('https://en.wikipedia.org/wiki/Dendrocygna_bicolor')
   })
 
   it('parses homepage taxonomy and search query parameters cleanly', () => {
