@@ -11,12 +11,12 @@
 | **Total Reconciled Indian Species** | `1,394` | `1,389` live Wikipedia rows + `5` retained existing catalog taxa (`#18`, `#308`, `#321`, `#400`, `#571`) |
 | **Locked Existing DB Serials** | `#1`–`#600` | Preserved against `1,205` drifted Wikipedia rows via taxon/code matching |
 | **eBird Scientific Name Verified** | `1,386 / 1,394` (`99.4%`) | `1,357` exact binomial + `29` synonym/common-name matches; `8` flagged for taxonomic review |
-| **v3 Workflow Verified (`fb-pipeline-v3.0`)** | `160` (`#1–150` in `1..15.json` + `#601–610` in `61.json`) | All `160` pushed to MongoDB & logged in `verification_log.csv` (`#601–610` pushed without images) |
+| **v3 Workflow Verified (`fb-pipeline-v3.0`)** | `160` (`#1–150` in `1..15.json` + `#601–610` in `61.json`) | All `160` pushed to MongoDB & logged in `verification_log.csv` (all with resolved images) |
 | **v2 Legacy Unverified (`legacy-v2-2026.04`)** | `100` | Batches `41–50` (`#401–500`) |
 | **v1 Records Needing v2 Enrichment** | `350` | Batches `16–40` (`#151–400`) and `51–60` (`#501–600`, including `#600 Common kestrel`) |
 | **Remaining New Species (`#611–1394`)** | `784` | Ready for 10-species batches |
-| **Species With Optimized Images (`birdImages`)** | `597` (`2,377` JPEGs) | Covers `#1–600` except `#33`, `#64`, `#65` (`has_images=true` in master CSV — **do not re-scrape**) |
-| **Species Needing Images** | `797` | `#33`, `#64`, `#65`, plus `#601–1394` (currently blocked on eBird by Anubis PoW gate; see Section 4) |
+| **Species With Optimized Images (`birdImages`)** | `607` (`2,417` JPEGs) | Covers `#1–610` except `#33`, `#64`, `#65` (`has_images=true` in master CSV — **do not re-scrape**) |
+| **Species Needing Images** | `784` (`+3` extinct/unphotographed) | `#611–1394` pending scrape (`#33`, `#64`, `#65` marked `no_images_available`) |
 
 ---
 
@@ -26,7 +26,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-04-23 | `data/birds/1..60.json` | `#1–600` | Legacy v1 | — | v1 prompt | `verify-birds.js` (`599/600`) | — | — | Done | In MongoDB | `597/600` complete |
 | 2026-04-23 | `data/birdsV2/1, 41..50.json` | `#1–10`, `#401–500` | Legacy v2 | — | `prompt_v2.txt` | `verify-birds.js` | — | — | Validated | In MongoDB | `110/110` complete |
-| 2026-12-31 | `data/birdsV2/61.json` | `#601–610` | New v3 (`fb-pipeline-v3.0`) | `0601`–`0610` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Carbon (`#601–605`) / Neon (`#606–610`) | `~141k` + `143,765` | `~$0.63` | `10/10` passed | Created in MongoDB (no images yet) | Pending (`0/10`) |
+| 2026-12-31 | `data/birdsV2/61.json` | `#601–610` | New v3 (`fb-pipeline-v3.0`) | `0601`–`0610` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Carbon (`#601–605`) / Neon (`#606–610`) | `~141k` + `143,765` | `~$0.63` | `10/10` passed | Created in MongoDB + `meta` synced | Complete (`10/10`, `40` JPEGs via Docker + `imagebench-cli`) |
 | 2026-12-31 | `data/birdsV2/1.json` | `#1–10` | Re-verify (`fb-pipeline-v3.0`) | `0001`–`0010` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `~282k` | `~$0.68` | `10/10` passed | Updated in MongoDB | Skipped (`10/10` already `complete`) |
 | 2026-12-31 | `data/birdsV2/2.json` | `#11–20` | Enrich v3 (`fb-pipeline-v3.0`) | `0011`–`0020` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `282,249` | `$0.76` | `10/10` passed | Updated in MongoDB | Skipped (`10/10` `complete`) |
 | 2026-12-31 | `data/birdsV2/3.json` | `#21–30` | Enrich v3 (`fb-pipeline-v3.0`) | `0021`–`0030` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `281,005` | `$0.57` | `10/10` passed | Updated in MongoDB | Skipped (`10/10` `complete`) |
@@ -73,5 +73,5 @@
    - `#785` *Brachypodius priocephalus*, `#811` *Cecropis striolata*, `#837` *Aegithalos bonvaloti*, `#925` *Curruca minula*, `#927` *Curruca althaea*, `#942` *Psittiparus gularis*, `#963` *Cyanoderma ambiguum* (IOC vs Clements/eBird genus/lump differences).
 2. **Existing `#248` (`Charadrius mongolus` in `DataCollector/retry.json`)**:
    - Reclassified in eBird to `Anarhynchus mongolus` (Siberian Sand-Plover, `sibsap1`), while its sister split `Anarhynchus atrifrons` (Tibetan Sand-Plover, `lessap1`) is staged at `#604`.
-3. **eBird Image Scraping Gate (`birdsImgCollector`)**:
-   - `ebird.org/species/*` currently serves an Anubis Proof-of-Work anti-bot page to automated requests. Species `#1–600` (`597/600` species) already have compressed images in `birdImages`.
+3. **eBird Image Scraping Gate (`birdsImgCollector` / `collect-bird-images` skill)**:
+   - `ebird.org/species/*` serves an Anubis Proof-of-Work anti-bot page, handled cleanly via the Dockerized `pnpm pipeline:collect-images "<serials>"` runner in your terminal. Species `#1–610` (`607/610` species, `2,417` JPEGs) already have compressed images in `birdImages` (plus `3` extinct/historical species marked `no_images_available`).

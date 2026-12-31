@@ -53,7 +53,7 @@ Reply *"Go ahead"* (or *"Go ahead and upsert to MongoDB"* if `.env` `MONGO_DB` i
 3. Runs `pnpm validate-batch` (deterministic Joi enum/range gate).
 4. Logs audit rows (models, date, corrections, notes) to [`DataCollector/verification_log.csv`](../DataCollector/verification_log.csv) and updates [`DataCollector/PIPELINE_LEDGER.md`](../DataCollector/PIPELINE_LEDGER.md).
 5. When authorized for DB write: runs `pnpm upsert-birds-v2` (taxon-matched, drift-safe) and `pnpm verify-birds`.
-6. Checks `has_images` in `india_birds_master.csv`: skips any species already in `birdImages` (`597` species), and only runs `birdsImgCollector` (recommended via Docker with host bind-mounts) → native macOS `imagebench-cli compress` → `birdImages` for species missing photos.
+6. Checks `has_images` in `india_birds_master.csv`: skips any species already in `birdImages` (`607` species), and only runs `birdsImgCollector` (recommended via Docker with host bind-mounts) → native macOS `imagebench-cli compress` → `birdImages` for species missing photos.
 
 ---
 
@@ -132,9 +132,21 @@ Image collection and optimization span two tools with different OS requirements,
 | **MongoDB Connectivity** | Works unchanged with MongoDB Atlas (`mongodb+srv://...` in `.env`). Only a host-local `mongod` requires changing `localhost:27017` to `host.docker.internal:27017`. | Connects directly to Atlas or `localhost:27017`. |
 | **Compression (`imagebench-cli`)** | **Do NOT containerize Step B2**: `imagebench-cli` is a native `arm64` macOS Swift binary bundling macOS `mozjpeg 4.1.5` and `exiftool 13.25`. Run it natively on macOS against the bind-mounted `birdsImgCollector/images` folder. | Same native macOS execution. |
 
-### Recommended End-to-End Image Batch Sequence (Run in Host Terminal)
+### Recommended Single-Command Runner (`collect-bird-images` Skill)
 
-> **Note on eBird's Anubis PoW Gate:** Because `ebird.org/species/*` gates sessions behind an Anubis Proof-of-Work challenge (`#anubis_challenge`), run `birdsImgCollector` directly in your terminal rather than through an AI agent tool.
+All 5 steps below (pending-status filter, Docker build & bind-mounted scrape, native macOS `imagebench-cli` compression with 1:1 filename verification, staging cleanup, and `india_birds_master.csv` + local DB sync) are wrapped in [`.agents/skills/collect-bird-images/scripts/collect-and-compress.sh`](../.agents/skills/collect-bird-images/scripts/collect-and-compress.sh):
+
+```sh
+# Dry-run pre-flight check
+pnpm pipeline:collect-images "601-610" --dry-run
+
+# Full execution (run in your terminal or via a local CLI agent)
+pnpm pipeline:collect-images "601-610"
+```
+
+### Underlying Step-by-Step Commands (What `pipeline:collect-images` Runs)
+
+> **Note on eBird's Anubis PoW Gate:** Because `ebird.org/species/*` gates sessions behind an Anubis Proof-of-Work challenge (`#anubis_challenge`), agents with anti-bot tool restrictions will prepare `--dry-run` and hand off `pnpm pipeline:collect-images "<serials>"` rather than running the PoW browser directly.
 
 ```sh
 # 1. Build image once (or after birdsImgCollector code changes)
@@ -142,13 +154,19 @@ cd /Users/sagnikbetal/Desktop/myProjects/birdsImgCollector
 mkdir -p images
 docker build -t birds-img-collector:local .
 
-# 2. Scrape pending serials in Docker (bind-mounts ./images RW + ../birdImages RO)
-docker run --rm \
-  --env-file .env \
-  --add-host=host.docker.internal:host-gateway \
-  -v "$PWD/images:/app/images" \
-  -v "/Users/sagnikbetal/Desktop/myProjects/birdImages/assets/images/optimised_birds:/birdImages/assets/images/optimised_birds:ro" \
-  birds-img-collector:local 601-610
+# 2. Scrape pending serials in Docker (note: use `pnpm pipeline:collect-images "601-610"` instead of
+# raw `docker run --env-file .env`, because Docker CLI `--env-file` does NOT strip quotes around MONGO_URI!)
+node --input-type=module --env-file=.env -e '
+  import { spawnSync } from "node:child_process";
+  const r = spawnSync("docker", [
+    "run", "--rm", "-e", "MONGO_URI", "-e", "DB_NAME",
+    "--add-host=host.docker.internal:host-gateway",
+    "-v", `${process.cwd()}/images:/app/images`,
+    "-v", "/Users/sagnikbetal/Desktop/myProjects/birdImages/assets/images/optimised_birds:/birdImages/assets/images/optimised_birds:ro",
+    "birds-img-collector:local", "601-610"
+  ], { stdio: "inherit" });
+  process.exit(r.status ?? 1);
+'
 
 # 3. Compress staged JPEGs on macOS into birdImages (preserves exact filenames stored in MongoDB meta)
 IMAGEBENCH_CLI="/Users/sagnikbetal/Desktop/myProjects/imagebench/dist/ImageBench.app/Contents/MacOS/imagebench-cli"
@@ -177,6 +195,7 @@ pnpm db:sync-local
 | Check progress & propose next batch | `pnpm pipeline:status --batch-size 12` (or `--track enrich` / `--serials "1-10"`) |
 | Rebuild/refresh master CSV & image counts | `pnpm pipeline:build-list` |
 | Scrape clean Wikipedia Markdown for serials | `pnpm pipeline:archive-wiki "601-612"` |
+| Collect, compress & sync pending species images | `pnpm pipeline:collect-images "601-610"` (or `--dry-run`) |
 | Offline Joi + taxonomy batch validation | `pnpm validate-batch "61"` |
 | Append batch audit rows to `verification_log.csv` | `node src/scripts/record-batch-verification.js data/birdsV2/61.json` |
 | Sync MongoDB (`birds` + `meta`) to local JSON (`data/local-dump/latest/`) | `pnpm db:sync-local` |

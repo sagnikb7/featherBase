@@ -30,6 +30,7 @@
     "pipeline:build-list": "node src/scripts/build-species-list.js",
     "pipeline:archive-wiki": "node src/scripts/archive-wikipedia.js",
     "pipeline:status": "node src/scripts/pipeline-status.js",
+    "pipeline:collect-images": "bash .agents/skills/collect-bird-images/scripts/collect-and-compress.sh",
     "db:sync-local": "node --env-file-if-exists=.env src/scripts/sync-db-local.js",
     "db:dump": "node --env-file-if-exists=.env src/scripts/sync-db-local.js --archive",
     "migrate-best-seen-at": "node --env-file=.env src/scripts/migrate-best-seen-at.js",

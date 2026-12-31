@@ -1040,12 +1040,12 @@
         <div class="kpi-card">
           <svg class="ring-svg" width="64" height="64" viewBox="0 0 42 42" aria-hidden="true">
             <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-pending)" stroke-width="4.6" />
-            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-img-ok)" stroke-width="4.6" stroke-dasharray="43.04 56.96" stroke-dashoffset="0" />
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-img-ok)" stroke-width="4.6" stroke-dasharray="43.76 56.24" stroke-dashoffset="0" />
           </svg>
           <div class="kpi-meta">
             <div class="kpi-label">Image collection resolved</div>
-            <div class="kpi-value">600 / 1,394</div>
-            <div class="kpi-detail">597 in CDN (2,377 JPGs) + 3 extinct</div>
+            <div class="kpi-value">610 / 1,394</div>
+            <div class="kpi-detail">607 in CDN (2,417 JPGs) + 3 extinct</div>
           </div>
         </div>
 
@@ -1139,16 +1139,16 @@
           <div class="panel-header">
             <div>
               <h2 class="section-heading">Track B — Image collection &amp; compression</h2>
-              <p class="section-sub">All 600 existing species are resolved and skipped in 0 ms; only #0601–1394 need photo collection.</p>
+              <p class="section-sub">All 610 cataloged species (#0001–0610) are resolved and skipped in 0 ms; only #0611–1394 need photo collection.</p>
             </div>
-            <span class="serial-badge">43.0% resolved</span>
+            <span class="serial-badge">43.8% resolved</span>
           </div>
 
-          <div class="progress-bar-track" role="img" aria-label="Image progress: 597 complete in CDN, 3 extinct with no images, 794 remaining">
+          <div class="progress-bar-track" role="img" aria-label="Image progress: 607 complete in CDN, 3 extinct with no images, 784 remaining">
             <div
               class="progress-seg"
-              style="width: 42.8%; background: var(--status-img-ok);"
-              onmousemove="showTip(event, 'complete: 597 species (2,377 mozjpeg JPEGs in birdImages CDN — auto-skipped)')"
+              style="width: 43.5%; background: var(--status-img-ok);"
+              onmousemove="showTip(event, 'complete: 607 species (2,417 mozjpeg JPEGs in birdImages CDN — auto-skipped)')"
               onmouseleave="hideTip()"
             ></div>
             <div
@@ -1159,8 +1159,8 @@
             ></div>
             <div
               class="progress-seg"
-              style="width: 56.3%; background: var(--status-pending);"
-              onmousemove="showTip(event, 'pending: 794 new species (#0601–1394) awaiting CC-licensed / CDN photos')"
+              style="width: 55.6%; background: var(--status-pending);"
+              onmousemove="showTip(event, 'pending: 784 new species (#0611–1394) awaiting CC-licensed / CDN photos')"
               onmouseleave="hideTip()"
             ></div>
           </div>
@@ -1171,7 +1171,7 @@
                 <span class="swatch" style="background: var(--status-img-ok);"></span>
                 <span>Done — Optimised &amp; published in <code>birdImages</code> CDN</span>
               </span>
-              <span class="ledger-count">597 spp · 2,377 JPGs</span>
+              <span class="ledger-count">607 spp · 2,417 JPGs</span>
             </div>
             <div class="ledger-row">
               <span class="ledger-left">
@@ -1192,7 +1192,7 @@
                 <span class="swatch" style="background: var(--status-pending);"></span>
                 <span>Remaining — New species needing photos</span>
               </span>
-              <span class="ledger-count">794 spp · 0601–1394</span>
+              <span class="ledger-count">784 spp · 0611–1394</span>
             </div>
           </div>
         </article>
@@ -1331,7 +1331,7 @@
               <g id="fnode-imgskip" class="flow-node" tabindex="0" role="button" onclick="inspectStage('imgskip')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectStage('imgskip');}">
                 <rect x="470" y="224" width="180" height="52" rx="26" class="node-box" />
                 <text x="560" y="247" text-anchor="middle" font-size="12" font-weight="600" fill="var(--status-img-ok)">Instant 0 ms skip</text>
-                <text x="560" y="264" text-anchor="middle" font-size="12" fill="var(--ink-muted)">597 done + 3 extinct</text>
+                <text x="560" y="264" text-anchor="middle" font-size="12" fill="var(--ink-muted)">607 done + 3 extinct</text>
               </g>
 
               <g id="fnode-imgcollect" class="flow-node" tabindex="0" role="button" onclick="inspectStage('imgcollect')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectStage('imgcollect');}">
@@ -1695,10 +1695,10 @@
           ? 'Includes Fulvous whistling duck (#0001) & Lesser whistling duck (#0002); pushed to MongoDB with images complete.'
           : 'Enriched from archived Wikipedia Markdown + eBird taxonomy and pushed to MongoDB (images auto-skipped).';
       } else if (batchNo === 61) {
-        dataStatus = 'v3 verified — 10/10 stamped fb-pipeline-v3.0 in MongoDB (#0601–0610, no images yet)';
+        dataStatus = 'v3 verified — 10/10 stamped fb-pipeline-v3.0 in MongoDB (data/birdsV2/61.json)';
         dataColor = 'var(--status-v3)';
         isLight = false;
-        note = 'Full 10-species batch: Barnacle goose (#0601) through Rufous-backed dwarf kingfisher (#0610), pushed to MongoDB without images for now.';
+        note = 'Full 10-species batch: Barnacle goose (#0601) through Rufous-backed dwarf kingfisher (#0610), pushed to MongoDB with all 40 images in birdImages CDN.';
       } else if (batchNo >= 41 && batchNo <= 50) {
         dataStatus = 'April v2 enriched — 10/10 legacy-v2-2026.04 (eligible for v3 re-audit)';
         dataColor = 'var(--status-v2)';
@@ -1724,7 +1724,7 @@
         imgStatus = 'Resolved — 8 in birdImages CDN + 2 unphotographed (#0064, #0065)';
         imgColor = 'var(--status-img-na)';
         note = 'Contains #0064 Manipur bush quail & #0065 Himalayan quail, marked no_images_available.';
-      } else if (batchNo <= 60) {
+      } else if (batchNo <= 61) {
         imgStatus = 'Complete — 10/10 optimised in birdImages CDN (0 ms auto-skip)';
         imgColor = 'var(--status-img-ok)';
       }
@@ -1742,7 +1742,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         const lightCell = (matrixMode === 'data' && info.isLight)
-          || (matrixMode === 'img' && b > 60)
+          || (matrixMode === 'img' && b > 61)
           || (matrixMode === 'split' && b > 61);
         btn.className = 'batch-cell'
           + (b === selectedBatch ? ' is-selected' : '')
@@ -1931,12 +1931,12 @@
         cmd: 'Default behavior (pass --force only to re-scrape)',
         files: '0 network requests, 0 browser launches',
         engine: 'shouldSkipBirdImageScrape()',
-        guard: 'Skips all 597 imaged species plus #0033 Pink-headed duck, #0064 Manipur bush quail, and #0065 Himalayan quail.'
+        guard: 'Skips all 607 imaged species plus #0033 Pink-headed duck, #0064 Manipur bush quail, and #0065 Himalayan quail.'
       },
       imgcollect: {
         badge: 'Track B1',
-        title: 'birdsImgCollector (Docker + bind mount) + meta persistence',
-        cmd: 'cd ../birdsImgCollector && docker run --rm --env-file .env -v "$PWD/images:/app/images" -v "$(cd ../birdImages/assets/images/optimised_birds && pwd):/birdImages/assets/images/optimised_birds:ro" birds-img-collector:local <serials>',
+        title: 'collect-bird-images skill (Docker + bind mount)',
+        cmd: 'pnpm pipeline:collect-images "601-610"',
         files: 'Streams raw JPEGs via bind mount to host images/ & updates MongoDB meta + birds.ebirdSlug',
         engine: 'Docker (node:22 + Debian Chromium + Puppeteer 26) + offline ebird.csv',
         guard: 'Pins Node 22/Chromium away from host Node 26, mounts birdImages RO for duplicate skip checks, persists ebirdSlug, and marks zero-media taxa as no_images_available (run manually in terminal due to eBird Anubis PoW gate).'

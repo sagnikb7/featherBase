@@ -25,7 +25,7 @@ This skill orchestrates the two-agent species generation/verification pipeline a
 2. **Never overwrite existing species due to Wikipedia serial drift**:
    - Catalog `serial_number`s `1`–`600` are locked to existing MongoDB records. Always match by `scientificName` / `ebird_slug` (`speciesCode`), never by raw Wikipedia table row index (`wiki_list_index`).
 3. **Never scrape images when `imageStatus` is `complete` or `no_images_available`**:
-   - `birdImages` already holds 2,377 compressed JPEGs (`597` species = `complete`), and extinct/historical species with zero live photos on eBird (e.g., Pink-headed Duck `#33`, Manipur Bush Quail `#64`, Himalayan Quail `#65`) carry `no_images_available`. Only pass `serialsNeedingImages` (`imageStatus === 'pending'`) to `birdsImgCollector` (which also enforces this skip check in code).
+   - `birdImages` already holds 2,417 compressed JPEGs (`607` species = `complete`), and extinct/historical species with zero live photos on eBird (e.g., Pink-headed Duck `#33`, Manipur Bush Quail `#64`, Himalayan Quail `#65`) carry `no_images_available`. Only pass `serialsNeedingImages` (`imageStatus === 'pending'`) to `birdsImgCollector` (which also enforces this skip check in code).
 4. **Never store or log MongoDB connection strings**:
    - Database scripts read `MONGO_DB` from `.env` (`MONGO_URI` in `birdsImgCollector`). Never print, copy, or commit credentials.
 
@@ -91,30 +91,14 @@ Every time a batch finishes, complete all of the following without waiting to be
 
 ### Phase 4 — Conditional Image Collection & Compression (`imageStatus === 'pending'` Only)
 
-Filter the batch to serials where `image_status === 'pending'` (`has_images=false` and not `no_images_available`) in `DataCollector/india_birds_master.csv`.
+Delegate to the dedicated [`collect-bird-images` skill](../collect-bird-images/SKILL.md) and its single-command runner [`collect-and-compress.sh`](../collect-bird-images/scripts/collect-and-compress.sh):
 
-> **Operational Policy Note:** `ebird.org/species/*` gates sessions behind an Anubis Proof-of-Work anti-bot challenge (`#anubis_challenge`). Never execute `birdsImgCollector` from agent tools to solve or wait out the PoW gate — give the user the Docker + `imagebench-cli` command block below to run in their terminal, then verify outputs and update the ledger/HTML report once they confirm completion.
+```sh
+# 1. Pre-flight check (0 network/PoW calls; auto-skips complete & extinct species)
+pnpm pipeline:collect-images "601-610" --dry-run
 
-**Why Hybrid Docker + Native macOS is preferred:**
-- **Step B1 (`birdsImgCollector` in Docker)**: Pins `node:22-bookworm-slim` + Debian `/usr/bin/chromium` + `puppeteer@26.3.0` (avoiding host Node 26 / Chrome drift). Bind-mounting `-v "$PWD/images:/app/images"` streams raw JPEGs straight onto macOS (no `docker cp` needed), and mounting `../birdImages/.../optimised_birds` read-only at `/birdImages/assets/images/optimised_birds:ro` preserves the secondary file-existence skip check inside the container.
-- **Step B2 (`imagebench-cli` native on macOS)**: Runs the native `arm64` macOS `mozjpeg 4.1.5` + `exiftool 13.25` binary directly against the bind-mounted `birdsImgCollector/images` directory into `birdImages`, preserving exact filenames recorded in MongoDB `meta.images`, followed by `rm -f .../images/*.jpg` cleanup.
+# 2. Full Docker scrape -> native macOS imagebench-cli compress -> CSV & local DB sync
+pnpm pipeline:collect-images "601-610"
+```
 
-1. Collect images & store `ebirdSlug` + `meta.images` in MongoDB (user runs in terminal):
-   ```sh
-   cd /Users/sagnikbetal/Desktop/myProjects/birdsImgCollector && mkdir -p images
-   docker build -t birds-img-collector:local .
-   docker run --rm --env-file .env \
-     --add-host=host.docker.internal:host-gateway \
-     -v "$PWD/images:/app/images" \
-     -v "/Users/sagnikbetal/Desktop/myProjects/birdImages/assets/images/optimised_birds:/birdImages/assets/images/optimised_birds:ro" \
-     birds-img-collector:local 601-610
-   ```
-2. Compress with native macOS `imagebench-cli` into `birdImages` and clear staging `images/`:
-   ```sh
-   /Users/sagnikbetal/Desktop/myProjects/imagebench/dist/ImageBench.app/Contents/MacOS/imagebench-cli compress \
-     /Users/sagnikbetal/Desktop/myProjects/birdsImgCollector/images \
-     --output /Users/sagnikbetal/Desktop/myProjects/birdImages/assets/images/optimised_birds \
-     --preset web --metadata remove-all --json
-   rm -f /Users/sagnikbetal/Desktop/myProjects/birdsImgCollector/images/*.jpg
-   ```
-3. Re-run `pnpm pipeline:build-list` and `pnpm db:sync-local`, then update `DataCollector/PIPELINE_LEDGER.md` and `docs/pipeline-explainer.html`.
+> **Operational Policy Note:** `ebird.org/species/*` gates sessions behind an Anubis Proof-of-Work anti-bot challenge (`#anubis_challenge`). Agents bound by anti-bot / PoW tool policies must run `--dry-run`, give the user `pnpm pipeline:collect-images "<serials>"` to run in their terminal (or via another local CLI agent), and then update `DataCollector/PIPELINE_LEDGER.md` and `docs/pipeline-explainer.html` once complete.
