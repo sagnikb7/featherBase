@@ -90,21 +90,45 @@ async function saveApiResponse(cache, request, response) {
   await cache.put(request, stamped)
 }
 
+function isBirdDetailPath(pathname) {
+  return /^\/v1\.0\/birds\/\d+$/.test(pathname)
+}
+
 function isCatalogRequest(url) {
   return url.pathname === '/v1.0/birds/groups'
-    || /^\/v1\.0\/birds\/\d+$/.test(url.pathname)
+    || isBirdDetailPath(url.pathname)
     || (url.pathname === '/v1.0/birds' && !url.searchParams.has('search'))
 }
 
-function respondToCatalog(event) {
+async function hasPendingImages(response, pathname) {
+  if (!response || !isBirdDetailPath(pathname))
+    return false
+  try {
+    const payload = await response.clone().json()
+    const meta = payload?.data?.meta
+    return Array.isArray(meta?.images) && meta.images.length === 0 && meta.imageStatus !== 'no_images_available'
+  }
+  catch {
+    return false
+  }
+}
+
+function respondToCatalog(event, pathname) {
   const cache = caches.open(API_CACHE)
-  const cached = cache.then(cache => cache.match(event.request))
-  const refresh = cached.then((response) => {
-    if (!response || Date.now() - Number(response.headers.get('X-Cached-At') || 0) >= TTL)
-      return cache.then(cache => apiResponse(event.request, cache))
+  const cachedState = cache.then(async (c) => {
+    const response = await c.match(event.request)
+    const pendingImages = await hasPendingImages(response, pathname)
+    return { cache: c, response, pendingImages }
+  })
+  const refresh = cachedState.then(({ cache: c, response, pendingImages }) => {
+    const expired = !response || Date.now() - Number(response.headers.get('X-Cached-At') || 0) >= TTL
+    if (pendingImages || expired)
+      return apiResponse(event.request, c)
   })
   event.waitUntil(refresh)
-  event.respondWith(cached.then(response => response || refresh))
+  event.respondWith(cachedState.then(({ response, pendingImages }) =>
+    (!response || pendingImages) ? refresh : response,
+  ))
 }
 
 function respondToApi(event, pathname) {
@@ -143,7 +167,7 @@ globalThis.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== globalThis.location.origin)
     return
   if (isCatalogRequest(url)) {
-    respondToCatalog(event)
+    respondToCatalog(event, url.pathname)
   }
   else if (url.pathname.startsWith('/v1.0/') || url.pathname === '/_health') {
     respondToApi(event, url.pathname)

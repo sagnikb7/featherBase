@@ -1,3 +1,4 @@
+import { birdImageProxyUrl } from './birdImageUrl'
 import { formatSerial } from './format'
 import { RARITY_TINT_PERCENT, getRarity } from './rarity'
 import type { Bird } from '~/types/common'
@@ -72,7 +73,7 @@ async function drawPhoto(ctx: CanvasRenderingContext2D, imageUrl: string) {
   ctx.fillRect(GUTTER, PHOTO_TOP, CONTENT_WIDTH, PHOTO_HEIGHT)
 
   if (imageUrl) {
-    const paths = [imageUrl, `/v1.0/birds/image-proxy?url=${encodeURIComponent(imageUrl)}`]
+    const paths = [imageUrl, birdImageProxyUrl(imageUrl)].filter(Boolean)
     for (const path of paths) {
       try {
         const img = await loadImg(path)

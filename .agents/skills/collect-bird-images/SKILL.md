@@ -62,6 +62,7 @@ What this script does automatically:
 2. **Update Ledger & HTML Dashboard**:
    - Update [`DataCollector/PIPELINE_LEDGER.md`](../../../DataCollector/PIPELINE_LEDGER.md) (Section 1 `Species With Optimized Images` + `Species Needing Images`, and the batch's `Images (birdImages)` column in Section 2).
    - Update [`docs/pipeline-explainer.html`](../../../docs/pipeline-explainer.html) (KPI 3 ring gauge `stroke-dasharray` + value, Track B progress segments + counts, and `getBatchInfo` `imgStatus` / `imgColor` for the newly imaged batch range).
-3. **Commit & Push (with user approval)**:
-   - In `/Users/sagnikbetal/Desktop/myProjects/birdImages`: stage `assets/images/optimised_birds/*.jpg`, commit, and push to `origin/main` so GitHub Pages CDN (`sagnikb7.github.io/featherbase-images`) publishes the new photos.
+3. **Commit & Push (with user approval) — Push `birdImages` First**:
+   - **Important timing order**: `birdsImgCollector` writes `meta.images` to live MongoDB immediately during Step 2, whereas GitHub Pages (`sagnikb7.github.io/featherbase-images`) only serves the JPEGs ~60–120s *after* `birdImages` is pushed (and Fastly caches `404`s for `max-age=600`). Push `birdImages` immediately once approved so CDN propagation finishes right away.
+   - In `/Users/sagnikbetal/Desktop/myProjects/birdImages`: stage `assets/images/optimised_birds`, commit, and push to `origin/main` so GitHub Pages CDN publishes the new photos.
    - In `featherBase`: run `pnpm check && pnpm quality:gate`, then stage `DataCollector/india_birds_master.csv`, `DataCollector/PIPELINE_LEDGER.md`, and `docs/pipeline-explainer.html`, commit, and push.

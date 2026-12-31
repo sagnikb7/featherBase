@@ -2,7 +2,7 @@
 
 This document defines the end-to-end engineering and ornithological workflow for expanding and enriching the FeatherBase catalog across all ~1,394 Indian bird species.
 
-> **Interactive local dashboard:** Open [`docs/pipeline-explainer.html`](pipeline-explainer.html) locally in a browser for visual task progress gauges, the 140-batch catalog map, interactive stage flowchart, and batch cost simulator (kept in `docs/` only — never published to `web/dist` or Netlify).
+> **Interactive local dashboard:** Open [`docs/pipeline-explainer.html`](pipeline-explainer.html) locally in a browser for visual task progress gauges, the 140-batch catalog map, interactive stage flowchart, **the "AI skills & CLI scripts" visual blueprint explorer** (`collect-bird-images`, `bird-data-pipeline`, `sync-db-local` + all 11 scripts), and batch cost simulator (kept in `docs/` only — never published to `web/dist` or Netlify).
 
 ---
 
@@ -188,17 +188,16 @@ pnpm db:sync-local
 
 ---
 
-## 7. Standard Commands Reference
+## 7. Complete AI Skills & CLI Scripts Reference
 
-| Operation | Command |
-| --- | --- |
-| Check progress & propose next batch | `pnpm pipeline:status --batch-size 12` (or `--track enrich` / `--serials "1-10"`) |
-| Rebuild/refresh master CSV & image counts | `pnpm pipeline:build-list` |
-| Scrape clean Wikipedia Markdown for serials | `pnpm pipeline:archive-wiki "601-612"` |
-| Collect, compress & sync pending species images | `pnpm pipeline:collect-images "601-610"` (or `--dry-run`) |
-| Offline Joi + taxonomy batch validation | `pnpm validate-batch "61"` |
-| Append batch audit rows to `verification_log.csv` | `node src/scripts/record-batch-verification.js data/birdsV2/61.json` |
-| Sync MongoDB (`birds` + `meta`) to local JSON (`data/local-dump/latest/`) | `pnpm db:sync-local` |
-| Create timestamped local DB dump (or `--prompt-uri` for hidden 1-time URI) | `pnpm db:dump` / `pnpm db:dump --prompt-uri` |
-| Upsert verified batch into MongoDB | `pnpm upsert-birds-v2 "61"` |
-| Run eBird taxonomy verification in MongoDB | `pnpm verify-birds "601-612"` |
+| Entry Point | Type | Source File(s) | LLM Tokens | What It Does |
+| --- | --- | --- | --- | --- |
+| **`bird-data-pipeline`** | Workspace AI Skill + Python Workflow | [`.agents/skills/bird-data-pipeline/SKILL.md`](../.agents/skills/bird-data-pipeline/SKILL.md) · [`scripts/run_species_batch.py`](../.agents/skills/bird-data-pipeline/scripts/run_species_batch.py) | `~275k / 10 spp` | Runs 10 isolated serial `flash` drafters + 1 `pro` ornithology verifier locked to `BIRD_OBJECT_SCHEMA`, stamping `fb-pipeline-v3.0`. |
+| **`collect-bird-images`** (`pnpm pipeline:collect-images "601-610"`) | Workspace AI Skill + Bash Runner | [`.agents/skills/collect-bird-images/SKILL.md`](../.agents/skills/collect-bird-images/SKILL.md) · [`scripts/collect-and-compress.sh`](../.agents/skills/collect-bird-images/scripts/collect-and-compress.sh) | `0` | Pre-filters to `pending` serials (`--dry-run` / `--force`), runs quote-safe Docker Chromium scrape (`-v images` RW + `-v birdImages` RO), compresses on macOS via `imagebench-cli` (`mozjpeg` + EXIF strip), verifies `1:1` filenames before deleting raw JPEGs, refreshes master CSV, and syncs local MongoDB. |
+| **`sync-db-local`** (`pnpm db:sync-local` / `pnpm db:dump`) | Workspace AI Skill + Node Script | [`.agents/skills/sync-db-local/SKILL.md`](../.agents/skills/sync-db-local/SKILL.md) · [`src/scripts/sync-db-local.js`](../src/scripts/sync-db-local.js) | `0` | Zero-credential-retention mirror from MongoDB Atlas (`birds` + `meta`) to gitignored `data/local-dump/latest/` (+ `snapshots/` on `--archive`) and local `mongodb://localhost:27017/featherBase`. |
+| `pnpm pipeline:status` | Pipeline CLI | [`src/scripts/pipeline-status.js`](../src/scripts/pipeline-status.js) | `0` | Reports v3/v2/v1 progress, `serialsNeedingTextPipeline`, and `serialsNeedingImages` (`--serials "201-210"` or `--track new\|enrich\|reverify-legacy`). |
+| `pnpm pipeline:archive-wiki "201-210"` | Pipeline CLI | [`src/scripts/archive-wikipedia.js`](../src/scripts/archive-wikipedia.js) | `0` | Fetches MediaWiki wikitext, expands `{{convert}}`, and strips citations/galleries/folklore into `DataCollector/wiki_archive/*.md`. |
+| `pnpm pipeline:build-list` | Pipeline CLI | [`src/scripts/build-species-list.js`](../src/scripts/build-species-list.js) | `0` | Reconciles live `List_of_birds_of_India` (`~1,389` rows) against locked `#1–600` DB serials, `ebird.csv`, `verification_log.csv`, and `birdImages` JPEG counts. |
+| `pnpm validate-batch "21"` / `pnpm upsert-birds-v2 "21"` | Pipeline CLI | [`src/scripts/upsert-birds-v2.js`](../src/scripts/upsert-birds-v2.js) · [`src/scripts/birdBatchSchema.js`](../src/scripts/birdBatchSchema.js) | `0` | Offline Joi enum/range gate (`--dry-run`) and taxon-first drift-safe MongoDB upsert (`scientificName` / `speciesCode`). |
+| `node src/scripts/record-batch-verification.js data/birdsV2/21.json` | Pipeline CLI | [`src/scripts/record-batch-verification.js`](../src/scripts/record-batch-verification.js) | `0` | Appends model provenance, `fb-pipeline-v3.0` signature, correction counts, and audit notes to `DataCollector/verification_log.csv`. |
+| `pnpm verify-birds "201-210"` | Pipeline CLI | [`src/scripts/verify-birds.js`](../src/scripts/verify-birds.js) | `0` | Cross-checks MongoDB `birds` against `DataCollector/ebird.csv` (`speciesCode`, `ebirdSlug`, and taxonomy verification sub-docs). |

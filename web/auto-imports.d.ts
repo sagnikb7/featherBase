@@ -12,6 +12,7 @@ declare global {
   const autoResetRef: typeof import('@vueuse/core')['autoResetRef']
   const baseUrl: typeof import('./src/composables/index')['baseUrl']
   const birdCardCaption: typeof import('./src/composables/shareCard')['birdCardCaption']
+  const birdImageProxyUrl: typeof import('./src/composables/birdImageUrl')['birdImageProxyUrl']
   const birdImageUrl: typeof import('./src/composables/birdImageUrl')['birdImageUrl']
   const birdLocationLinks: typeof import('./src/composables/birdDetail')['birdLocationLinks']
   const buildSimilarSpeciesItems: typeof import('./src/composables/v3Bird')['buildSimilarSpeciesItems']
@@ -349,6 +350,7 @@ declare module 'vue' {
     readonly autoResetRef: UnwrapRef<typeof import('@vueuse/core')['autoResetRef']>
     readonly baseUrl: UnwrapRef<typeof import('./src/composables/index')['baseUrl']>
     readonly birdCardCaption: UnwrapRef<typeof import('./src/composables/shareCard')['birdCardCaption']>
+    readonly birdImageProxyUrl: UnwrapRef<typeof import('./src/composables/birdImageUrl')['birdImageProxyUrl']>
     readonly birdImageUrl: UnwrapRef<typeof import('./src/composables/birdImageUrl')['birdImageUrl']>
     readonly birdLocationLinks: UnwrapRef<typeof import('./src/composables/birdDetail')['birdLocationLinks']>
     readonly buildSimilarSpeciesItems: UnwrapRef<typeof import('./src/composables/v3Bird')['buildSimilarSpeciesItems']>
@@ -679,6 +681,7 @@ declare module '@vue/runtime-core' {
     readonly autoResetRef: UnwrapRef<typeof import('@vueuse/core')['autoResetRef']>
     readonly baseUrl: UnwrapRef<typeof import('./src/composables/index')['baseUrl']>
     readonly birdCardCaption: UnwrapRef<typeof import('./src/composables/shareCard')['birdCardCaption']>
+    readonly birdImageProxyUrl: UnwrapRef<typeof import('./src/composables/birdImageUrl')['birdImageProxyUrl']>
     readonly birdImageUrl: UnwrapRef<typeof import('./src/composables/birdImageUrl')['birdImageUrl']>
     readonly birdLocationLinks: UnwrapRef<typeof import('./src/composables/birdDetail')['birdLocationLinks']>
     readonly buildSimilarSpeciesItems: UnwrapRef<typeof import('./src/composables/v3Bird')['buildSimilarSpeciesItems']>

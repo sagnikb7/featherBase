@@ -80,3 +80,27 @@ it('returns an explicit 503 when an offline search has no cached response', asyn
   expect(response.status).toBe(503)
   expect(await response.json()).toEqual({ success: false, error: 'Offline' })
 })
+
+it('bypasses a cached photo-less species record to check the network, while keeping extinct species cached', async () => {
+  const pendingCached = Response.json(
+    { success: true, data: { serialNumber: 605, meta: { images: [] } } },
+    { headers: { 'X-Cached-At': String(cachedAt) } },
+  )
+  const pending = setup(pendingCached)
+  pending.fetch.mockResolvedValueOnce(Response.json({
+    success: true,
+    data: { serialNumber: 605, meta: { imageStatus: 'complete', images: [{ file: 'tern.jpg' }] } },
+  }))
+
+  const liveResult = await (await pending.request('/v1.0/birds/605')).json()
+  expect(pending.fetch).toHaveBeenCalledOnce()
+  expect(liveResult.data.meta.images).toHaveLength(1)
+
+  const extinctCached = Response.json(
+    { success: true, data: { serialNumber: 33, meta: { imageStatus: 'no_images_available', images: [] } } },
+    { headers: { 'X-Cached-At': String(cachedAt) } },
+  )
+  const extinct = setup(extinctCached)
+  await extinct.request('/v1.0/birds/33')
+  expect(extinct.fetch).not.toHaveBeenCalled()
+})

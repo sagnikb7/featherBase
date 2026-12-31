@@ -879,6 +879,159 @@
       margin-top: 10px;
     }
 
+    /* ── Tab: AI Skills & CLI Scripts Visual Explorer ── */
+    .skill-steps-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    @media (min-width: 720px) {
+      .skill-steps-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1060px) {
+      .skill-steps-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .skill-step-card {
+      background-color: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.83rem;
+    }
+
+    .skill-step-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .step-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: var(--radius-sm);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+
+    .env-pill {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      padding: 2px 7px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface);
+      color: var(--ink-muted);
+      border: 1px solid var(--divider);
+      white-space: nowrap;
+    }
+
+    .skill-step-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .skill-step-io {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-faint);
+      padding-top: 6px;
+      border-top: 1px solid var(--divider);
+      margin-top: auto;
+    }
+
+    .scripts-catalog {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 880px) {
+      .scripts-catalog {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .script-card {
+      background-color: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .script-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .script-title {
+      font-weight: 600;
+      font-size: 0.94rem;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .script-badges {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .kind-badge {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--ink-muted);
+    }
+
+    .kind-badge.is-skill {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .kind-badge.is-legacy {
+      background-color: var(--status-warn-soft);
+      color: var(--status-img-na);
+    }
+
+    .script-path {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-faint);
+      word-break: break-all;
+    }
+
+    .script-desc {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
     .code-pre {
       margin: 8px 0 0;
       padding: 12px;
@@ -977,6 +1130,17 @@
         <button
           type="button"
           role="tab"
+          id="tabbtn-scripts"
+          aria-controls="panel-scripts"
+          aria-selected="false"
+          class="tab-btn"
+          onclick="activateTab('scripts')"
+        >
+          AI skills &amp; CLI scripts
+        </button>
+        <button
+          type="button"
+          role="tab"
           id="tabbtn-cost"
           aria-controls="panel-cost"
           aria-selected="false"
@@ -1013,13 +1177,13 @@
           <svg class="ring-svg" width="64" height="64" viewBox="0 0 42 42" aria-hidden="true">
             <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-pending)" stroke-width="4.6" />
             <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v1)" stroke-width="4.6" stroke-dasharray="43.8 56.2" stroke-dashoffset="0" />
-            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v2)" stroke-width="4.6" stroke-dasharray="18.7 81.3" stroke-dashoffset="0" />
-            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v3)" stroke-width="4.6" stroke-dasharray="11.5 88.5" stroke-dashoffset="0" />
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v2)" stroke-width="4.6" stroke-dasharray="22.2 77.8" stroke-dashoffset="0" />
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v3)" stroke-width="4.6" stroke-dasharray="15.1 84.9" stroke-dashoffset="0" />
           </svg>
           <div class="kpi-meta">
             <div class="kpi-label">Species data collected</div>
             <div class="kpi-value">610 / 1,394</div>
-            <div class="kpi-detail">260 rich v2/v3 · 350 v1 · 784 left</div>
+            <div class="kpi-detail">310 rich v2/v3 · 300 v1 · 784 left</div>
           </div>
         </div>
 
@@ -1027,12 +1191,12 @@
         <div class="kpi-card">
           <svg class="ring-svg" width="64" height="64" viewBox="0 0 42 42" aria-hidden="true">
             <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-pending)" stroke-width="4.6" />
-            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v3)" stroke-width="4.6" stroke-dasharray="11.5 88.5" stroke-dashoffset="0" />
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v3)" stroke-width="4.6" stroke-dasharray="15.1 84.9" stroke-dashoffset="0" />
           </svg>
           <div class="kpi-meta">
             <div class="kpi-label">v3 two-agent verified</div>
-            <div class="kpi-value">160 / 1,394</div>
-            <div class="kpi-detail">Batches 01–15 &amp; 61 in MongoDB</div>
+            <div class="kpi-value">210 / 1,394</div>
+            <div class="kpi-detail">Batches 01–20 &amp; 61 in MongoDB</div>
           </div>
         </div>
 
@@ -1075,11 +1239,11 @@
             <span class="serial-badge">43.8% in DB / staged</span>
           </div>
 
-          <div class="progress-bar-track" role="img" aria-label="Data progress: 160 v3 verified, 100 April v2, 350 v1 baseline, 784 remaining">
+          <div class="progress-bar-track" role="img" aria-label="Data progress: 210 v3 verified, 100 April v2, 300 v1 baseline, 784 remaining">
             <div
               class="progress-seg"
-              style="width: 11.5%; background: var(--status-v3);"
-              onmousemove="showTip(event, 'v3_verified (fb-pipeline-v3.0): 160 species — #0001–0150 & #0601–0610 (all in MongoDB)')"
+              style="width: 15.1%; background: var(--status-v3);"
+              onmousemove="showTip(event, 'v3_verified (fb-pipeline-v3.0): 210 species — #0001–0200 & #0601–0610 (all in MongoDB)')"
               onmouseleave="hideTip()"
             ></div>
             <div
@@ -1090,8 +1254,8 @@
             ></div>
             <div
               class="progress-seg"
-              style="width: 25.1%; background: var(--status-v1);"
-              onmousemove="showTip(event, 'v1_needs_v2 (legacy-v1-2024): 350 species — #0151–0400 & #0501–0600')"
+              style="width: 21.5%; background: var(--status-v1);"
+              onmousemove="showTip(event, 'v1_needs_v2 (legacy-v1-2024): 300 species — #0201–0400 & #0501–0600')"
               onmouseleave="hideTip()"
             ></div>
             <div
@@ -1108,7 +1272,7 @@
                 <span class="swatch" style="background: var(--status-v3);"></span>
                 <span>Done — Two-agent verified (<code>fb-pipeline-v3.0</code>)</span>
               </span>
-              <span class="ledger-count">160 spp · 0001–0150, 0601–0610</span>
+              <span class="ledger-count">210 spp · 0001–0200, 0601–0610</span>
             </div>
             <div class="ledger-row">
               <span class="ledger-left">
@@ -1122,7 +1286,7 @@
                 <span class="swatch" style="background: var(--status-v1);"></span>
                 <span>In catalog (v1 baseline) — Needs v3 enrichment</span>
               </span>
-              <span class="ledger-count">350 spp · 0151–0400, 0501–0600</span>
+              <span class="ledger-count">300 spp · 0201–0400, 0501–0600</span>
             </div>
             <div class="ledger-row">
               <span class="ledger-left">
@@ -1185,7 +1349,7 @@
                 <span class="swatch" style="background: var(--status-v2);"></span>
                 <span>Wikipedia clean Markdown archived (<code>wiki_archive/</code>)</span>
               </span>
-              <span class="ledger-count">160 / 1,394 cached</span>
+              <span class="ledger-count">210 / 1,394 cached</span>
             </div>
             <div class="ledger-row">
               <span class="ledger-left">
@@ -1366,6 +1530,48 @@
     </section>
 
     <!-- ========================================================= -->
+    <!-- PANEL 2B: AI SKILLS & CLI SCRIPTS VISUAL REFERENCE        -->
+    <!-- ========================================================= -->
+    <section id="panel-scripts" role="tabpanel" aria-labelledby="tabbtn-scripts" class="tab-panel stack-lg">
+      <article class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2 class="section-heading">Visual blueprint of workspace AI skills &amp; multi-repo runners</h2>
+            <p class="section-sub">Switch between the 3 AI skills in <code>.agents/skills/</code> to inspect how containers, local binaries, LLM agents, MongoDB, and GitHub Pages interact step by step.</p>
+          </div>
+          <div class="segmented" role="group" aria-label="Select AI skill blueprint">
+            <button type="button" class="seg-btn is-active" id="skillbtn-images" onclick="selectSkillBlueprint('images')">collect-bird-images</button>
+            <button type="button" class="seg-btn" id="skillbtn-data" onclick="selectSkillBlueprint('data')">bird-data-pipeline</button>
+            <button type="button" class="seg-btn" id="skillbtn-sync" onclick="selectSkillBlueprint('sync')">sync-db-local</button>
+          </div>
+        </div>
+
+        <div id="skill-blueprint-header" class="batch-drawer" style="margin-top: 0; margin-bottom: 16px;"></div>
+
+        <div id="skill-blueprint-svg" class="svg-scroll"></div>
+
+        <div id="skill-blueprint-steps" class="skill-steps-grid"></div>
+      </article>
+
+      <article class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2 class="section-heading">Complete AI workflow &amp; CLI script directory (11 entry points)</h2>
+            <p class="section-sub">Every command in <code>package.json</code>, <code>.agents/skills/</code>, and <code>src/scripts/</code> — showing token spend, system boundaries, and copyable invocations.</p>
+          </div>
+          <div class="segmented" role="group" aria-label="Filter script directory">
+            <button type="button" class="seg-btn is-active" id="sfilter-all" onclick="filterScriptCatalog('all')">All (11)</button>
+            <button type="button" class="seg-btn" id="sfilter-skill" onclick="filterScriptCatalog('skill')">AI skills (3)</button>
+            <button type="button" class="seg-btn" id="sfilter-cli" onclick="filterScriptCatalog('cli')">Pipeline CLIs (6)</button>
+            <button type="button" class="seg-btn" id="sfilter-legacy" onclick="filterScriptCatalog('legacy')">Legacy (2)</button>
+          </div>
+        </div>
+
+        <div id="scripts-catalog-grid" class="scripts-catalog"></div>
+      </article>
+    </section>
+
+    <!-- ========================================================= -->
     <!-- PANEL 3: MODEL ECONOMICS & BATCH SIMULATOR                -->
     <!-- ========================================================= -->
     <section id="panel-cost" role="tabpanel" aria-labelledby="tabbtn-cost" class="tab-panel stack-lg">
@@ -1414,9 +1620,9 @@
           <div class="sim-box">
             <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px;">
               <label for="batch-slider" style="font-weight: 600; font-size: 0.9rem;">Simulate remaining batches</label>
-              <span id="sim-count" class="serial-badge">124 batches (1,240 spp)</span>
+              <span id="sim-count" class="serial-badge">119 batches (1,190 spp)</span>
             </div>
-            <input id="batch-slider" class="sim-slider" type="range" min="1" max="124" value="124" oninput="updateCostSim()" />
+            <input id="batch-slider" class="sim-slider" type="range" min="1" max="119" value="119" oninput="updateCostSim()" />
 
             <div class="ledger-list">
               <div class="ledger-row">
@@ -1446,7 +1652,7 @@
             <h2 class="section-heading">Recorded run costs &amp; token usage</h2>
             <p class="section-sub">Estimated API-equivalent cost using the 75/25 Hydrogen + Neon blend (<code>$1.875/1M in</code>, <code>$0.469/1M cache read</code>, <code>$9.375/1M out</code>). Prior-session batches without granular cache splits use the <code>~$0.68 / 10 spp</code> simulator rate.</p>
           </div>
-          <span class="serial-badge">160 spp · ~$9.26 total</span>
+          <span class="serial-badge">210 spp · ~$12.60 total</span>
         </div>
         <div style="overflow-x: auto;">
           <table style="width: 100%; border-collapse: collapse; font-size: 0.86rem;">
@@ -1609,7 +1815,7 @@
     })();
 
     // ── Accessible Tabs with Arrow Key Navigation ──
-    const TAB_IDS = ['progress', 'flow', 'cost', 'guards'];
+    const TAB_IDS = ['progress', 'flow', 'scripts', 'cost', 'guards'];
     function activateTab(id, moveFocus) {
       TAB_IDS.forEach((t) => {
         const btn = document.getElementById('tabbtn-' + t);
@@ -1687,7 +1893,7 @@
       let isLight = true;
       let note = 'New Wikipedia species appended safely above #0600.';
 
-      if (batchNo >= 1 && batchNo <= 15) {
+      if (batchNo >= 1 && batchNo <= 20) {
         dataStatus = 'v3 verified — 10/10 stamped fb-pipeline-v3.0 in MongoDB (data/birdsV2/' + batchNo + '.json)';
         dataColor = 'var(--status-v3)';
         isLight = false;
@@ -1704,12 +1910,12 @@
         dataColor = 'var(--status-v2)';
         isLight = false;
         note = 'Previously enriched in April 2026; can be re-audited later with --track reverify-legacy.';
-      } else if (batchNo >= 16 && batchNo <= 60) {
+      } else if (batchNo >= 21 && batchNo <= 60) {
         dataStatus = 'v1 baseline in MongoDB — 10/10 awaiting v3 enrichment';
         dataColor = 'var(--status-v1)';
         isLight = false;
-        note = batchNo === 16
-          ? 'Recommended next local enrichment batch (#0151–0160 -> data/birdsV2/16.json).'
+        note = batchNo === 21
+          ? 'Recommended next local enrichment batch (#0201–0210 -> data/birdsV2/21.json).'
           : 'Existing v1 MongoDB records with locked serials.';
       }
 
@@ -1794,6 +2000,11 @@
       13: { label: 'Batch 13', serials: '#0121–0130', input: 91955, cache: 149020, output: 33473, total: 274448, cost: 0.56, note: '' },
       14: { label: 'Batch 14', serials: '#0131–0140', input: 82386, cache: 152922, output: 31368, total: 266676, cost: 0.52, note: '' },
       15: { label: 'Batch 15', serials: '#0141–0150', input: 97155, cache: 152925, output: 33035, total: 283115, cost: 0.56, note: '' },
+      16: { label: 'Batch 16', serials: '#0151–0160', input: 186704, cache: 59360, output: 28910, total: 274974, cost: 0.65, note: '' },
+      17: { label: 'Batch 17', serials: '#0161–0170', input: 208877, cache: 29690, output: 29832, total: 268399, cost: 0.69, note: '' },
+      18: { label: 'Batch 18', serials: '#0171–0180', input: 164143, cache: 94551, output: 30558, total: 289252, cost: 0.64, note: '' },
+      19: { label: 'Batch 19', serials: '#0181–0190', input: 191777, cache: 44507, output: 29175, total: 265459, cost: 0.65, note: '' },
+      20: { label: 'Batch 20', serials: '#0191–0200', input: 207778, cache: 44522, output: 32027, total: 284327, cost: 0.71, note: '' },
       61: { label: 'Batch 61', serials: '#0601–0610', input: 49062, cache: 77440, output: 17263, total: '~285k*', cost: 0.63, note: '#601–605 (~$0.34*) + #606–610 ($0.29 actual)' }
     };
 
@@ -1818,7 +2029,7 @@
       });
       rows.push(
         '<tr style="font-weight: 600;">' +
-          '<td colspan="6" style="padding: 10px;">Total across 16 completed v3 batches (160 species)</td>' +
+          '<td colspan="6" style="padding: 10px;">Total across 21 completed v3 batches (210 species)</td>' +
           '<td style="padding: 10px; text-align: right; color: var(--accent);">~$' + totalCost.toFixed(2) + '</td>' +
         '</tr>'
       );
@@ -2008,8 +2219,388 @@
       document.getElementById('sim-saved').textContent = '$' + saved + ' saved';
     }
 
+    // ── AI Skills Visual Blueprints & 11-Script Catalog (Tab: scripts) ──
+    const SKILL_BLUEPRINTS = {
+      images: {
+        title: 'collect-bird-images — Hybrid Docker Scraper + Native macOS Compressor',
+        skillPath: '.agents/skills/collect-bird-images/SKILL.md · scripts/collect-and-compress.sh',
+        cmd: 'pnpm pipeline:collect-images "601-610"',
+        dryCmd: 'pnpm pipeline:collect-images "601-610" --dry-run',
+        summary: 'Orchestrates 3 local repos (featherBase, birdsImgCollector, birdImages) + ImageBench + MongoDB Atlas in one command while keeping .env credentials out of CLI args and preserving 1:1 filenames.',
+        svg:
+          '<svg width="920" height="304" viewBox="0 0 920 304" style="width:100%;min-width:740px;height:auto;display:block;background:var(--surface-inset);border:1px solid var(--border);border-radius:8px;padding:8px;" role="img" aria-label="Visual flow of pnpm pipeline:collect-images across macOS host, Docker, MongoDB, and GitHub Pages">' +
+            '<defs>' +
+              '<marker id="sk-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 9 5 L 0 9 z" fill="var(--input-border)"/></marker>' +
+              '<marker id="sk-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 9 5 L 0 9 z" fill="var(--status-img-ok)"/></marker>' +
+            '</defs>' +
+            '<rect x="12" y="12" width="208" height="280" rx="8" fill="var(--surface)" stroke="var(--divider)"/>' +
+            '<text x="24" y="32" font-size="11.5" font-weight="700" fill="var(--ink-muted)">1 · macOS Host (Pre-flight)</text>' +
+            '<rect x="234" y="12" width="236" height="280" rx="8" fill="var(--surface)" stroke="var(--divider)"/>' +
+            '<text x="246" y="32" font-size="11.5" font-weight="700" fill="var(--ink-muted)">2 · Docker (Node 22 + Chromium)</text>' +
+            '<rect x="484" y="12" width="212" height="280" rx="8" fill="var(--surface)" stroke="var(--divider)"/>' +
+            '<text x="496" y="32" font-size="11.5" font-weight="700" fill="var(--ink-muted)">3 · macOS Native (arm64 CLI)</text>' +
+            '<rect x="710" y="12" width="198" height="280" rx="8" fill="var(--surface)" stroke="var(--divider)"/>' +
+            '<text x="722" y="32" font-size="11.5" font-weight="700" fill="var(--ink-muted)">4 · Cloud DB &amp; Pages CDN</text>' +
+
+            '<rect x="24" y="48" width="184" height="58" rx="6" fill="var(--surface-inset)" stroke="var(--border)"/>' +
+            '<text x="34" y="68" font-size="12" font-weight="600" fill="var(--ink)">[1/5] pipeline-status.js</text>' +
+            '<text x="34" y="85" font-size="11" fill="var(--ink-muted)">Filters to pending serials only</text>' +
+            '<text x="34" y="99" font-size="10.5" fill="var(--status-img-ok)">607 complete + 3 extinct = 0 ms skip</text>' +
+
+            '<rect x="24" y="128" width="184" height="60" rx="6" fill="var(--surface-inset)" stroke="var(--border)"/>' +
+            '<text x="34" y="148" font-size="12" font-weight="600" fill="var(--ink)">Node --env-file wrapper</text>' +
+            '<text x="34" y="165" font-size="11" fill="var(--ink-muted)">Strips quotes in .env safely</text>' +
+            '<text x="34" y="179" font-size="10.5" fill="var(--accent)">Passes -e MONGO_URI (no secret arg)</text>' +
+
+            '<rect x="24" y="212" width="184" height="64" rx="6" fill="var(--surface-inset)" stroke="var(--border)"/>' +
+            '<text x="34" y="232" font-size="12" font-weight="600" fill="var(--ink)">[4–5/5] CSV + Local Sync</text>' +
+            '<text x="34" y="249" font-size="11" fill="var(--ink-muted)">build-species-list.js +</text>' +
+            '<text x="34" y="264" font-size="11" fill="var(--ink-muted)">sync-db-local (JSON + local Mongo)</text>' +
+
+            '<rect x="246" y="48" width="212" height="78" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>' +
+            '<text x="256" y="68" font-size="12" font-weight="600" fill="var(--ink)">[2/5] birds-img-collector:local</text>' +
+            '<text x="256" y="85" font-size="11" fill="var(--ink-muted)">Chromium solves eBird Anubis PoW</text>' +
+            '<text x="256" y="100" font-size="11" fill="var(--ink-muted)">once, reuses cookie across batch</text>' +
+            '<text x="256" y="115" font-size="10.5" fill="var(--accent)">Mount RO: ../birdImages (skip check)</text>' +
+
+            '<rect x="246" y="148" width="212" height="62" rx="6" fill="var(--surface-inset)" stroke="var(--border)"/>' +
+            '<text x="256" y="168" font-size="12" font-weight="600" fill="var(--ink)">Bind Mount RW: ./images</text>' +
+            '<text x="256" y="185" font-size="11" fill="var(--ink-muted)">Streams up to 4 raw JPGs/species</text>' +
+            '<text x="256" y="199" font-size="10.5" fill="var(--status-img-ok)">Instant on Mac disk (no docker cp)</text>' +
+
+            '<rect x="496" y="136" width="188" height="78" rx="6" fill="var(--surface-inset)" stroke="var(--status-img-ok)" stroke-width="1.6"/>' +
+            '<text x="506" y="156" font-size="12" font-weight="600" fill="var(--ink)">[3/5] imagebench-cli</text>' +
+            '<text x="506" y="173" font-size="11" fill="var(--ink-muted)">mozjpeg 4.1.5 (--preset web)</text>' +
+            '<text x="506" y="188" font-size="11" fill="var(--ink-muted)">exiftool --metadata remove-all</text>' +
+            '<text x="506" y="203" font-size="10.5" fill="var(--status-img-ok)">1:1 filename check → rm raw JPGs</text>' +
+
+            '<rect x="722" y="48" width="174" height="68" rx="6" fill="var(--surface-inset)" stroke="var(--border)"/>' +
+            '<text x="732" y="68" font-size="12" font-weight="600" fill="var(--ink)">MongoDB Atlas</text>' +
+            '<text x="732" y="85" font-size="11" fill="var(--ink-muted)">meta.images[] + ebirdSlug</text>' +
+            '<text x="732" y="101" font-size="10.5" fill="var(--accent)">Exact filename contract</text>' +
+
+            '<rect x="722" y="140" width="174" height="68" rx="6" fill="var(--surface-inset)" stroke="var(--border)"/>' +
+            '<text x="732" y="160" font-size="12" font-weight="600" fill="var(--ink)">birdImages (GitHub Pages)</text>' +
+            '<text x="732" y="177" font-size="11" fill="var(--ink-muted)">sagnikb7.github.io (~51 KB)</text>' +
+            '<text x="732" y="193" font-size="10.5" fill="var(--status-img-ok)">Push first (~90s CDN deploy)</text>' +
+
+            '<rect x="722" y="224" width="174" height="54" rx="6" fill="var(--surface-inset)" stroke="var(--border)"/>' +
+            '<text x="732" y="243" font-size="11.5" font-weight="600" fill="var(--ink)">App Resilience</text>' +
+            '<text x="732" y="259" font-size="10.5" fill="var(--ink-muted)">sw.js bypass + /image-proxy retry</text>' +
+
+            '<path d="M 116 106 L 116 124" class="flow-edge" marker-end="url(#sk-arr)"/>' +
+            '<path d="M 208 158 L 230 158 L 230 88 L 242 88" class="flow-edge" marker-end="url(#sk-arr)"/>' +
+            '<path d="M 352 126 L 352 144" class="flow-edge" marker-end="url(#sk-arr)"/>' +
+            '<path d="M 458 78 L 718 78" stroke="var(--status-img-ok)" stroke-width="1.7" fill="none" marker-end="url(#sk-ok)"/>' +
+            '<path d="M 458 178 L 492 178" stroke="var(--status-img-ok)" stroke-width="1.7" fill="none" marker-end="url(#sk-ok)"/>' +
+            '<path d="M 684 174 L 718 174" stroke="var(--status-img-ok)" stroke-width="1.7" fill="none" marker-end="url(#sk-ok)"/>' +
+            '<path d="M 590 214 L 590 244 L 212 244" class="flow-edge-dashed" marker-end="url(#sk-arr)"/>' +
+          '</svg>',
+        steps: [
+          { badge: 'Step 1/5', env: 'macOS · Node', title: 'Pending-only status filter', body: 'Calls pipeline-status.js --serials "<range>". Any species marked complete (607) or no_images_available (3) exits in 0 ms before touching Docker.', io: 'Reads: india_birds_master.csv → Emits: pending serial list' },
+          { badge: 'Step 2/5', env: 'Docker · Chromium', title: 'Quote-safe env + bind-mount scrape', body: 'Node --env-file strips quotes from birdsImgCollector/.env and runs docker with -e MONGO_URI (no secret on CLI), RW ./images mount, and RO ../birdImages mount.', io: 'Writes: birdsImgCollector/images/*.jpg + Atlas meta.images' },
+          { badge: 'Step 3/5', env: 'macOS · arm64', title: 'mozjpeg web compression & cleanup', body: 'Runs ImageBench CLI (--preset web --metadata remove-all), verifies every staged filename exists in birdImages, then deletes raw staged JPGs.', io: 'Moves: images/*.jpg → birdImages/.../optimised_birds/*.jpg' },
+          { badge: 'Step 4/5', env: 'macOS · Node', title: 'Master CSV inventory refresh', body: 'Reconciles birdImages directory filenames back into DataCollector/india_birds_master.csv so has_images=true and image_count=4 are persisted.', io: 'Updates: DataCollector/india_birds_master.csv' },
+          { badge: 'Step 5/5', env: 'Atlas → Local', title: 'Dual local snapshot & MongoDB sync', body: 'Pulls updated birds + meta from Atlas into gitignored data/local-dump/latest/ AND upserts your local mongodb://localhost:27017/featherBase instance.', io: 'Updates: data/local-dump/latest/* + local MongoDB' },
+          { badge: 'Step 6 (Git)', env: 'GitHub Pages CDN', title: 'Push birdImages first + UI fallback', body: 'Push birdImages so sagnikb7.github.io deploys (~90s). Meanwhile sw.js bypasses empty-image cache and BirdImage.vue retries /v1.0/birds/image-proxy on CDN 404s.', io: 'Publishes: sagnikb7.github.io/featherbase-images' }
+        ]
+      },
+      data: {
+        title: 'bird-data-pipeline — Zero-Drift Two-Agent Species Generation & Verification',
+        skillPath: '.agents/skills/bird-data-pipeline/SKILL.md · scripts/run_species_batch.py',
+        cmd: 'pnpm pipeline:archive-wiki "201-210" && pnpm upsert-birds-v2 "21" --dry-run',
+        dryCmd: 'pnpm pipeline:status --serials "201-210"',
+        summary: 'Prevents LLM context drift by archiving stripped Wikipedia Markdown first (0 tokens), spawning 1 fresh Hydrogen agent per species serially, then auditing the 10-species batch with 1 Neon Senior Ornithologist agent.',
+        svg:
+          '<svg width="920" height="276" viewBox="0 0 920 276" style="width:100%;min-width:740px;height:auto;display:block;background:var(--surface-inset);border:1px solid var(--border);border-radius:8px;padding:8px;" role="img" aria-label="Visual flow of two-agent bird-data-pipeline workflow">' +
+            '<defs>' +
+              '<marker id="bd-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 9 5 L 0 9 z" fill="var(--input-border)"/></marker>' +
+              '<marker id="bd-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 9 5 L 0 9 z" fill="var(--status-img-ok)"/></marker>' +
+            '</defs>' +
+            '<rect x="14" y="20" width="196" height="106" rx="7" fill="var(--surface)" stroke="var(--border)"/>' +
+            '<text x="26" y="42" font-size="12" font-weight="700" fill="var(--ink)">1 · Deterministic Prep (0 tok)</text>' +
+            '<text x="26" y="62" font-size="11" fill="var(--ink-muted)">• archive-wikipedia.js → .md</text>' +
+            '<text x="26" y="80" font-size="11" fill="var(--ink-muted)">• Strips refs, galleries, folklore</text>' +
+            '<text x="26" y="98" font-size="11" fill="var(--accent)">• Locks Order/Family/ebirdSlug</text>' +
+
+            '<rect x="238" y="20" width="232" height="106" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>' +
+            '<text x="250" y="42" font-size="12" font-weight="700" fill="var(--ink)">2 · Pass 1: 10× Fresh Drafters</text>' +
+            '<text x="250" y="62" font-size="11" fill="var(--ink-muted)">• Gemini 4 Hydrogen (flash)</text>' +
+            '<text x="250" y="80" font-size="11" fill="var(--ink-muted)">• 1 isolated agent per species</text>' +
+            '<text x="250" y="98" font-size="11" fill="var(--status-img-ok)">• Reuses cached prompt prefix</text>' +
+
+            '<rect x="498" y="20" width="218" height="106" rx="7" fill="var(--surface)" stroke="var(--status-v2)" stroke-width="1.6"/>' +
+            '<text x="510" y="42" font-size="12" font-weight="700" fill="var(--ink)">3 · Pass 2: Ornithology Audit</text>' +
+            '<text x="510" y="62" font-size="11" fill="var(--ink-muted)">• Gemini 4 Neon (pro)</text>' +
+            '<text x="510" y="80" font-size="11" fill="var(--ink-muted)">• Audits India rarity &amp; hotspots</text>' +
+            '<text x="510" y="98" font-size="11" fill="var(--accent)">• Stamps fb-pipeline-v3.0</text>' +
+
+            '<rect x="742" y="20" width="164" height="106" rx="7" fill="var(--surface)" stroke="var(--border)"/>' +
+            '<text x="754" y="42" font-size="12" font-weight="700" fill="var(--ink)">4 · Joi &amp; CSV Gate</text>' +
+            '<text x="754" y="62" font-size="11" fill="var(--ink-muted)">• birdBatchSchema.js</text>' +
+            '<text x="754" y="80" font-size="11" fill="var(--ink-muted)">• Closed enums &amp; sizes</text>' +
+            '<text x="754" y="98" font-size="11" fill="var(--status-img-ok)">• verification_log.csv</text>' +
+
+            '<rect x="140" y="164" width="310" height="90" rx="7" fill="var(--surface)" stroke="var(--border)"/>' +
+            '<text x="154" y="186" font-size="12" font-weight="700" fill="var(--ink)">5 · Taxon-Safe Atlas Upsert + Local Sync</text>' +
+            '<text x="154" y="206" font-size="11" fill="var(--ink-muted)">• upsert-birds-v2.js matches scientificName / speciesCode</text>' +
+            '<text x="154" y="224" font-size="11" fill="var(--ink-muted)">• verify-birds.js + sync-db-local.js (Atlas → local Mongo)</text>' +
+            '<text x="154" y="241" font-size="10.5" fill="var(--status-img-ok)">• Refuses serial overwrite on Wikipedia row drift</text>' +
+
+            '<rect x="498" y="164" width="320" height="90" rx="7" fill="var(--surface)" stroke="var(--status-img-ok)" stroke-width="1.6"/>' +
+            '<text x="512" y="186" font-size="12" font-weight="700" fill="var(--ink)">6 · Unlocks v3 Monograph UI Automatically</text>' +
+            '<text x="512" y="206" font-size="11" fill="var(--ink-muted)">• isV3PipelineBird() detects fb-pipeline-v3.0</text>' +
+            '<text x="512" y="224" font-size="11" fill="var(--ink-muted)">• Activates Voice, Juvenile, 1-tap Similar Species,</text>' +
+            '<text x="512" y="241" font-size="11" fill="var(--accent)">  Order/Family links, Archival plate &amp; eBird colophon</text>' +
+
+            '<path d="M 210 73 L 234 73" class="flow-edge" marker-end="url(#bd-arr)"/>' +
+            '<path d="M 470 73 L 494 73" class="flow-edge" marker-end="url(#bd-arr)"/>' +
+            '<path d="M 716 73 L 738 73" class="flow-edge" marker-end="url(#bd-arr)"/>' +
+            '<path d="M 824 126 L 824 146 L 295 146 L 295 160" class="flow-edge" marker-end="url(#bd-arr)"/>' +
+            '<path d="M 450 209 L 494 209" stroke="var(--status-img-ok)" stroke-width="1.8" fill="none" marker-end="url(#bd-ok)"/>' +
+          '</svg>',
+        steps: [
+          { badge: 'Phase 1', env: '0 LLM Tokens', title: 'Archive clean Wikipedia Markdown', body: 'Fetches MediaWiki wikitext for 10–50 serials, converts {{convert}} templates, and strips citations, galleries, and folklore into 1–5 KB Markdown.', io: 'Writes: DataCollector/wiki_archive/<serial4>-<sci>.md' },
+          { badge: 'Phase 2A', env: 'run_workflow · flash', title: '10 isolated serial drafter agents', body: 'run_species_batch.py spawns a fresh Hydrogen agent per species so bird #10 never suffers context drift from bird #1, while reusing cached prompt tokens.', io: 'Schema: BIRD_OBJECT_SCHEMA (additionalProperties: false)' },
+          { badge: 'Phase 2B', env: 'run_workflow · pro', title: 'Senior ornithologist batch verifier', body: 'Audits India-specific rarity (vagrants = 5), confusion species in India, deterministic length→size buckets, and handbook fill-ins for stubs.', io: 'Writes: data/birdsV2/<batch>.json + token usage stats' },
+          { badge: 'Phase 3A', env: 'Offline · Node', title: 'Joi dry-run & verification audit CSV', body: 'Validates closed enums and numeric min<=max ranges offline, then appends model provenance and correction counts to verification_log.csv.', io: 'Updates: DataCollector/verification_log.csv' },
+          { badge: 'Phase 3B', env: 'MongoDB Atlas', title: 'Drift-safe upsert & eBird verify', body: 'Matches existing records by scientificName/speciesCode (protecting #1–600 from shifted Wikipedia rows) and stamps pipelineVersion: "fb-pipeline-v3.0".', io: 'Updates: Atlas birds + DataCollector/logs/*.json' },
+          { badge: 'Wrap-Up', env: 'Local + Docs', title: 'Local Mongo sync & cost ledger', body: 'Syncs Atlas to data/local-dump/latest/ + local MongoDB and records exact input/cache/output tokens + blended $ cost in LEDGER & this HTML report.', io: 'Updates: PIPELINE_LEDGER.md + docs/pipeline-explainer.html' }
+        ]
+      },
+      sync: {
+        title: 'sync-db-local — Zero-Credential-Retention Atlas → Local JSON & Local MongoDB Sync',
+        skillPath: '.agents/skills/sync-db-local/SKILL.md · src/scripts/sync-db-local.js',
+        cmd: 'pnpm db:sync-local',
+        dryCmd: 'pnpm db:dump --prompt-uri',
+        summary: 'Mirrors production MongoDB Atlas (birds + meta) into gitignored local JSON snapshots and your local MongoDB instance without ever exposing or logging connection strings.',
+        svg:
+          '<svg width="920" height="232" viewBox="0 0 920 232" style="width:100%;min-width:720px;height:auto;display:block;background:var(--surface-inset);border:1px solid var(--border);border-radius:8px;padding:8px;" role="img" aria-label="Visual flow of sync-db-local zero-credential database mirror">' +
+            '<defs>' +
+              '<marker id="sy-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 9 5 L 0 9 z" fill="var(--status-img-ok)"/></marker>' +
+            '</defs>' +
+            '<rect x="16" y="34" width="214" height="164" rx="7" fill="var(--surface)" stroke="var(--border)"/>' +
+            '<text x="28" y="58" font-size="12" font-weight="700" fill="var(--ink)">1 · Ephemeral Auth Boundary</text>' +
+            '<text x="28" y="80" font-size="11" fill="var(--ink-muted)">• Node loads .env inside child</text>' +
+            '<text x="28" y="98" font-size="11" fill="var(--ink-muted)">• Or muted TTY --prompt-uri</text>' +
+            '<text x="28" y="116" font-size="11" fill="var(--ink-muted)">• Clears URI variable after connect</text>' +
+            '<text x="28" y="136" font-size="10.5" fill="var(--status-img-ok)">• redactMongoSecrets() scrubs logs</text>' +
+
+            '<rect x="266" y="64" width="196" height="104" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>' +
+            '<text x="278" y="88" font-size="12" font-weight="700" fill="var(--ink)">2 · MongoDB Atlas Read</text>' +
+            '<text x="278" y="108" font-size="11" fill="var(--ink-muted)">• Sorted by serialNumber: 1</text>' +
+            '<text x="278" y="126" font-size="11" fill="var(--ink-muted)">• 610 birds + 607 meta docs</text>' +
+            '<text x="278" y="144" font-size="10.5" fill="var(--accent)">• Read-only against production</text>' +
+
+            '<rect x="504" y="24" width="396" height="84" rx="7" fill="var(--surface)" stroke="var(--status-img-ok)" stroke-width="1.6"/>' +
+            '<text x="518" y="46" font-size="12" font-weight="700" fill="var(--ink)">3A · Gitignored JSON Mirror (data/local-dump/)</text>' +
+            '<text x="518" y="66" font-size="11" fill="var(--ink-muted)">• latest/{birds.json, meta.json, manifest.json}</text>' +
+            '<text x="518" y="84" font-size="11" fill="var(--ink-muted)">• --archive also writes snapshots/dump-&lt;ISO&gt;/ restore point</text>' +
+
+            '<rect x="504" y="124" width="396" height="84" rx="7" fill="var(--surface)" stroke="var(--status-v2)" stroke-width="1.6"/>' +
+            '<text x="518" y="146" font-size="12" font-weight="700" fill="var(--ink)">3B · Local MongoDB Mirror (LOCAL_MONGO_DB)</text>' +
+            '<text x="518" y="166" font-size="11" fill="var(--ink-muted)">• Bulk-upserts all birds &amp; meta into localhost:27017/featherBase</text>' +
+            '<text x="518" y="184" font-size="11" fill="var(--ink-muted)">• Prunes stale local records so dev:BE matches Atlas 1:1</text>' +
+
+            '<path d="M 230 116 L 262 116" stroke="var(--status-img-ok)" stroke-width="1.8" fill="none" marker-end="url(#sy-ok)"/>' +
+            '<path d="M 462 96 L 500 66" stroke="var(--status-img-ok)" stroke-width="1.8" fill="none" marker-end="url(#sy-ok)"/>' +
+            '<path d="M 462 136 L 500 166" stroke="var(--status-img-ok)" stroke-width="1.8" fill="none" marker-end="url(#sy-ok)"/>' +
+          '</svg>',
+        steps: [
+          { badge: 'Guardrail', env: 'Zero Retention', title: 'Secret-free execution & log scrubbing', body: 'Agents never read .env; Node reads MONGO_DB internally, wipes the local variable right after mongoose.connect(), and scrubs any URI from error strings.', io: 'Tested in: src/tests/syncDbLocal.test.js' },
+          { badge: 'Output A', env: 'Offline JSON', title: 'Deterministic JSON dump + manifest', body: 'Writes sorted birds.json, meta.json, and credential-free manifest.json (counts, min/max serial, v2RecordsCount) for offline analysis & restore.', io: 'Writes: data/local-dump/latest/* (gitignored)' },
+          { badge: 'Output B', env: 'Local Mongo', title: '1:1 local MongoDB instance sync', body: 'Automatically mirrors birds and meta into LOCAL_MONGO_DB (mongodb://localhost:27017/featherBase) and removes stale IDs so local dev matches Atlas.', io: 'Syncs: localhost:27017/featherBase' }
+        ]
+      }
+    };
+
+    const SCRIPT_CATALOG = [
+      {
+        kind: 'skill',
+        kindLabel: 'AI Skill + Bash Runner',
+        name: 'collect-bird-images',
+        cmd: 'pnpm pipeline:collect-images "601-610"',
+        path: '.agents/skills/collect-bird-images/SKILL.md · scripts/collect-and-compress.sh',
+        tokens: '0 LLM tokens',
+        boundary: 'Docker + eBird + macOS CLI + Atlas',
+        desc: 'End-to-end pending-image filter, quote-safe Docker Chromium scrape, native arm64 mozjpeg compression into birdImages, staging cleanup, master CSV refresh, and local MongoDB sync. Supports --dry-run and --force.'
+      },
+      {
+        kind: 'skill',
+        kindLabel: 'AI Skill + Python Workflow',
+        name: 'bird-data-pipeline (run_species_batch.py)',
+        cmd: 'run_workflow(ScriptPath=".agents/skills/bird-data-pipeline/scripts/run_species_batch.py")',
+        path: '.agents/skills/bird-data-pipeline/SKILL.md · scripts/run_species_batch.py',
+        tokens: '~275k tokens / 10 spp (~$0.55–$0.71)',
+        boundary: 'Antigravity run_workflow (flash + pro)',
+        desc: 'Runs 10 isolated serial Gemini 4 Hydrogen drafter agents followed by 1 Gemini 4 Neon Senior Ornithologist verifier, hard-locked to BIRD_OBJECT_SCHEMA and stamping fb-pipeline-v3.0.'
+      },
+      {
+        kind: 'skill',
+        kindLabel: 'AI Skill + Node Sync',
+        name: 'sync-db-local',
+        cmd: 'pnpm db:sync-local',
+        path: '.agents/skills/sync-db-local/SKILL.md · src/scripts/sync-db-local.js',
+        tokens: '0 LLM tokens',
+        boundary: 'MongoDB Atlas → Local JSON + Local Mongo',
+        desc: 'Zero-credential-retention mirror from Atlas to data/local-dump/latest/ and localhost:27017/featherBase. Use pnpm db:dump for timestamped snapshots or --prompt-uri for hidden TTY input.'
+      },
+      {
+        kind: 'cli',
+        kindLabel: 'Pipeline CLI',
+        name: 'pipeline:status',
+        cmd: 'pnpm pipeline:status --serials "201-210"',
+        path: 'src/scripts/pipeline-status.js',
+        tokens: '0 LLM tokens',
+        boundary: 'Offline CSV read',
+        desc: 'Reads india_birds_master.csv + verification_log.csv to report v3/v2/v1 counts, serialsNeedingTextPipeline, and serialsNeedingImages (--track new | enrich | reverify-legacy).'
+      },
+      {
+        kind: 'cli',
+        kindLabel: 'Pipeline CLI',
+        name: 'pipeline:archive-wiki',
+        cmd: 'pnpm pipeline:archive-wiki "201-210"',
+        path: 'src/scripts/archive-wikipedia.js',
+        tokens: '0 LLM tokens',
+        boundary: 'Wikipedia MediaWiki API',
+        desc: 'Fetches raw species wikitext, expands {{convert}} measurements, extracts IUCN infobox status, and strips citations/galleries/folklore into clean DataCollector/wiki_archive/*.md files.'
+      },
+      {
+        kind: 'cli',
+        kindLabel: 'Pipeline CLI',
+        name: 'pipeline:build-list',
+        cmd: 'pnpm pipeline:build-list',
+        path: 'src/scripts/build-species-list.js',
+        tokens: '0 LLM tokens',
+        boundary: 'Wikipedia API + local birdImages scan',
+        desc: 'Reconciles live List_of_birds_of_India (~1,389 rows) against locked #1–600 catalog serials, ebird.csv taxonomy, verification_log.csv, and ../birdImages JPEG counts.'
+      },
+      {
+        kind: 'cli',
+        kindLabel: 'Pipeline CLI',
+        name: 'validate-batch & upsert-birds-v2',
+        cmd: 'pnpm validate-batch "21" && pnpm upsert-birds-v2 "21"',
+        path: 'src/scripts/upsert-birds-v2.js · src/scripts/birdBatchSchema.js',
+        tokens: '0 LLM tokens',
+        boundary: 'Offline (--dry-run) / MongoDB Atlas',
+        desc: 'Enforces Joi closed enums + size/range rules, then upserts data/birdsV2/<N>.json into MongoDB matching strictly by scientificName or speciesCode to prevent serial-drift overwrites.'
+      },
+      {
+        kind: 'cli',
+        kindLabel: 'Pipeline CLI',
+        name: 'record-batch-verification',
+        cmd: 'node src/scripts/record-batch-verification.js data/birdsV2/21.json',
+        path: 'src/scripts/record-batch-verification.js',
+        tokens: '0 LLM tokens',
+        boundary: 'Offline CSV write',
+        desc: 'Validates a verified batch JSON file and upserts sorted per-species model provenance, pipeline signature, correction counts, and audit notes into DataCollector/verification_log.csv.'
+      },
+      {
+        kind: 'cli',
+        kindLabel: 'Pipeline CLI',
+        name: 'verify-birds',
+        cmd: 'pnpm verify-birds "201-210"',
+        path: 'src/scripts/verify-birds.js',
+        tokens: '0 LLM tokens',
+        boundary: 'MongoDB Atlas + local ebird.csv',
+        desc: 'Cross-checks MongoDB bird documents against 17,891 eBird species rows, setting speciesCode/ebirdSlug and recording per-field verification.scientificName/order/family/commonGroup.'
+      },
+      {
+        kind: 'legacy',
+        kindLabel: 'Legacy v1 Importer',
+        name: 'insert-birds',
+        cmd: 'pnpm insert-birds "56-60"',
+        path: 'src/scripts/insert-birds.js',
+        tokens: '0 LLM tokens',
+        boundary: 'MongoDB Atlas (historical)',
+        desc: 'Original 2024 v1 importer for data/birds/1..60.json (#1–600). Superseded by upsert-birds-v2.js for all v3 enrichments and #601+ additions.'
+      },
+      {
+        kind: 'legacy',
+        kindLabel: 'One-Off Migration',
+        name: 'migrate-best-seen-at',
+        cmd: 'pnpm migrate-best-seen-at',
+        path: 'src/scripts/migrate-best-seen-at.js',
+        tokens: '0 LLM tokens',
+        boundary: 'MongoDB Atlas (completed migration)',
+        desc: 'Historical migration that converted legacy comma-separated bestSeenAt strings into string arrays.'
+      }
+    ];
+
+    let activeSkillBlueprint = 'images';
+    let activeScriptFilter = 'all';
+
+    function selectSkillBlueprint(key) {
+      activeSkillBlueprint = key;
+      ['images', 'data', 'sync'].forEach((k) => {
+        const btn = document.getElementById('skillbtn-' + k);
+        if (btn) btn.classList.toggle('is-active', k === key);
+      });
+
+      const b = SKILL_BLUEPRINTS[key];
+      document.getElementById('skill-blueprint-header').innerHTML =
+        '<div style="min-width:0;flex:1 1 380px;">' +
+          '<div class="drawer-title">' +
+            '<span>' + b.title + '</span>' +
+          '</div>' +
+          '<div class="drawer-meta">' +
+            '<code>' + b.skillPath + '</code><br />' +
+            '<span>' + b.summary + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+          '<div class="cmd-box">' +
+            '<code>' + b.cmd + '</code>' +
+            '<button type="button" class="copy-btn" data-cmd="' + b.cmd.replace(/"/g, '&quot;') + '" onclick="copyText(this, this.dataset.cmd)">Copy</button>' +
+          '</div>' +
+        '</div>';
+
+      document.getElementById('skill-blueprint-svg').innerHTML = b.svg;
+      document.getElementById('skill-blueprint-steps').innerHTML = b.steps.map((st) =>
+        '<div class="skill-step-card">' +
+          '<div class="skill-step-top">' +
+            '<span class="step-pill">' + st.badge + '</span>' +
+            '<span class="env-pill">' + st.env + '</span>' +
+          '</div>' +
+          '<h3 class="skill-step-title">' + st.title + '</h3>' +
+          '<div style="color:var(--ink-muted);">' + st.body + '</div>' +
+          '<div class="skill-step-io">' + st.io + '</div>' +
+        '</div>'
+      ).join('');
+    }
+
+    function filterScriptCatalog(filter) {
+      activeScriptFilter = filter;
+      ['all', 'skill', 'cli', 'legacy'].forEach((f) => {
+        const btn = document.getElementById('sfilter-' + f);
+        if (btn) btn.classList.toggle('is-active', f === filter);
+      });
+
+      const items = SCRIPT_CATALOG.filter((s) => filter === 'all' || s.kind === filter);
+      document.getElementById('scripts-catalog-grid').innerHTML = items.map((s) => {
+        const cls = s.kind === 'skill' ? ' is-skill' : (s.kind === 'legacy' ? ' is-legacy' : '');
+        return '<div class="script-card">' +
+          '<div class="script-card-head">' +
+            '<h3 class="script-title">' + s.name + '</h3>' +
+            '<div class="script-badges">' +
+              '<span class="kind-badge' + cls + '">' + s.kindLabel + '</span>' +
+              '<span class="kind-badge">' + s.tokens + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="script-path">' + s.path + ' · <span>' + s.boundary + '</span></div>' +
+          '<p class="script-desc">' + s.desc + '</p>' +
+          '<div class="cmd-box" style="justify-content:space-between;margin-top:auto;">' +
+            '<code>' + s.cmd + '</code>' +
+            '<button type="button" class="copy-btn" data-cmd="' + s.cmd.replace(/"/g, '&quot;') + '" onclick="copyText(this, this.dataset.cmd)">Copy</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
     renderMatrix();
     inspectStage('stage0');
+    selectSkillBlueprint('images');
+    filterScriptCatalog('all');
     updateCostSim();
     renderRunCostTable();
   </script>

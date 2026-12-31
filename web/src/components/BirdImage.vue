@@ -1,4 +1,6 @@
 <script setup>
+import { birdImageProxyUrl } from '~/composables/birdImageUrl'
+
 const props = defineProps({
   src: { type: String, default: '' },
   alt: { type: String, default: '' },
@@ -7,6 +9,9 @@ const props = defineProps({
 
 const loaded = ref(false)
 const failed = ref(false)
+const triedProxy = ref(false)
+const proxySrc = computed(() => birdImageProxyUrl(props.src))
+const effectiveSrc = computed(() => triedProxy.value ? proxySrc.value : props.src)
 
 const fallbackGradient = computed(() => {
   // Map common bird color words to actual CSS colors
@@ -67,6 +72,11 @@ function onLoad() {
 }
 
 function onError() {
+  if (!triedProxy.value && proxySrc.value) {
+    loaded.value = false
+    triedProxy.value = true
+    return
+  }
   failed.value = true
 }
 
@@ -75,14 +85,15 @@ function onError() {
 watch(() => props.src, () => {
   loaded.value = false
   failed.value = false
+  triedProxy.value = false
 }, { flush: 'sync' })
 </script>
 
 <template>
   <div class="bird-img-wrap" :style="{ background: loaded && !failed ? 'var(--bird-img-background, var(--color-bg-muted))' : fallbackGradient }">
     <img
-      v-if="src && !failed"
-      :src="src"
+      v-if="effectiveSrc && !failed"
+      :src="effectiveSrc"
       :alt="alt"
       class="bird-img"
       :class="{ 'bird-img--loaded': loaded }"

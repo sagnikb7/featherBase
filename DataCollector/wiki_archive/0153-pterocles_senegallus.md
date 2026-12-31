@@ -1,0 +1,31 @@
+# Spotted sandgrouse (*Pterocles senegallus*)
+
+- **Catalog Serial**: #0153
+- **Wikipedia Source**: https://en.wikipedia.org/wiki/Spotted_sandgrouse
+- **Archived Date**: 2026-12-31
+- **eBird Slug**: `sposan1`
+- **Taxonomy (eBird)**: Pterocliformes › Pteroclidae (Sandgrouse)
+- **Wikipedia Infobox IUCN**: `LC` (IUCN3.1)
+## Overview
+
+The **spotted sandgrouse** (***Pterocles senegallus***) is a species of ground dwelling bird in the family Pteroclidae. It is found in arid regions of northern and eastern Africa and across the Middle East and parts of Asia as far east as northwest India. It is a gregarious, diurnal bird and small flocks forage for seed and other vegetable matter on the ground, flying once a day to a waterhole for water. In the breeding season pairs nest apart from one another, the eggs being laid in a depression on the stony ground. The chicks leave the nest soon after hatching and eat dry seed, the water they need being provided by the male which saturates its belly feathers with water at the waterhole. The spotted sandgrouse is listed as being of "least concern" by the International Union for Conservation of Nature in its Red List of Threatened Species.
+
+## Description
+
+The spotted sandgrouse reaches a length of about 33 cm. The male has a small reddish-brown nape surrounded by a band of pale grey that extends to the bill and round the neck in a collar. The chin, neck and throat are orange and the breast grey. The upper parts are pinkish-grey with dark flight feathers and dark patches on the wings, tail and lower belly. The primaries are pale with dark trailing edges, a fact that distinguishes this species from the crowned sandgrouse (*Pterocles coronatus*) which has completely dark primaries. The female also has an orange throat region but is generally duller in plumage than the male. The body colour is greyish-brown liberally spotted with small dark markings and with dark patches on the wings, tail and lower belly. The central tail feathers in both sexes are elongated but not to the extent that they are in the pin-tailed sandgrouse (*Pterocles alchata*). When flying overhead, a dark belly stripe is visible.
+
+## Distribution and habitat
+
+The spotted sandgrouse is found in North Africa and the Middle East. In Africa its range extends through Morocco, Algeria, Tunisia, Libya, Sudan, Egypt, Eritrea, Somalia, Ethiopia, Djibouti, Mali, Mauritania, Chad and Niger. In the Middle East it is native to Oman, Saudi Arabia, Israel, Jordan, Syria, Iran, Iraq and Afghanistan and its range extends as far as Pakistan and north west India. In 2016, a flock of around a hundred birds arrived at Kutch after a gap of 19 years. It has also been recorded as a vagrant in Italy, the United Arab Emirates and Turkey.
+
+## Behaviour
+
+The spotted sandgrouse has a rapid wing beat and flies swiftly. Its call is a musical "queeto-queeto" which distinguishes it from other species of sandgrouse with similar plumage. The birds are very wary and easily frightened. Their chief enemy is the lanner falcon which flies rapidly just above the ground and scoops up any unwary bird. The sandgrouse strategy is to have one bird flying high overhead. When it sees an approaching falcon it gives a warning call and the other sandgrouse freeze. So good is their camouflage that the raptor is unable to detect them and flies on. Sandgrouse need to make a daily journey to a drinking hole, which may be many kilometres from their feeding ground. They land a short distance from the water and maintain a sentinel system here too as, beside the falcons, mammal predators may lurk nearby and nomads may water their herds. When all is safe, another distinctive call from the sentinel bird sends all the others to the pool where their daily water needs are taken up within about fifteen seconds.
+
+The journey to the waterhole is undertaken at around dawn when the air is cool. Later in the day, when the air temperature may reach over 50 C, the birds are inactive and have the ability to increase their thermal insulation when the air temperature exceeds their body temperatures. At very high temperatures they also resort to gular fluttering and gaping to cool themselves. At night, several flocks coalesce and fly off into the rocky desert far away from any vegetation. Each bird scrapes itself a shallow sleeping hollow by moving from side to side. There are no jerboas or other small mammals in these barren wastes so foxes and jackals do not roam there at night and the birds are safe.
+
+## Life cycle
+
+In the Sahara, breeding takes place in the hottest part of the summer on a stony desert plain. When choosing a nest site, the female scrapes several trial hollows before selecting one of them. The main criterion for selection seems to be the porous nature of the underlying rock. Spongy rock heats up less in the sun and provides a cool spot to nest. Also desirable are one or two "cover stones" close by, chosen because their dense structure attracts dew at night, moisture which drains into the soil and gets absorbed by the porous rock which helps keep the nest cool by day. The nest is made in a shallow depression in the ground without any bedding material and two, occasionally three, eggs are laid. The eggs are elongated ovals in shape, buff with grey and brown blotches and speckles. Their colour and shape makes them difficult to distinguish from the pebbles lying around them. Both parents incubate the eggs and their cryptic colouration makes them almost invisible when sitting on the nest. The eggs hatch after about 20 days.
+
+If danger threatens, the chicks crouch under a plant or any cover that offers, their dappled brown down merging into the desert scene. The parents are very vigilant in defence of their family. If a jackal approaches, an adult gives a warning cry and all crouch down and freeze. Usually the enemy fails to notice them and passes by. If it gets too close, one of the parents tries to lure it away by flapping along the ground, pretending to be injured and helpless. When the jackal has been led far enough away, the adult "recovers" and flies off. After three or four days, the chicks can be left alone while both parents visit the water hole, and the chicks can guide them back with their "queet - queet" cries.

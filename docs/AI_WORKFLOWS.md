@@ -1,6 +1,14 @@
 # Bird data playbook
 
-FeatherBase uses model assistance to draft some species records. Give each claim the verification status supported by its source and review. For the automated two-agent Wikipedia + ornithology verification pipeline, master CSV catalog, and workspace skill, see [the data pipeline workflow](DATA_PIPELINE_WORKFLOW.md).
+FeatherBase uses model assistance to draft and verify species records. Give each claim the verification status supported by its source and review.
+
+For the automated **v3 two-agent pipeline, Docker + macOS image collection runner, zero-credential local DB mirror, and visual interactive diagrams**, see:
+- **Architecture & full CLI reference**: [`docs/DATA_PIPELINE_WORKFLOW.md`](DATA_PIPELINE_WORKFLOW.md)
+- **Visual interactive explorer (local browser)**: [`docs/pipeline-explainer.html`](pipeline-explainer.html) *(open the **"AI skills & CLI scripts"** tab for step-by-step SVG blueprints of `collect-bird-images`, `bird-data-pipeline`, `sync-db-local`, and all 11 scripts)*
+- **Workspace AI Skills**:
+  - [`bird-data-pipeline`](../.agents/skills/bird-data-pipeline/SKILL.md) — Two-agent species generation & verification (`scripts/run_species_batch.py`)
+  - [`collect-bird-images`](../.agents/skills/collect-bird-images/SKILL.md) — Docker Chromium eBird scrape + native macOS `mozjpeg` compression (`pnpm pipeline:collect-images "<serials>"`)
+  - [`sync-db-local`](../.agents/skills/sync-db-local/SKILL.md) — Zero-credential Atlas → local JSON & local MongoDB sync (`pnpm db:sync-local`)
 
 ## Sources and review
 
