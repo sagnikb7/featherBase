@@ -1,0 +1,23 @@
+# Marsh sandpiper (*Tringa stagnatilis*)
+
+- **Catalog Serial**: #0293
+- **Wikipedia Source**: https://en.wikipedia.org/wiki/Marsh_sandpiper
+- **Archived Date**: 2026-12-31
+- **eBird Slug**: `marsan`
+- **Taxonomy (eBird)**: Charadriiformes › Scolopacidae (Sandpipers and Allies)
+- **Wikipedia Infobox IUCN**: `LC` (IUCN3.1)
+## Overview
+
+The **marsh sandpiper** (***Tringa stagnatilis***) is a small wader. It is a rather small shank, and breeds in open grassy steppe and taiga wetlands from easternmost Europe to the Russian Far East. The genus name *Tringa* is the Neo-Latin name given to the green sandpiper by Aldrovandus in 1599 based on Ancient Greek *trungas*, a thrush-sized, white-rumped, tail-bobbing wading bird mentioned by Aristotle. The specific *stagnatilis* is from Latin *stagnum*, "swamp".
+
+## Description
+
+The marsh sandpiper resembles a small elegant greenshank, with a long fine bill and very long yellowish legs. Like the greenshank, it is greyish brown in breeding plumage, paler in winter, and has a white wedge up its back that is visible in flight. However, it is more closely related to the common redshank and the wood sandpiper. Together, they form a group of smallish shanks which tend to have red or reddish legs, and in breeding plumage are generally a subdued, light brown above with some darker mottling, with a pattern of somewhat diffuse small brownish spots on the breast and neck. The length is 22–26 cm, wingspan is 55–59 cm and weight is 45–120 g.
+
+## Distribution
+
+The marsh sandpiper breeds in the Palearctic. It is a migratory species, with a majority of birds wintering in Africa and India, and some migrating to Southeast Asia and Australia. They prefer to winter on fresh water wetlands such as swamps and lakes and are usually seen singly or in small groups.
+
+Marsh sandpipers are rare vagrants to North America, with most records in Alaska and California. The first marsh sandpiper recorded in Canada was found on 30 April 2022 in Thedford, Lambton County, Ontario by James Holdsworth, and attracted over a thousand birders from Ontario and Michigan, as well as birders from as far away as Texas and Washington State.. A sighting was recorded in Baja California, Mexico in October 2011.
+
+The marsh sandpiper is one of the species to which the *Agreement on the Conservation of African-Eurasian Migratory Waterbirds* (AEWA) applies.

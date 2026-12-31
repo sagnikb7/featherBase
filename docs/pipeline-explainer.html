@@ -1212,12 +1212,12 @@
         <div class="kpi-card">
           <svg class="ring-svg" width="64" height="64" viewBox="0 0 42 42" aria-hidden="true">
             <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-pending)" stroke-width="4.6" />
-            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v3)" stroke-width="4.6" stroke-dasharray="18.7 81.3" stroke-dashoffset="0" />
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v3)" stroke-width="4.6" stroke-dasharray="22.2 77.8" stroke-dashoffset="0" />
           </svg>
           <div class="kpi-meta">
             <div class="kpi-label">v3 two-agent verified</div>
-            <div class="kpi-value">260 / 1,394</div>
-            <div class="kpi-detail">Batches 01–25 &amp; 61 in MongoDB</div>
+            <div class="kpi-value">310 / 1,394</div>
+            <div class="kpi-detail">Batches 01–30 &amp; 61 in MongoDB</div>
           </div>
         </div>
 
@@ -1260,11 +1260,11 @@
             <span class="serial-badge">43.8% in DB / staged</span>
           </div>
 
-          <div class="progress-bar-track" role="img" aria-label="Data progress: 260 v3 verified, 100 April v2, 250 v1 baseline, 784 remaining">
+          <div class="progress-bar-track" role="img" aria-label="Data progress: 310 v3 verified, 100 April v2, 200 v1 baseline, 784 remaining">
             <div
               class="progress-seg"
-              style="width: 18.7%; background: var(--status-v3);"
-              onmousemove="showTip(event, 'v3_verified (fb-pipeline-v3.0): 260 species — #0001–0250 & #0601–0610 (all in MongoDB)')"
+              style="width: 22.2%; background: var(--status-v3);"
+              onmousemove="showTip(event, 'v3_verified (fb-pipeline-v3.0): 310 species — #0001–0300 & #0601–0610 (all in MongoDB)')"
               onmouseleave="hideTip()"
             ></div>
             <div
@@ -1275,8 +1275,8 @@
             ></div>
             <div
               class="progress-seg"
-              style="width: 17.9%; background: var(--status-v1);"
-              onmousemove="showTip(event, 'v1_needs_v2 (legacy-v1-2024): 250 species — #0251–0400 & #0501–0600')"
+              style="width: 14.4%; background: var(--status-v1);"
+              onmousemove="showTip(event, 'v1_needs_v2 (legacy-v1-2024): 200 species — #0301–0400 & #0501–0600')"
               onmouseleave="hideTip()"
             ></div>
             <div
@@ -1293,7 +1293,7 @@
                 <span class="swatch" style="background: var(--status-v3);"></span>
                 <span>Done — Two-agent verified (<code>fb-pipeline-v3.0</code>)</span>
               </span>
-              <span class="ledger-count">260 spp · 0001–0250, 0601–0610</span>
+              <span class="ledger-count">310 spp · 0001–0300, 0601–0610</span>
             </div>
             <div class="ledger-row">
               <span class="ledger-left">
@@ -1307,7 +1307,7 @@
                 <span class="swatch" style="background: var(--status-v1);"></span>
                 <span>In catalog (v1 baseline) — Needs v3 enrichment</span>
               </span>
-              <span class="ledger-count">250 spp · 0251–0400, 0501–0600</span>
+              <span class="ledger-count">200 spp · 0301–0400, 0501–0600</span>
             </div>
             <div class="ledger-row">
               <span class="ledger-left">
@@ -1370,7 +1370,7 @@
                 <span class="swatch" style="background: var(--status-v2);"></span>
                 <span>Wikipedia clean Markdown archived (<code>wiki_archive/</code>)</span>
               </span>
-              <span class="ledger-count">260 / 1,394 cached</span>
+              <span class="ledger-count">310 / 1,394 cached</span>
             </div>
             <div class="ledger-row">
               <span class="ledger-left">
@@ -1673,7 +1673,7 @@
             <h2 class="section-heading">Recorded run costs &amp; token usage</h2>
             <p class="section-sub">Estimated API-equivalent cost using the 75/25 Hydrogen + Neon blend (<code>$1.875/1M in</code>, <code>$0.469/1M cache read</code>, <code>$9.375/1M out</code>). Prior-session batches without granular cache splits use the <code>~$0.68 / 10 spp</code> simulator rate.</p>
           </div>
-          <span class="serial-badge">260 spp · ~$15.54 total</span>
+          <span class="serial-badge">310 spp · ~$18.00 total</span>
         </div>
         <div style="overflow-x: auto;">
           <table style="width: 100%; border-collapse: collapse; font-size: 0.86rem;">
@@ -1914,7 +1914,7 @@
       let isLight = true;
       let note = 'New Wikipedia species appended safely above #0600.';
 
-      if (batchNo >= 1 && batchNo <= 25) {
+      if (batchNo >= 1 && batchNo <= 30) {
         dataStatus = 'v3 verified — 10/10 stamped fb-pipeline-v3.0 in MongoDB (data/birdsV2/' + batchNo + '.json)';
         dataColor = 'var(--status-v3)';
         isLight = false;
@@ -1931,12 +1931,12 @@
         dataColor = 'var(--status-v2)';
         isLight = false;
         note = 'Previously enriched in April 2026; can be re-audited later with --track reverify-legacy.';
-      } else if (batchNo >= 26 && batchNo <= 60) {
+      } else if (batchNo >= 31 && batchNo <= 60) {
         dataStatus = 'v1 baseline in MongoDB — 10/10 awaiting v3 enrichment';
         dataColor = 'var(--status-v1)';
         isLight = false;
-        note = batchNo === 26
-          ? 'Recommended next local enrichment batch (#0251–0260 -> data/birdsV2/26.json).'
+        note = batchNo === 31
+          ? 'Recommended next local enrichment batch (#0301–0310 -> data/birdsV2/31.json).'
           : 'Existing v1 MongoDB records with locked serials.';
       }
 
@@ -2031,6 +2031,11 @@
       23: { label: 'Batch 23', serials: '#0221–0230', input: 100166, cache: 112368, output: 29160, total: 241694, cost: 0.51, note: '' },
       24: { label: 'Batch 24', serials: '#0231–0240', input: 95347, cache: 124858, output: 32588, total: 252793, cost: 0.54, note: '' },
       25: { label: 'Batch 25', serials: '#0241–0250', input: 106247, cache: 112379, output: 32134, total: 250760, cost: 0.55, note: '' },
+      26: { label: 'Batch 26', serials: '#0251–0260', input: 99368, cache: 124876, output: 26845, total: 251089, cost: 0.50, note: '' },
+      27: { label: 'Batch 27', serials: '#0261–0270', input: 114133, cache: 145007, output: 29189, total: 288329, cost: 0.56, note: '' },
+      28: { label: 'Batch 28', serials: '#0271–0280', input: 89917, cache: 124870, output: 27300, total: 242087, cost: 0.48, note: '' },
+      29: { label: 'Batch 29', serials: '#0281–0290', input: 84492, cache: 124876, output: 24696, total: 234064, cost: 0.45, note: '' },
+      30: { label: 'Batch 30', serials: '#0291–0300', input: 84962, cache: 124851, output: 26676, total: 236489, cost: 0.47, note: '' },
       61: { label: 'Batch 61', serials: '#0601–0610', input: 49062, cache: 77440, output: 17263, total: '~285k*', cost: 0.63, note: '#601–605 (~$0.34*) + #606–610 ($0.29 actual)' }
     };
 
@@ -2055,7 +2060,7 @@
       });
       rows.push(
         '<tr style="font-weight: 600;">' +
-          '<td colspan="6" style="padding: 10px;">Total across 26 completed v3 batches (260 species)</td>' +
+          '<td colspan="6" style="padding: 10px;">Total across 31 completed v3 batches (310 species)</td>' +
           '<td style="padding: 10px; text-align: right; color: var(--accent);">~$' + totalCost.toFixed(2) + '</td>' +
         '</tr>'
       );
