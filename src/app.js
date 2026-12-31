@@ -27,8 +27,12 @@ if (mode === 'server') {
     app.use(express.static(path.join(ROOT, 'web/dist')));
     app.use(express.static(path.join(ROOT, 'public')));
 
-    // SPA fallback — serve index.html for all unmatched routes
-    app.use('/', (req, res) => {
+    // SPA fallback — serve index.html for unmatched frontend GET/HEAD routes
+    app.use('/', (req, res, next) => {
+      if ((req.method !== 'GET' && req.method !== 'HEAD') || req.path.startsWith('/v1.0')) {
+        next();
+        return;
+      }
       res.sendFile(path.join(ROOT, 'web/dist/index.html'));
     });
   }

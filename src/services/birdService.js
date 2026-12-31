@@ -195,37 +195,7 @@ const getAllBirds = async ({ page = 1, size = 10, search, family, group, order }
   };
 };
 
-// Allowed top-level fields that callers may patch on a bird document
-const PATCHABLE_FIELDS = new Set([
-  'name', 'scientificName', 'iucnStatus', 'habitat', 'distributionRangeSize',
-  'bestSeenAt', 'migrationStatus', 'seasonalityInIndia', 'order', 'family',
-  'commonGroup', 'rarity', 'identification', 'colors', 'size', 'sizeRange',
-  'lengthCm', 'weightG', 'wingspanCm', 'callDescription', 'juvenileDescription',
-  'similarSpecies', 'diet', 'speciesCode', 'ebirdSlug', 'wikipediaUrl',
-  'version', 'pipelineVersion', 'verification',
-]);
-
-const updateBird = async (serialNumber, patch) => {
-  const $set = {};
-
-  for (const [key, value] of Object.entries(patch)) {
-    if (!PATCHABLE_FIELDS.has(key)) continue;
-
-    if (key === 'verification' && typeof value === 'object' && value !== null) {
-      for (const [subKey, subValue] of Object.entries(value)) {
-        $set[`verification.${subKey}`] = subValue;
-      }
-    } else {
-      $set[key] = value;
-    }
-  }
-
-  if (Object.keys($set).length === 0) return null;
-
-  return birdModel.update({ serialNumber }, { $set });
-};
-
 export {
-  getBirdById, getBirdNeighbors, getDailyBird, getAllBirds, getGroups, updateBird,
+  getBirdById, getBirdNeighbors, getDailyBird, getAllBirds, getGroups,
   buildSearchFilterFromLists,
 };

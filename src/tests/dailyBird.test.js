@@ -142,52 +142,17 @@ describe('birds HTTP routes', () => {
   });
 });
 
-describe('bird updates', () => {
-  const token = 'fixture-token';
-  const patch = {
-    name: 'Osprey',
-    serialNumber: 900,
-    verification: { scientificName: { verified: true } },
-  };
+describe('read-only bird API', () => {
+  it('rejects PATCH /v1.0/birds/:id with 404 and never mutates bird records', async (t) => {
+    const update = t.mock.method(birdModel, 'update', async () => ({ serialNumber: 24 }));
+    const res = await request('/v1.0/birds/24', {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ name: 'Osprey' }),
+    });
 
-  function mockUpdate(t, configuredToken = token) {
-    const readConfig = config.get.bind(config);
-    t.mock.method(config, 'get', (key) => key === 'adminToken' ? configuredToken : readConfig(key));
-    return t.mock.method(birdModel, 'update', async () => ({ serialNumber: 24, name: 'Osprey' }));
-  }
-
-  function sendUpdate(authorization) {
-    const headers = { 'content-type': 'application/json' };
-    if (authorization) headers.authorization = authorization;
-    return request('/v1.0/birds/24', { method: 'PATCH', headers, body: JSON.stringify(patch) });
-  }
-
-  it('returns 503 when the admin token is unconfigured', async (t) => {
-    const update = mockUpdate(t, '');
-
-    assert.equal((await sendUpdate()).status, 503);
+    assert.equal(res.status, 404);
     assert.equal(update.mock.callCount(), 0);
-  });
-
-  it('rejects missing and incorrect tokens without writing', async (t) => {
-    const update = mockUpdate(t);
-
-    assert.equal((await sendUpdate()).status, 401);
-    assert.equal((await sendUpdate('Bearer incorrect-token')).status, 401);
-    assert.equal(update.mock.callCount(), 0);
-  });
-
-  it('updates only allowed fields and targets verification subfields individually', async (t) => {
-    const update = mockUpdate(t);
-    const result = await sendUpdate(`Bearer ${token}`);
-
-    assert.equal(result.status, 200);
-    assert.equal(result.body.data.serialNumber, 24);
-    assert.equal(update.mock.callCount(), 1);
-    assert.deepEqual(update.mock.calls[0].arguments, [
-      { serialNumber: 24 },
-      { $set: { name: 'Osprey', 'verification.scientificName': { verified: true } } },
-    ]);
   });
 });
 

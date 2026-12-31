@@ -1,5 +1,5 @@
 import {
-  getBirdById, getBirdNeighbors, getDailyBird, getAllBirds, getGroups, updateBird,
+  getBirdById, getBirdNeighbors, getDailyBird, getAllBirds, getGroups,
 } from '#services/birdService.js';
 import { fetchCatalogImage, isCatalogImage } from '#utils/catalogImage.js';
 
@@ -77,20 +77,7 @@ const imageProxyController = async (req, res) => {
   }
 };
 
-const updateBirdController = async (req, res, next) => {
-  try {
-    const { id } = req.validated?.params || req.params;
-    const result = await updateBird(Number(id), req.body);
-    if (!result) {
-      return res.status(404).json({ success: false, message: 'Bird not found or no valid fields provided' });
-    }
-    return res.json({ success: true, data: result });
-  } catch (error) {
-    return next(error);
-  }
-};
-
 export {
   getBirdsController, getDailyBirdController, getAllBirdsController, getGroupsController,
-  imageProxyController, updateBirdController,
+  imageProxyController,
 };

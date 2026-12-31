@@ -39,13 +39,12 @@ Open [the Vite app](http://localhost:8418). Vite proxies API and local image req
 | --- | --- | --- |
 | `MONGO_DB` | Root `.env` or hosting environment | MongoDB connection string |
 | `PORT` | Root `.env` or hosting environment | Express port, defaults to 8888. Update the proxy target in `web/vite.config.ts` for a different local port |
-| `ADMIN_TOKEN` | Root `.env` or hosting environment | Secret used by the bird update API |
 | `DEBUG` | Root `.env` or hosting environment | Enables debug logging. Defaults to false |
 | `VITE_IMG_DELIVERY_MODE` | Vite environment or `web/.env.local` | Use `online` for the image CDN (default) or `offline` for locally supplied files in `public/images/birds/` |
 
 ## Develop and verify
 
-Use `pnpm check` from the root for the same checks used by [CI](.github/workflows/check.yml). The Node suite covers API routing, validation, search, admin updates, the daily pick, and catalog script logic. Vitest covers the daily client, species navigation, sharing, theme contrast, and service worker cache behavior. The suites run without MongoDB or application secrets.
+Use `pnpm check` from the root for the same checks used by [CI](.github/workflows/check.yml). The Node suite covers API routing, validation, search, the daily pick, and catalog script logic. Vitest covers the daily client, species navigation, sharing, theme contrast, and service worker cache behavior. The suites run without MongoDB or application secrets.
 
 | Command | Scope |
 | --- | --- |
@@ -75,14 +74,14 @@ Start with the [feature map](docs/FEATURES.md) to find the relevant code and tes
 | [`data/`](data/) and [`DataCollector/`](DataCollector/) | Species batches, collection scripts, prompts, and the eBird taxonomy reference |
 | [`netlify/`](netlify/) | Serverless entry point for Express |
 
-- [API contract](docs/API.md) for routes, pagination, search, and admin updates.
+- [API contract](docs/API.md) for routes, pagination, and search.
 - [Design system](DESIGN.md) for themes, layouts, and share cards.
 - [Bird data playbook](docs/AI_WORKFLOWS.md) for provenance, importing, and review.
 - [Product roadmap](ROADMAP.md) for planned work.
 
 ## Deploy
 
-The [Netlify configuration](netlify.toml) publishes `web/dist` and forwards `/v1.0/*` and `/_health` to the Express function. Other paths fall through to the Vue app. The [Render configuration](render.yaml) runs Express and serves the built frontend from the same origin. Set `MONGO_DB` in the host environment and set `ADMIN_TOKEN` if the deployment needs the admin update endpoint.
+The [Netlify configuration](netlify.toml) publishes `web/dist` and forwards `/v1.0/*` and `/_health` to the Express function. Other paths fall through to the Vue app. The [Render configuration](render.yaml) runs Express and serves the built frontend from the same origin. Set `MONGO_DB` in the host environment.
 
 The badge above identifies the host. To show live deployment status, replace it with the site's generated Markdown from [Netlify's deploy badge settings](https://docs.netlify.com/manage/monitoring/status-badges/).
 
