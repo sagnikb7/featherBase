@@ -154,38 +154,34 @@ BIRD_OBJECT_SCHEMA = {
     },
 }
 
-VERIFIED_BIRD_SCHEMA = {
+BIRD_PATCH_PROPERTIES = {
+    k: v
+    for k, v in BIRD_OBJECT_SCHEMA["properties"].items()
+    if k != "Serial_Number"
+}
+
+AGENT2_PATCH_ITEM_SCHEMA = {
     "type": "object",
     "additionalProperties": False,
-    "required": BIRD_OBJECT_SCHEMA["required"] + ["Verification"],
+    "required": [
+        "Serial_Number",
+        "status",
+        "corrections_count",
+        "notes",
+        "patch",
+    ],
     "properties": {
-        **BIRD_OBJECT_SCHEMA["properties"],
-        "Verification": {
+        "Serial_Number": {"type": "integer", "minimum": 1},
+        "status": {
+            "type": "string",
+            "enum": ["verified", "corrected", "needs_review"],
+        },
+        "corrections_count": {"type": "integer", "minimum": 0},
+        "notes": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+        "patch": {
             "type": "object",
             "additionalProperties": False,
-            "required": [
-                "pipeline_version",
-                "status",
-                "date",
-                "source",
-                "draft_model",
-                "verifier_model",
-                "corrections_count",
-                "notes",
-            ],
-            "properties": {
-                "pipeline_version": {"type": "string", "const": "fb-pipeline-v3.0"},
-                "status": {
-                    "type": "string",
-                    "enum": ["verified", "corrected", "needs_review"],
-                },
-                "date": {"type": "string", "pattern": r"^\d{4}-\d{2}-\d{2}$"},
-                "source": {"type": "string", "minLength": 1},
-                "draft_model": {"type": "string", "minLength": 1},
-                "verifier_model": {"type": "string", "minLength": 1},
-                "corrections_count": {"type": "integer", "minimum": 0},
-                "notes": {"anyOf": [{"type": "string"}, {"type": "null"}]},
-            },
+            "properties": BIRD_PATCH_PROPERTIES,
         },
     },
 }
@@ -193,11 +189,11 @@ VERIFIED_BIRD_SCHEMA = {
 AGENT2_OUTPUT_SCHEMA = {
     "type": "object",
     "additionalProperties": False,
-    "required": ["records"],
+    "required": ["results"],
     "properties": {
-        "records": {
+        "results": {
             "type": "array",
-            "items": VERIFIED_BIRD_SCHEMA,
+            "items": AGENT2_PATCH_ITEM_SCHEMA,
         }
     },
 }
@@ -258,7 +254,12 @@ for s in serials:
 
 
 async def run_two_agent_pipeline(scope):
-    phase("Pass 1 — Grounded Draft Generation (Serial)")
+    parallel_draft = bool(args.get("parallel_draft", True))
+    phase(
+        "Pass 1 — Grounded Draft Generation (Parallel)"
+        if parallel_draft
+        else "Pass 1 — Grounded Draft Generation (Serial)"
+    )
 
     async def draft_single(item):
         p1 = prompt1_template.replace("{{SPECIES_BATCH}}", item["block"]) + (
@@ -272,31 +273,66 @@ async def run_two_agent_pipeline(scope):
             model=draft_model,
         )
 
-    drafts = await pipeline(species_blocks, draft_single)
-    log(f"Drafted {len(drafts)} species serially.")
+    drafts = (
+        await parallel(species_blocks, draft_single)
+        if parallel_draft
+        else await pipeline(species_blocks, draft_single)
+    )
+    log(f"Drafted {len(drafts)} species ({'parallel' if parallel_draft else 'serial'}).")
 
-    phase("Pass 2 — Senior Ornithologist Verification & Schema Gate")
+    phase("Pass 2 — Senior Ornithologist Patch Audit & Schema Gate")
     combined_sources = "\n\n---\n\n".join(item["block"] for item in species_blocks)
     p2 = (
         prompt2_template.replace("{{SPECIES_SOURCES}}", combined_sources)
         .replace("{{AGENT1_DRAFT_JSON}}", json.dumps(drafts, indent=2))
-        + f"\n\nMetadata to stamp in each record's Verification block:\n"
-        f"- pipeline_version: \"fb-pipeline-v3.0\"\n"
-        f"- date: \"{today}\"\n"
-        f"- source: \"Wikipedia+eBird\"\n"
-        f"- draft_model: \"{draft_model_label}\"\n"
-        f"- verifier_model: \"{verifier_model_label}\"\n"
-        f"IMPORTANT: Do NOT use shell/file tools; audit directly against the inline Wikipedia Markdown and your ornithological knowledge, "
-        f"enforce every closed enum and deterministic size/rarity rule, and call `finish` with `{{\"records\": [...]}}`."
+        + "\n\nIMPORTANT: Do NOT use shell/file tools and DO NOT echo unchanged fields or full records. "
+        "Audit directly against the inline Wikipedia Markdown and your ornithological knowledge, "
+        "enforce every closed enum and deterministic size/rarity rule, and call `finish` with "
+        "`{\"results\": [{\"Serial_Number\": ..., \"status\": ..., \"corrections_count\": ..., \"notes\": ..., \"patch\": {...}}]}`. "
+        "Use `\"patch\": {}` whenever a draft needs zero changes."
     )
 
-    verified = await agent(
+    audit = await agent(
         p2,
         schema=AGENT2_OUTPUT_SCHEMA,
         role=f"Ornithology Verifier (#{serials[0]}–#{serials[-1]})",
         model=verifier_model,
     )
-    return {"drafts": drafts, "verified": verified["records"]}
+
+    drafts_by_serial = {int(d["Serial_Number"]): d for d in drafts}
+    results_by_serial = {}
+    for item in audit["results"]:
+        s = int(item["Serial_Number"])
+        if s in results_by_serial:
+            raise ValueError(f"Duplicate verification entry returned for serial #{s}.")
+        results_by_serial[s] = item
+
+    expected_serials = [int(s) for s in serials]
+    missing = [s for s in expected_serials if s not in results_by_serial]
+    if missing:
+        raise ValueError(f"Verifier output missing serial(s): {missing}")
+
+    verified = []
+    for s in expected_serials:
+        draft = dict(drafts_by_serial[s])
+        item = results_by_serial[s]
+        patch = item.get("patch") or {}
+        if patch:
+            draft.update(patch)
+        draft["Serial_Number"] = s
+        draft["Verification"] = {
+            "pipeline_version": "fb-pipeline-v3.0",
+            "status": item["status"],
+            "date": today,
+            "source": "Wikipedia+eBird",
+            "draft_model": draft_model_label,
+            "verifier_model": verifier_model_label,
+            "corrections_count": int(item["corrections_count"]),
+            "notes": item["notes"],
+        }
+        verified.append(draft)
+
+    return {"drafts": drafts, "verified": verified}
 
 
 result = await with_budget(
@@ -307,7 +343,12 @@ result = await with_budget(
 )
 
 usage = tokens_used()
-log("Workflow token usage:", json.dumps(usage))
+est_cost = (
+    usage.get("input_tokens", 0) * 1.875
+    + usage.get("cache_read_tokens", 0) * 0.469
+    + usage.get("output_tokens", 0) * 9.375
+) / 1_000_000
+log("Workflow token usage:", json.dumps(usage), f"| Est. cost: ${est_cost:.2f}")
 
 output_file = args.get("output_batch_file")
 if output_file:
@@ -323,6 +364,7 @@ print(
             "count": len(result["verified"]),
             "output_batch_file": output_file,
             "tokens_used": usage,
+            "estimated_cost_usd": round(est_cost, 2),
             "verification_summary": [
                 {
                     "serial": r["Serial_Number"],

@@ -2336,7 +2336,7 @@
         skillPath: '.agents/skills/bird-data-pipeline/SKILL.md · scripts/run_species_batch.py',
         cmd: 'pnpm pipeline:archive-wiki "201-210" && pnpm upsert-birds-v2 "21" --dry-run',
         dryCmd: 'pnpm pipeline:status --serials "201-210"',
-        summary: 'Prevents LLM context drift by archiving stripped Wikipedia Markdown first (0 tokens), spawning 1 fresh Hydrogen agent per species serially, then auditing the 10-species batch with 1 Neon Senior Ornithologist agent.',
+        summary: 'Prevents LLM context drift by archiving stripped Wikipedia Markdown first (0 tokens), spawning 10 isolated Hydrogen agents in parallel (1 per species), then running a patch-only Neon Senior Ornithologist audit (Python merges patches onto drafts).',
         svg:
           '<svg width="920" height="276" viewBox="0 0 920 276" style="width:100%;min-width:740px;height:auto;display:block;background:var(--surface-inset);border:1px solid var(--border);border-radius:8px;padding:8px;" role="img" aria-label="Visual flow of two-agent bird-data-pipeline workflow">' +
             '<defs>' +
@@ -2352,14 +2352,14 @@
             '<rect x="238" y="20" width="232" height="106" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>' +
             '<text x="250" y="42" font-size="12" font-weight="700" fill="var(--ink)">2 · Pass 1: 10× Fresh Drafters</text>' +
             '<text x="250" y="62" font-size="11" fill="var(--ink-muted)">• Gemini 4 Hydrogen (flash)</text>' +
-            '<text x="250" y="80" font-size="11" fill="var(--ink-muted)">• 1 isolated agent per species</text>' +
+            '<text x="250" y="80" font-size="11" fill="var(--ink-muted)">• 10 isolated agents in parallel</text>' +
             '<text x="250" y="98" font-size="11" fill="var(--status-img-ok)">• Reuses cached prompt prefix</text>' +
 
             '<rect x="498" y="20" width="218" height="106" rx="7" fill="var(--surface)" stroke="var(--status-v2)" stroke-width="1.6"/>' +
-            '<text x="510" y="42" font-size="12" font-weight="700" fill="var(--ink)">3 · Pass 2: Ornithology Audit</text>' +
+            '<text x="510" y="42" font-size="12" font-weight="700" fill="var(--ink)">3 · Pass 2: Patch-Only Audit</text>' +
             '<text x="510" y="62" font-size="11" fill="var(--ink-muted)">• Gemini 4 Neon (pro)</text>' +
-            '<text x="510" y="80" font-size="11" fill="var(--ink-muted)">• Audits India rarity &amp; hotspots</text>' +
-            '<text x="510" y="98" font-size="11" fill="var(--accent)">• Stamps fb-pipeline-v3.0</text>' +
+            '<text x="510" y="80" font-size="11" fill="var(--ink-muted)">• Returns only diffs + notes</text>' +
+            '<text x="510" y="98" font-size="11" fill="var(--accent)">• Python merges &amp; stamps v3.0</text>' +
 
             '<rect x="742" y="20" width="164" height="106" rx="7" fill="var(--surface)" stroke="var(--border)"/>' +
             '<text x="754" y="42" font-size="12" font-weight="700" fill="var(--ink)">4 · Joi &amp; CSV Gate</text>' +
@@ -2387,8 +2387,8 @@
           '</svg>',
         steps: [
           { badge: 'Phase 1', env: '0 LLM Tokens', title: 'Archive clean Wikipedia Markdown', body: 'Fetches MediaWiki wikitext for 10–50 serials, converts {{convert}} templates, and strips citations, galleries, and folklore into 1–5 KB Markdown.', io: 'Writes: DataCollector/wiki_archive/<serial4>-<sci>.md' },
-          { badge: 'Phase 2A', env: 'run_workflow · flash', title: '10 isolated serial drafter agents', body: 'run_species_batch.py spawns a fresh Hydrogen agent per species so bird #10 never suffers context drift from bird #1, while reusing cached prompt tokens.', io: 'Schema: BIRD_OBJECT_SCHEMA (additionalProperties: false)' },
-          { badge: 'Phase 2B', env: 'run_workflow · pro', title: 'Senior ornithologist batch verifier', body: 'Audits India-specific rarity (vagrants = 5), confusion species in India, deterministic length→size buckets, and handbook fill-ins for stubs.', io: 'Writes: data/birdsV2/<batch>.json + token usage stats' },
+          { badge: 'Phase 2A', env: 'run_workflow · flash', title: '10 isolated parallel drafter agents', body: 'run_species_batch.py spawns 10 fresh Hydrogen agents concurrently (parallel_draft: true) so bird #10 never suffers context drift from bird #1 and Pass 1 finishes ~3–4× faster.', io: 'Schema: BIRD_OBJECT_SCHEMA (additionalProperties: false)' },
+          { badge: 'Phase 2B', env: 'run_workflow · pro', title: 'Patch-only ornithologist batch verifier', body: 'Audits India-specific rarity, confusion species, and deterministic size buckets, returning only field-level patches ({} when unchanged). Python merges patches and stamps Verification to cut output tokens.', io: 'Writes: data/birdsV2/<batch>.json + token & cost stats' },
           { badge: 'Phase 3A', env: 'Offline · Node', title: 'Joi dry-run & verification audit CSV', body: 'Validates closed enums and numeric min<=max ranges offline, then appends model provenance and correction counts to verification_log.csv.', io: 'Updates: DataCollector/verification_log.csv' },
           { badge: 'Phase 3B', env: 'MongoDB Atlas', title: 'Drift-safe upsert & eBird verify', body: 'Matches existing records by scientificName/speciesCode (protecting #1–600 from shifted Wikipedia rows) and stamps pipelineVersion: "fb-pipeline-v3.0".', io: 'Updates: Atlas birds + DataCollector/logs/*.json' },
           { badge: 'Wrap-Up', env: 'Local + Docs', title: 'Local Mongo sync & cost ledger', body: 'Syncs Atlas to data/local-dump/latest/ + local MongoDB and records exact input/cache/output tokens + blended $ cost in LEDGER & this HTML report.', io: 'Updates: PIPELINE_LEDGER.md + docs/pipeline-explainer.html' }

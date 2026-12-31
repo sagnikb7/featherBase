@@ -59,9 +59,10 @@ Invoke `run_workflow` with [`scripts/run_species_batch.py`](./scripts/run_specie
 ```
 
 - **Coordinator (Chat Session Model)**: Works cleanly on **Gemini 4 Hydrogen** or **Gemini 4 Neon** (Carbon is unnecessary for routine batches because sub-models are pinned explicitly in `Args`).
-- **Agent 1 (`draft_model="flash"` / Gemini 4 Hydrogen)** drafts records serially from the archived Wikipedia Markdown + locked `ebird.csv` taxonomy.
-- **Agent 2 (`verifier_model="pro"` / Gemini 4 Neon)** audits India-specific rarity, seasonality, hotspots, IUCN status, confusion species, and deterministic size buckets.
-- **Hard Schema Enforcement**: Both agents return through `finish` validated against a strict JSON Schema (`additionalProperties: false`, closed enums) so neither agent can invent enum values or extra fields.
+- **Agent 1 (`draft_model="flash"` / Gemini 4 Hydrogen)** drafts records **in parallel** (`parallel()`, `parallel_draft: true` default) from the archived Wikipedia Markdown + locked `ebird.csv` taxonomy. Each species runs in its own isolated context to prevent drift.
+- **Agent 2 (`verifier_model="pro"` / Gemini 4 Neon)** audits India-specific rarity, seasonality, hotspots, IUCN status, confusion species, and deterministic size buckets, returning **patch-only** JSON (`{ Serial_Number, status, corrections_count, notes, patch }`) that Python merges onto Agent 1 drafts before stamping `Verification`.
+- **Hard Schema Enforcement**: Both agents return through `finish` validated against strict JSON Schemas (`additionalProperties: false`, closed enums) so neither agent can invent enum values or extra fields.
+- **Reusable Prompts**: See [`DataCollector/PIPELINE_PROMPTS.md`](../../../DataCollector/PIPELINE_PROMPTS.md) for optimized batch-run prompt templates.
 
 ### Phase 3 — Deterministic Joi Validation & Drift-Safe Upsert
 
@@ -83,11 +84,12 @@ Invoke `run_workflow` with [`scripts/run_species_batch.py`](./scripts/run_specie
 ### Mandatory Post-Batch Wrap-Up Checklist
 
 Every time a batch finishes, complete all of the following without waiting to be reminded:
-1. Keep batches at **10 species** each (avoid leaving partial half-batches).
-2. Skip image scraping whenever `imageStatus` is `complete` or `no_images_available`.
-3. Record tokens (`input`, `cache_read`, `output`, `total`) and estimated API-equivalent cost in **both** `DataCollector/PIPELINE_LEDGER.md` and `docs/pipeline-explainer.html` (`BATCH_RUN_COSTS` + progress counts).
-4. Re-sync the local MongoDB snapshot (`pnpm db:sync-local`) after any DB write.
-5. With user authorization to push, stage and commit only the relevant pipeline files (`data/birdsV2/*.json`, `DataCollector/PIPELINE_LEDGER.md`, `DataCollector/verification_log.csv`, `DataCollector/india_birds_master.csv`, `DataCollector/wiki_archive/*.md`, `docs/pipeline-explainer.html`, and any updated skill/doc files) and push to the remote. Never commit `.env` or `data/local-dump/*`.
+1. Keep batches at **10 species** each on aligned boundaries (e.g. `701–750`, not `700–750`).
+2. Skip image scraping whenever `imageStatus` is `complete` or `no_images_available`. If `serialsNeedingImages` is non-empty (e.g. `#611+`), **always prompt the user** with `pnpm pipeline:collect-images "<serials>"` to run in their terminal (and remind them to push `birdImages` first so GitHub Pages CDN serves the JPEGs immediately).
+3. Flag any `unverified_needs_taxonomic_review` rows in `india_birds_master.csv` before drafting them (stop or skip those serials until resolved).
+4. Record tokens (`input`, `cache_read`, `output`, `total`) and estimated API-equivalent cost in **both** `DataCollector/PIPELINE_LEDGER.md` and `docs/pipeline-explainer.html` (`BATCH_RUN_COSTS` + progress counts).
+5. Re-sync the local MongoDB snapshot (`pnpm db:sync-local`) after any DB write (strictly after `upsert-birds-v2` and `verify-birds` finish).
+6. With user authorization to push, stage and commit only the relevant pipeline files (`data/birdsV2/*.json`, `DataCollector/PIPELINE_LEDGER.md`, `DataCollector/verification_log.csv`, `DataCollector/india_birds_master.csv`, `DataCollector/wiki_archive/*.md`, `docs/pipeline-explainer.html`, and any updated skill/doc files) and push to the remote. Never commit `.env` or `data/local-dump/*`.
 
 ### Phase 4 — Conditional Image Collection & Compression (`imageStatus === 'pending'` Only)
 

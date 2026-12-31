@@ -32,44 +32,28 @@ For each species in the batch:
    - Verify `Size_of_the_bird.category` matches the `length_cm` threshold table above.
    - Verify `Diet` contains only clean lowercase noun items without filler words (`mostly`, `mainly`, `other`).
 
-## Output Format
+## Output Format (Patch-Only — Do Not Echo Unchanged Records)
 
-Return a JSON object containing `records` (the final schema-valid bird objects, each including a `Verification` block) so both MongoDB and `verification_log.csv` record exact provenance:
+Return a JSON object containing `results` with **one entry per species** in the batch. Put **only** corrected fields inside `patch` (`{}` when the draft needs zero changes). Python merges each `patch` onto the Agent 1 draft and stamps the `Verification` provenance metadata automatically.
 
 ```json
 {
-  "records": [
+  "results": [
     {
       "Serial_Number": 601,
-      "Name": "...",
-      "Scientific_Name": "...",
-      "IUCN_status": "LC",
-      "Habitat": ["..."],
-      "Distribution_Range_Size": "large",
-      "Best_seen_at": ["..."],
-      "Migration_status": "vagrant",
-      "Seasonality_in_India": "vagrant",
-      "Order": "...",
-      "Family": "...",
-      "Common_grouping": "...",
-      "Rarity": 5,
-      "How_to_identify": "...",
-      "Primary_colors_of_the_bird": "...",
-      "Size_of_the_bird": { "category": "large", "length_cm": 62 },
-      "Weight_g": { "min": 1210, "max": 2230 },
-      "Wingspan_cm": { "min": 120, "max": 145 },
-      "Call_description": "...",
-      "Juvenile_description": "...",
-      "Similar_species_in_India": ["..."],
-      "Diet": ["..."],
-      "Verification": {
-        "status": "verified" | "corrected" | "needs_review",
-        "date": "YYYY-MM-DD",
-        "source": "Wikipedia+eBird",
-        "draft_model": "...",
-        "verifier_model": "...",
-        "corrections_count": 0,
-        "notes": "Brief summary of verification or specific corrections applied"
+      "status": "verified",
+      "corrections_count": 0,
+      "notes": "Verified against Wikipedia and India status; no edits needed.",
+      "patch": {}
+    },
+    {
+      "Serial_Number": 602,
+      "status": "corrected",
+      "corrections_count": 2,
+      "notes": "Fixed India vagrant rarity and removed filler words from Diet.",
+      "patch": {
+        "Rarity": 5,
+        "Diet": ["aquatic insects", "seeds"]
       }
     }
   ]
