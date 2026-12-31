@@ -1,0 +1,42 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: featherBase
+    volumes:
+      - mongo_data:/data/db
+      - ./data/local-dump/latest:/seed:ro
+      - ./docker/mongo-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  app:
+    build:
+      context: .
+      target: runtime
+      args:
+        VITE_IMG_DELIVERY_MODE: ${VITE_IMG_DELIVERY_MODE:-offline}
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      MODE: server
+      PORT: 8888
+      MONGO_DB: mongodb://mongo:27017/featherBase
+      DISABLE_HTTPS_UPGRADE: "true"
+      ENABLE_PIPELINE_DOC: "true"
+    ports:
+      - "${PORT:-8888}:8888"
+    volumes:
+      - ${BIRD_IMAGES_DIR:-../birdImages/assets/images/optimised_birds}:/app/public/images/birds:ro
+      - ./docs/pipeline-explainer.html:/app/docs/pipeline-explainer.html:ro
+
+volumes:
+  mongo_data:

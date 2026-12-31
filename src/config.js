@@ -29,6 +29,20 @@ const config = convict({
     env: 'DEBUG',
     arg: 'debug',
   },
+  disableHttpsUpgrade: {
+    doc: 'disable CSP upgrade-insecure-requests for local or offline HTTP serving',
+    format: Boolean,
+    default: false,
+    env: 'DISABLE_HTTPS_UPGRADE',
+    arg: 'disable_https_upgrade',
+  },
+  enablePipelineDoc: {
+    doc: 'allow /pipeline explainer doc in self-hosted local Docker environments',
+    format: Boolean,
+    default: false,
+    env: 'ENABLE_PIPELINE_DOC',
+    arg: 'enable_pipeline_doc',
+  },
   serviceName: {
     doc: 'set service name',
     format: ['feather-base', ''],

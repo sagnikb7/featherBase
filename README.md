@@ -35,12 +35,63 @@ pnpm dev
 
 Open [the Vite app](http://localhost:8418). Vite proxies API and local image requests to Express on port 8888. Use `pnpm dev:BE` for the watched API or `pnpm dev:FE` for Vite alone. The development server binds to loopback by default. To override the frontend port for one run, use `pnpm --dir web dev --port <port>`.
 
-| Setting | Where | Purpose |
-| --- | --- | --- |
-| `MONGO_DB` | Root `.env` or hosting environment | MongoDB connection string |
-| `PORT` | Root `.env` or hosting environment | Express port, defaults to 8888. Update the proxy target in `web/vite.config.ts` for a different local port |
-| `DEBUG` | Root `.env` or hosting environment | Enables debug logging. Defaults to false |
-| `VITE_IMG_DELIVERY_MODE` | Vite environment or `web/.env.local` | Use `online` for the image CDN (default) or `offline` for locally supplied files in `public/images/birds/` |
+| Setting | Where | Options / Default | Impact |
+| --- | --- | --- | --- |
+| `NODE_ENV` | Root `.env` or hosting environment | `development` (default), `production`, `test`, `local`, `ci` | Selects the Express runtime environment |
+| `MODE` | Root `.env` or hosting environment | `server` (default) | Only `server` is supported; runs Express and serves `web/dist` + `public/` when `NETLIFY` is unset |
+| `SERVICE_NAME` | Root `.env` or hosting environment | `feather-base` or empty (default) | Service label validated by `src/config.js` |
+| `PORT` | Root `.env` or hosting environment | Number, default `8888` | Express port. Update the proxy target in `web/vite.config.ts` if you change it for local dev |
+| `DEBUG` | Root `.env` or hosting environment | `false` (default) / `true` | Enables verbose debug logging |
+| `DISABLE_HTTPS_UPGRADE` | Root `.env` or Docker environment | `false` (default) / `true` | Disables CSP `upgrade-insecure-requests` so local/offline HTTP serving works across devices and browsers |
+| `ENABLE_PIPELINE_DOC` | Root `.env` or Docker environment | `false` (default) / `true` | Serves `docs/pipeline-explainer.html` at `/pipeline` in local Docker for loopback `Host` requests (never on Netlify) |
+| `BIRD_IMAGES_DIR` | Root `.env` or shell env (Docker) | Default `../birdImages/assets/images/optimised_birds` | Host directory bind-mounted read-only to `/app/public/images/birds` in `docker-compose.yml` |
+| `MONGO_DB` | Root `.env` or hosting environment | Connection string (empty default) | Primary MongoDB connection string used by the API and DB scripts |
+| `LOCAL_MONGO_DB` | Root `.env` | Default `mongodb://localhost:27017/featherBase` | Target local MongoDB URI mirrored by `pnpm db:sync-local` |
+| `VITE_IMG_DELIVERY_MODE` | `web/.env.local`, shell env, or build arg (not root `.env`) | `online` (default) / `offline` | **Baked into `web/dist` at Vite build time** (changing it after building has no effect). `online` (or any value other than `offline`) loads `image.cdn` from GitHub Pages. `offline` resolves images to `/images/birds/<file>`, served by Express from gitignored `public/images/birds/` (and proxied by Vite on port `8418` in dev). Also toggles `ONLINE_MODE` on `/test-cards` |
+
+> **Note:** In `offline` mode, make sure `public/images/birds/` contains the latest optimized JPEGs from `birdImages/assets/images/optimised_birds/` (or bind-mount them in Docker) — `public/images/birds/` is gitignored and not refreshed automatically.
+
+## Self-host (offline Docker)
+
+FeatherBase can run **100% offline** in Docker Compose with local MongoDB, self-hosted fonts (`DM Mono`, `Manrope`, `Newsreader`), and bird photos served straight from `birdImages`.
+
+### Prerequisites
+
+- Docker / OrbStack with Compose v2
+- `data/local-dump/latest/{birds,meta}.json` (run `pnpm db:sync-local` to refresh from Atlas)
+- Sibling repo `../birdImages/assets/images/optimised_birds/` (`2,417` optimized JPEGs, ~`164 MB`) — or override via `BIRD_IMAGES_DIR`
+
+### Start, stop, and re-seed
+
+```bash
+pnpm docker:up        # build web/dist (offline mode + local fonts) and start mongo + app on :8888
+pnpm docker:down      # stop containers (keeps mongo_data volume)
+pnpm docker:reset-db  # wipe volume and re-seed from data/local-dump/latest/
+```
+
+This builds `web/dist` (offline mode + local fonts), starts `mongo:7` seeded automatically on first boot via `docker/mongo-init/01-seed.js`, serves bird photos from `BIRD_IMAGES_DIR`, and exposes the pipeline dashboard at [http://localhost:8888/pipeline](http://localhost:8888/pipeline) (`ENABLE_PIPELINE_DOC=true`).
+
+### Image delivery options
+
+- **Default — read-only bind mount** (`docker-compose.yml`): mounts `${BIRD_IMAGES_DIR:-../birdImages/assets/images/optimised_birds}` to `/app/public/images/birds:ro`. Keeps the image small (~200 MB) and picks up newly scraped images without rebuilding.
+- **Portable self-contained image**: bakes the JPEGs directly into a Docker layer via BuildKit named context (useful for `docker save` / `docker load` onto an air-gapped machine):
+  ```bash
+  docker build --target portable --build-context birdimages=../birdImages -t featherbase:offline .
+  ```
+
+### Local Docker vs. Netlify benchmark
+
+Steady-state measurements (5 runs each after 1 warm-up request, measured on macOS with OrbStack, `mongo:7`, and `cache: 'no-store'`):
+
+| Endpoint / Asset | Size | Local Docker (avg) | Live Netlify + GitHub Pages CDN (avg) | Speedup |
+| --- | ---: | ---: | ---: | ---: |
+| `/_health` | 15 B | **5.9 ms** *(3.8–11.9 ms)* | 381.6 ms *(334–406 ms)* | **~65×** |
+| `/v1.0/birds` (list) | 1,462 B | **12.5 ms** *(5.1–30.0 ms)* | 806.9 ms *(549–1,683 ms)* | **~65×** |
+| `/v1.0/birds/1` (detail + meta) | 3,557 B | **11.5 ms** *(5.7–23.0 ms)* | 1,013.3 ms *(972–1,073 ms)* | **~88×** |
+| Bird photo JPEG (`#1`) | 22,387 B | **10.7 ms** *(3.9–26.6 ms)* | 107.6 ms *(15.0–467.9 ms)* | **~10×** |
+| Self-hosted font (`Manrope`) | 24,436 B | **7.1 ms** *(4.9–12.6 ms)* | — | Local only |
+
+*Note: On a cold Netlify serverless function start, `/_health` took ~5.95 s. Local Docker responds from Express + local MongoDB with zero cold-start penalty.*
 
 ## Develop and verify
 

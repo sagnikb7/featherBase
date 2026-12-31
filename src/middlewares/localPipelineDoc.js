@@ -37,13 +37,20 @@ function hasProxyHeaders(headers = {}) {
 
 export function isLocalPipelineRequest(
   req,
-  { env = config.get('env'), isNetlify = Boolean(process.env.NETLIFY) } = {},
+  {
+    env = config.get('env'),
+    isNetlify = Boolean(process.env.NETLIFY),
+    allowDockerLoopback = config.get('enablePipelineDoc'),
+  } = {},
 ) {
-  if (isNetlify || env === 'production') return false;
+  if (isNetlify) return false;
   if (hasProxyHeaders(req.headers)) return false;
 
   const host = extractHostName(req.headers?.host || req.hostname || '');
   if (!LOOPBACK_HOSTS.has(host)) return false;
+
+  if (allowDockerLoopback) return true;
+  if (env === 'production') return false;
 
   const remoteAddress = req.socket?.remoteAddress || req.ip || '';
   return LOOPBACK_IPS.has(remoteAddress);
