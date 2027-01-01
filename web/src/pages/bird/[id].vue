@@ -12,6 +12,7 @@ import { birdImageUrl } from '~/composables/birdImageUrl'
 import { formatBirdSize, formatBirdWeight, formatBirdWingspan, formatSerial } from '~/composables/format'
 import { RARITY_TINT_PERCENT } from '~/composables/rarity'
 import { resolveDietItem } from '~/utils/dietIcons'
+import { getMovementTooltip, getRangeSizeTooltip, getSeasonalityTooltip } from '~/utils/birdFieldTooltips'
 import { getPlumageSwatches } from '~/utils/plumageColors'
 import { formatNarrationText, useSpeech } from '~/composables/speech'
 import { showToast } from '~/composables/toast'
@@ -40,6 +41,7 @@ const galleryNotice = ref('')
 const currentBird = ref<Bird | undefined>()
 const plumageSwatches = computed(() => getPlumageSwatches(currentBird.value?.colors))
 const dietItems = computed(() => (currentBird.value?.diet ?? []).map(resolveDietItem))
+const rangeSizeTooltip = computed(() => getRangeSizeTooltip(currentBird.value?.distributionRangeSize))
 const isV3 = computed(() => isV3PipelineBird(currentBird.value))
 const displayedLocations = computed(() => isV3.value
   ? resolveV3Locations(currentBird.value?.bestSeenAt)
@@ -53,6 +55,16 @@ const habitatSecondaryLabel = computed(() => isV3.value
 const habitatSecondaryValue = computed(() => isV3.value
   ? v3Movement.value.secondaryValue
   : currentBird.value?.seasonalityInIndia)
+const habitatPrimaryTooltip = computed(() => {
+  if (habitatPrimaryLabel.value === 'Status in India')
+    return getSeasonalityTooltip(habitatPrimaryValue.value)
+  return getMovementTooltip(habitatPrimaryValue.value)
+})
+const habitatSecondaryTooltip = computed(() => {
+  if (habitatSecondaryLabel.value === 'Presence in India' || habitatSecondaryLabel.value === 'Seasonality')
+    return getSeasonalityTooltip(habitatSecondaryValue.value)
+  return getMovementTooltip(habitatSecondaryValue.value)
+})
 const previousSerial = computed(() => currentBird.value?.neighbors?.previous)
 const nextSerial = computed(() => currentBird.value?.neighbors?.next)
 const nextStatus = computed(() => nextSerial.value === null ? 'end' : navigationStatus[1])
@@ -681,13 +693,27 @@ void getBirdData(routeBirdId.value)
         <div class="detail-meta-item detail-meta-pair">
           <div>
             <span class="detail-meta-label">Range size</span>
-            <span class="detail-meta-value capitalize">{{ currentBird.distributionRangeSize }}</span>
+            <span
+              class="detail-meta-value capitalize"
+              :class="{ 'field-info-term': rangeSizeTooltip }"
+              :tabindex="rangeSizeTooltip ? 0 : undefined"
+              :title="rangeSizeTooltip ?? undefined"
+              :aria-label="rangeSizeTooltip ? `${currentBird.distributionRangeSize}. ${rangeSizeTooltip}` : undefined"
+              :data-tooltip="rangeSizeTooltip ?? undefined"
+            >{{ currentBird.distributionRangeSize }}</span>
           </div>
           <div>
             <span class="detail-meta-label">{{ habitatPrimaryLabel }}</span>
             <span
               class="detail-meta-value capitalize"
-              :class="{ 'v3-extirpated-value': isV3 && v3Movement.isExtirpated && !v3Movement.secondaryValue }"
+              :class="{
+                'v3-extirpated-value': isV3 && v3Movement.isExtirpated && !v3Movement.secondaryValue,
+                'field-info-term': habitatPrimaryTooltip,
+              }"
+              :tabindex="habitatPrimaryTooltip ? 0 : undefined"
+              :title="habitatPrimaryTooltip ?? undefined"
+              :aria-label="habitatPrimaryTooltip ? `${habitatPrimaryValue}. ${habitatPrimaryTooltip}` : undefined"
+              :data-tooltip="habitatPrimaryTooltip ?? undefined"
             >
               {{ habitatPrimaryValue }}
             </span>
@@ -697,7 +723,14 @@ void getBirdData(routeBirdId.value)
           <span class="detail-meta-label">{{ habitatSecondaryLabel }}</span>
           <span
             class="detail-meta-value capitalize"
-            :class="{ 'v3-extirpated-value': isV3 && v3Movement.isExtirpated }"
+            :class="{
+              'v3-extirpated-value': isV3 && v3Movement.isExtirpated,
+              'field-info-term': habitatSecondaryTooltip,
+            }"
+            :tabindex="habitatSecondaryTooltip ? 0 : undefined"
+            :title="habitatSecondaryTooltip ?? undefined"
+            :aria-label="habitatSecondaryTooltip ? `${habitatSecondaryValue}. ${habitatSecondaryTooltip}` : undefined"
+            :data-tooltip="habitatSecondaryTooltip ?? undefined"
           >
             {{ habitatSecondaryValue }}
           </span>

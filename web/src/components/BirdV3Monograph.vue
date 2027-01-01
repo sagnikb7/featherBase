@@ -3,7 +3,9 @@ import {
   buildV3MonographModel,
   isPlainPrimaryClick,
   navigateToSimilarSpecies,
+  resolveSimilarSpeciesSerial,
 } from '~/composables/v3Bird'
+import { formatSerial } from '~/composables/format'
 import type { SimilarSpeciesItem } from '~/composables/v3Bird'
 import type { Bird } from '~/types/common'
 
@@ -13,9 +15,36 @@ const props = defineProps<{
 
 const router = useRouter()
 const resolvingQuery = ref<string | null>(null)
+const resolvedSerials = reactive<Record<string, number | null>>({})
 let lookupController: AbortController | undefined
+let preloadController: AbortController | undefined
 
 const monograph = computed(() => buildV3MonographModel(props.bird))
+
+watch(
+  () => monograph.value.similarItems,
+  async (items) => {
+    preloadController?.abort()
+    const pending = items.filter(item => !(item.query in resolvedSerials))
+    if (!pending.length)
+      return
+
+    const controller = new AbortController()
+    preloadController = controller
+
+    await Promise.all(pending.map(async (item) => {
+      try {
+        const serial = await resolveSimilarSpeciesSerial(item.query, controller.signal)
+        if (!controller.signal.aborted)
+          resolvedSerials[item.query] = serial
+      }
+      catch {
+        // Ignore aborts and transient lookup failures; click still resolves on demand.
+      }
+    }))
+  },
+  { immediate: true },
+)
 
 async function onSimilarClick(event: MouseEvent, item: SimilarSpeciesItem) {
   if (!isPlainPrimaryClick(event))
@@ -43,6 +72,7 @@ async function onSimilarClick(event: MouseEvent, item: SimilarSpeciesItem) {
 
 onUnmounted(() => {
   lookupController?.abort()
+  preloadController?.abort()
 })
 </script>
 
@@ -87,11 +117,12 @@ onUnmounted(() => {
           <a
             v-for="item in monograph.similarItems"
             :key="item.label"
-            :href="item.href"
+            :href="resolvedSerials[item.query] ? `/bird/${resolvedSerials[item.query]}` : item.href"
             class="detail-tag detail-tag--clickable v3-similar-chip"
             :aria-busy="resolvingQuery === item.query"
             @click="onSimilarClick($event, item)"
           >
+            <span v-if="resolvedSerials[item.query]" class="v3-similar-serial">#{{ formatSerial(resolvedSerials[item.query]!) }}</span>
             <span class="v3-similar-label">{{ item.label }}</span>
           </a>
         </div>

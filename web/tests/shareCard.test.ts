@@ -185,8 +185,8 @@ it('keeps long names above the stats strip and includes concise field stats', as
   const scientificName = context.fillText.mock.calls.find(([text]) => text === bird.scientificName)!
   expect(titleLines).toHaveLength(2)
   expect(scientificName[2]).toBeLessThan(696)
-  // Rare cards draw decorative corner ticks
-  expect(context.moveTo).toHaveBeenCalledTimes(4)
+  // Clean rounded double frame without right-angled corner brackets
+  expect(context.moveTo).toHaveBeenCalledTimes(0)
 })
 
 it.each([

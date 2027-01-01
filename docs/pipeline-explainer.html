@@ -1854,15 +1854,389 @@
       .swatch-dot-sm { width: 14px; height: 14px; border-radius: 999px; border: 1px solid rgba(127,127,127,0.45); display: inline-block; }
       .bar-track { height: 8px; border-radius: 999px; background: rgba(127,127,127,0.16); overflow: hidden; }
       .bar-fill { height: 100%; border-radius: 999px; }
-      .tax-tree details { margin-left: 14px; border-left: 1px solid var(--border); padding-left: 10px; }
-      .tax-tree > details { margin-left: 0; border-left: none; padding-left: 0; margin-bottom: 6px; }
-      .tax-tree summary { cursor: pointer; padding: 4px 6px; border-radius: 6px; font-size: 0.9rem; list-style: none; }
-      .tax-tree summary:hover { background: rgba(127,127,127,0.08); }
-      .tax-species-list { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0 8px 18px; }
-      .tax-species-chip { border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; font-size: 0.78rem; background: var(--surface); color: var(--ink); cursor: pointer; }
-      .tax-species-chip:hover { border-color: var(--accent, #2e6f40); }
+      /* ── Cladogram / Visual Family Tree ───────────────────────── */
+      .clado-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+      .clado-toolbar-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1 1 320px; }
+      .clado-toolbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+      .clado-select {
+        padding: 7px 28px 7px 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--ink);
+        font: inherit;
+        font-size: 0.85rem;
+        min-width: 190px;
+        max-width: 260px;
+        cursor: pointer;
+      }
+      .clado-select:focus,
+      .clado-btn:focus-visible,
+      .clado-node:focus-visible,
+      .tax-species-chip:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .clado-btn {
+        appearance: none;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--ink-muted);
+        font: inherit;
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 6px 10px;
+        cursor: pointer;
+        transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+        white-space: nowrap;
+      }
+      .clado-btn:hover {
+        border-color: var(--accent);
+        color: var(--ink);
+        background: var(--accent-soft);
+      }
+      .clado-btn.is-active {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .clado-meta-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 10px;
+        padding: 8px 12px;
+        border: 1px solid var(--divider);
+        border-radius: 8px;
+        background: var(--surface-inset);
+        font-size: 0.78rem;
+        color: var(--ink-muted);
+      }
+      .clado-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+      .clado-legend-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; }
+      .clado-legend-arrow { color: var(--ink-faint); font-size: 0.72rem; }
+      .clado-legend-swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; border: 1px solid var(--border); }
+      .clado-legend-swatch--root { background: var(--accent); border-color: var(--accent); }
+      .clado-legend-swatch--order { background: var(--surface); border-color: var(--accent); border-left-width: 3px; }
+      .clado-legend-swatch--family { background: var(--surface-inset); border-color: var(--status-v2); }
+      .clado-legend-swatch--group { background: var(--surface); border-style: dashed; border-color: var(--border); }
+      .clado-legend-swatch--species { background: var(--surface); border-radius: 999px; border-color: var(--border); }
+      .clado-summary-text { font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-faint); }
+
+      .tax-tree {
+        margin-top: 12px;
+        border: 1px solid var(--divider);
+        border-radius: 12px;
+        background:
+          radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--ink-faint) 16%, transparent) 1px, transparent 0) 0 0 / 22px 22px,
+          var(--bg);
+        overflow-x: auto;
+        overflow-y: auto;
+        max-height: 74vh;
+        position: relative;
+      }
+      .clado-canvas {
+        position: relative;
+        display: inline-flex;
+        align-items: flex-start;
+        min-width: 100%;
+        padding: 28px 34px 32px 28px;
+        box-sizing: border-box;
+      }
+      .clado-wires {
+        position: absolute;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        overflow: visible;
+        z-index: 1;
+      }
+      .clado-wire {
+        fill: none;
+        stroke-linecap: round;
+        transition: stroke 140ms ease, stroke-width 140ms ease, opacity 140ms ease;
+      }
+      .clado-wire--order { stroke: color-mix(in srgb, var(--accent) 52%, var(--border)); stroke-width: 2; }
+      .clado-wire--family { stroke: color-mix(in srgb, var(--status-v2) 55%, var(--border)); stroke-width: 1.5; }
+      .clado-wire--group { stroke: color-mix(in srgb, var(--ink-faint) 52%, var(--border)); stroke-width: 1.25; }
+      .clado-wire--species { stroke: color-mix(in srgb, var(--ink-faint) 38%, var(--border)); stroke-width: 1; }
+      .clado-wire.is-highlight { stroke: var(--accent); stroke-width: 2.4; opacity: 1; }
+      .clado-dot { fill: var(--accent); opacity: 0.72; }
+      .clado-dot--family { fill: var(--status-v2); }
+      .clado-dot--group { fill: var(--ink-faint); }
+
+      .clado-tree-root,
+      .clado-branch {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+      }
+      .clado-children {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        margin-left: 44px;
+      }
+      .clado-children--orders { gap: 12px; margin-left: 52px; }
+      .clado-children--families { gap: 9px; margin-left: 46px; }
+      .clado-children--groups { gap: 7px; margin-left: 42px; }
+      .clado-children--species {
+        gap: 5px;
+        margin-left: 38px;
+        align-items: flex-start;
+      }
+      .clado-species-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+        gap: 6px 8px;
+        max-width: 660px;
+        padding: 10px 12px;
+        border: 1px solid var(--divider);
+        border-left: 2.5px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+        border-radius: 10px;
+        background: color-mix(in srgb, var(--surface) 72%, transparent);
+      }
+      .clado-species-grid--compact {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        max-width: none;
+      }
+
+      .clado-node {
+        appearance: none;
+        display: inline-flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        text-align: left;
+        font-family: var(--font-sans);
+        color: var(--ink);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 8px 12px;
+        box-shadow: var(--shadow-sm);
+        transition: border-color 140ms ease, background 140ms ease, transform 120ms ease, box-shadow 140ms ease;
+        position: relative;
+        white-space: nowrap;
+      }
+      button.clado-node { cursor: pointer; }
+      button.clado-node:hover {
+        border-color: var(--accent);
+        box-shadow: var(--shadow-float);
+      }
+      .clado-node-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+      }
+      .clado-rank {
+        font-family: var(--font-mono);
+        font-size: 0.61rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        line-height: 1;
+        color: var(--ink-faint);
+      }
+      .clado-title {
+        font-size: 0.88rem;
+        font-weight: 700;
+        line-height: 1.25;
+        color: var(--ink);
+      }
+      .clado-sub {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        color: var(--ink-muted);
+        line-height: 1.2;
+      }
+      .clado-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        border-radius: 999px;
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        font-weight: 600;
+        line-height: 1;
+        background: var(--surface-inset);
+        border: 1px solid var(--border);
+        color: var(--ink-muted);
+        flex-shrink: 0;
+      }
+      .clado-node[aria-expanded="true"] .clado-toggle {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      /* Rank-specific styling */
+      .clado-node--root {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-ink);
+        padding: 13px 16px;
+        border-radius: 12px;
+        min-width: 162px;
+        box-shadow: var(--shadow-float);
+      }
+      .clado-node--root .clado-rank { color: color-mix(in srgb, var(--accent-ink) 78%, transparent); }
+      .clado-node--root .clado-title {
+        font-family: var(--font-serif);
+        font-size: 1.12rem;
+        font-weight: 600;
+        color: var(--accent-ink);
+      }
+      .clado-node--root .clado-sub { color: color-mix(in srgb, var(--accent-ink) 86%, transparent); }
+
+      .clado-node--order {
+        border-left: 3.5px solid var(--accent);
+        border-color: color-mix(in srgb, var(--accent) 36%, var(--border));
+        border-left-color: var(--accent);
+        min-width: 178px;
+      }
+      .clado-node--order .clado-rank { color: var(--accent); }
+      .clado-node--order[aria-expanded="true"] {
+        background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
+        border-color: var(--accent);
+      }
+
+      .clado-node--family {
+        background: var(--surface-inset);
+        border-left: 3px solid var(--status-v2);
+        border-color: color-mix(in srgb, var(--status-v2) 34%, var(--border));
+        border-left-color: var(--status-v2);
+        padding: 7px 11px;
+        min-width: 164px;
+      }
+      .clado-node--family .clado-rank { color: var(--status-v2); }
+      .clado-node--family .clado-title { font-size: 0.84rem; font-weight: 600; }
+      .clado-node--family[aria-expanded="true"] {
+        background: var(--surface);
+        border-color: var(--status-v2);
+      }
+
+      .clado-node--group {
+        background: var(--surface);
+        border-style: dashed;
+        border-color: var(--border);
+        border-radius: 9px;
+        padding: 6px 10px;
+        min-width: 146px;
+      }
+      .clado-node--group .clado-title { font-size: 0.8rem; font-weight: 600; }
+      .clado-node--group[aria-expanded="true"] {
+        border-style: solid;
+        border-color: var(--ink-faint);
+        background: var(--surface-inset);
+      }
+
+      .tax-species-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-family: var(--font-sans);
+        font-size: 0.77rem;
+        line-height: 1.25;
+        background: var(--surface);
+        color: var(--ink);
+        cursor: pointer;
+        white-space: nowrap;
+        box-shadow: var(--shadow-sm);
+        transition: border-color 120ms ease, background 120ms ease, color 120ms ease, transform 120ms ease;
+      }
+      .tax-species-chip:hover {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        transform: translateY(-1px);
+      }
+      .tax-species-chip.is-no-wiki { cursor: default; opacity: 0.82; }
+      .tax-species-chip.is-no-wiki:hover { transform: none; background: var(--surface); border-color: var(--border); }
+      .tax-species-serial {
+        font-family: var(--font-mono);
+        font-size: 0.69rem;
+        font-weight: 500;
+        color: var(--accent);
+      }
+      .tax-species-name { font-weight: 500; }
+      .tax-species-dots { display: inline-flex; align-items: center; gap: 2px; margin-left: 2px; }
+      .tax-species-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        border: 1px solid rgba(127, 127, 127, 0.4);
+        display: inline-block;
+      }
+
+      .clado-empty {
+        padding: 28px 20px;
+        color: var(--ink-muted);
+        font-size: 0.9rem;
+        text-align: center;
+      }
       .health-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); font-size: 0.8rem; margin: 3px 4px 3px 0; }
       .health-warn { border-color: #d97706; color: #b45309; background: rgba(217,119,6,0.08); }
+      .tax-tree-card.is-fullscreen {
+        position: fixed;
+        inset: 12px;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+        overflow: hidden;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.38);
+      }
+      .tax-tree-card.is-fullscreen .clado-viewport {
+        flex: 1 1 auto;
+        max-height: none;
+        height: 100%;
+      }
+      .clado-glossary-tip {
+        position: fixed;
+        z-index: 1100;
+        max-width: 340px;
+        padding: 10px 13px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.24);
+        font-size: 0.82rem;
+        line-height: 1.48;
+        pointer-events: none;
+      }
+      .clado-glossary-tip-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+      .clado-glossary-tip-rank {
+        font-family: var(--font-mono, monospace);
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--accent, #2e6f40);
+      }
+      .clado-glossary-tip-meta {
+        margin-top: 6px;
+        font-size: 0.74rem;
+        color: var(--ink-muted);
+      }
     </style>
 
     <!-- ========================================================= -->
@@ -1926,12 +2300,40 @@
         </div>
       </div>
 
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-          <h2 style="margin:0;">Taxonomy Tree <span style="font-weight:400;font-size:0.9rem;color:var(--ink-muted);">Order → Family → Common Group → Species</span></h2>
-          <input id="tax-search-input" class="explorer-input" style="max-width:290px;" type="search" placeholder="Search order, family, group, or bird…" oninput="renderTaxonomyTree()" />
+      <div id="tax-tree-card" class="card tax-tree-card">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <h2 style="margin:0;">Taxonomy Tree <span style="font-weight:400;font-size:0.9rem;color:var(--ink-muted);">Cladogram · Order → Family → Common Group → Species</span></h2>
+          <button id="tax-fullscreen-btn" type="button" class="clado-btn" onclick="toggleTaxonomyFullscreen()">Fullscreen</button>
         </div>
-        <div id="tax-tree-container" class="tax-tree"></div>
+        <div id="clado-glossary-tip" class="clado-glossary-tip" role="tooltip" hidden></div>
+        <div class="clado-toolbar">
+          <div class="clado-toolbar-left">
+            <input id="tax-search-input" class="explorer-input" style="max-width:260px;" type="search" placeholder="Search order, family, group, or bird…" oninput="renderTaxonomyTree()" />
+            <select id="tax-order-select" class="clado-select" aria-label="Focus taxonomic order" onchange="setCladoOrderFocus(this.value)">
+              <option value="">All orders</option>
+            </select>
+          </div>
+          <div class="clado-toolbar-right">
+            <button type="button" class="clado-btn" onclick="expandCladoLevel('orders')">Expand orders</button>
+            <button type="button" class="clado-btn" onclick="expandCladoLevel('families')">Expand families</button>
+            <button type="button" class="clado-btn" onclick="expandCladoLevel('collapse')">Collapse all</button>
+          </div>
+        </div>
+        <div class="clado-meta-bar">
+          <div class="clado-legend" aria-label="Rank legend">
+            <span class="clado-legend-item"><span class="clado-legend-swatch clado-legend-swatch--root"></span>Catalog</span>
+            <span class="clado-legend-arrow">→</span>
+            <span class="clado-legend-item"><span class="clado-legend-swatch clado-legend-swatch--order"></span>Order</span>
+            <span class="clado-legend-arrow">→</span>
+            <span class="clado-legend-item"><span class="clado-legend-swatch clado-legend-swatch--family"></span>Family</span>
+            <span class="clado-legend-arrow">→</span>
+            <span class="clado-legend-item"><span class="clado-legend-swatch clado-legend-swatch--group"></span>Group</span>
+            <span class="clado-legend-arrow">→</span>
+            <span class="clado-legend-item"><span class="clado-legend-swatch clado-legend-swatch--species"></span>Species (click for wiki)</span>
+          </div>
+          <span id="tax-tree-meta" class="clado-summary-text"></span>
+        </div>
+        <div id="tax-tree-container" class="tax-tree" aria-label="Interactive avian taxonomy family tree"></div>
       </div>
     </section>
   </main>
@@ -2935,18 +3337,182 @@
 
     let catalogSummaryCache = null;
     let activeColorFilter = null;
+    let cladoOrderFocus = '';
+    const cladoExpanded = new Set();
+    let cladoResizeObserver = null;
+    let cladoWireRaf = null;
+    let cladoListenersBound = false;
+
     async function ensureTaxonomyLoaded() {
       if (catalogSummaryCache !== null) return;
-      document.getElementById('tax-tree-container').innerHTML = '<p style="color:var(--ink-muted);">Loading catalog summary from local dump…</p>';
+      document.getElementById('tax-tree-container').innerHTML = '<p class="clado-empty">Loading catalog summary from local dump…</p>';
       try {
         const res = await fetch('/pipeline/api/catalog-summary');
         if (!res.ok) throw new Error('HTTP ' + res.status);
         catalogSummaryCache = await res.json();
+        populateOrderFocusSelect();
         renderTaxonomyInsights();
         renderTaxonomyTree();
       } catch (err) {
-        document.getElementById('tax-tree-container').innerHTML = '<p style="color:var(--ink-muted);">Could not load /pipeline/api/catalog-summary (' + escapeHtml(err.message) + '). Run pnpm db:sync-local and serve via localhost Express.</p>';
+        document.getElementById('tax-tree-container').innerHTML = '<p class="clado-empty">Could not load /pipeline/api/catalog-summary (' + escapeHtml(err.message) + '). Run pnpm db:sync-local and serve via localhost Express.</p>';
       }
+    }
+
+    function populateOrderFocusSelect() {
+      const select = document.getElementById('tax-order-select');
+      if (!select || !catalogSummaryCache) return;
+      const orders = catalogSummaryCache.taxonomyTree || [];
+      select.innerHTML = '<option value="">All orders (' + orders.length + ')</option>' +
+        orders.map((o) => '<option value="' + escapeHtml(o.name) + '">' + escapeHtml(o.name) + ' (' + o.count + ' spp)</option>').join('');
+      select.value = cladoOrderFocus;
+    }
+
+    function setCladoOrderFocus(orderName) {
+      cladoOrderFocus = orderName || '';
+      cladoExpanded.clear();
+      if (cladoOrderFocus && catalogSummaryCache) {
+        const target = (catalogSummaryCache.taxonomyTree || []).find((o) => o.name === cladoOrderFocus);
+        if (target) {
+          cladoExpanded.add('o:' + target.name);
+          for (const fam of target.families) {
+            cladoExpanded.add('f:' + target.name + '|' + fam.name);
+            for (const grp of fam.groups) {
+              cladoExpanded.add('g:' + target.name + '|' + fam.name + '|' + grp.name);
+            }
+          }
+        }
+      }
+      renderTaxonomyTree();
+    }
+
+    function expandCladoLevel(mode) {
+      if (!catalogSummaryCache) return;
+      cladoExpanded.clear();
+      const orders = (catalogSummaryCache.taxonomyTree || []).filter((o) => !cladoOrderFocus || o.name === cladoOrderFocus);
+      if (mode === 'orders' || mode === 'families') {
+        for (const o of orders) {
+          cladoExpanded.add('o:' + o.name);
+          if (mode === 'families') {
+            for (const fam of o.families) {
+              cladoExpanded.add('f:' + o.name + '|' + fam.name);
+            }
+          }
+        }
+      }
+      renderTaxonomyTree();
+    }
+
+    function toggleCladoNode(key) {
+      if (!key) return;
+      if (cladoExpanded.has(key)) {
+        cladoExpanded.delete(key);
+      } else {
+        cladoExpanded.add(key);
+      }
+      renderTaxonomyTree();
+    }
+
+    function bindCladoListeners(container) {
+      if (cladoListenersBound || !container) return;
+      cladoListenersBound = true;
+      container.addEventListener('click', (ev) => {
+        const wikiBtn = ev.target.closest('[data-wiki-file]');
+        if (wikiBtn) {
+          const file = wikiBtn.getAttribute('data-wiki-file');
+          if (file) jumpToWikiFile(file);
+          return;
+        }
+        const nodeBtn = ev.target.closest('[data-node-key]');
+        if (nodeBtn) {
+          toggleCladoNode(nodeBtn.getAttribute('data-node-key'));
+        }
+      });
+      container.addEventListener('mouseover', (ev) => {
+        const node = ev.target.closest('[data-node-id]');
+        if (!node) return;
+        const id = node.getAttribute('data-node-id');
+        container.querySelectorAll('.clado-wire.is-highlight').forEach((w) => w.classList.remove('is-highlight'));
+        container.querySelectorAll('.clado-wire[data-parent="' + id + '"], .clado-wire[data-child="' + id + '"]').forEach((w) => w.classList.add('is-highlight'));
+      });
+      container.addEventListener('mouseleave', () => {
+        container.querySelectorAll('.clado-wire.is-highlight').forEach((w) => w.classList.remove('is-highlight'));
+      });
+      if (typeof ResizeObserver !== 'undefined') {
+        cladoResizeObserver = new ResizeObserver(() => scheduleDrawCladogramWires());
+        cladoResizeObserver.observe(container);
+      }
+      window.addEventListener('resize', () => scheduleDrawCladogramWires());
+    }
+
+    function scheduleDrawCladogramWires() {
+      if (typeof requestAnimationFrame !== 'function') {
+        drawCladogramWires();
+        return;
+      }
+      if (cladoWireRaf !== null) cancelAnimationFrame(cladoWireRaf);
+      cladoWireRaf = requestAnimationFrame(() => {
+        cladoWireRaf = null;
+        drawCladogramWires();
+      });
+    }
+
+    function drawCladogramWires() {
+      const container = document.getElementById('tax-tree-container');
+      if (!container) return;
+      const canvas = container.querySelector('.clado-canvas');
+      const svg = container.querySelector('.clado-wires');
+      if (!canvas || !svg) return;
+
+      const canvasRect = canvas.getBoundingClientRect();
+      const width = Math.max(canvas.scrollWidth, Math.ceil(canvasRect.width));
+      const height = Math.max(canvas.scrollHeight, Math.ceil(canvasRect.height));
+      svg.setAttribute('width', String(width));
+      svg.setAttribute('height', String(height));
+      svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+
+      const nodeMap = new Map();
+      canvas.querySelectorAll('[data-node-id]').forEach((el) => {
+        nodeMap.set(el.getAttribute('data-node-id'), el);
+      });
+
+      const paths = [];
+      const dots = [];
+      const parentAnchors = new Set();
+
+      canvas.querySelectorAll('[data-parent-id]').forEach((childEl) => {
+        const parentId = childEl.getAttribute('data-parent-id');
+        const childId = childEl.getAttribute('data-node-id');
+        const wireRank = childEl.getAttribute('data-wire-rank') || 'group';
+        const parentEl = nodeMap.get(parentId);
+        if (!parentEl) return;
+
+        const pRect = parentEl.getBoundingClientRect();
+        const cRect = childEl.getBoundingClientRect();
+        if (pRect.width === 0 || cRect.width === 0) return;
+
+        const x1 = pRect.right - canvasRect.left;
+        const y1 = pRect.top + pRect.height / 2 - canvasRect.top;
+        const x2 = cRect.left - canvasRect.left;
+        const y2 = cRect.top + cRect.height / 2 - canvasRect.top;
+        const dx = Math.max(18, x2 - x1);
+        const cx1 = x1 + dx * 0.52;
+        const cx2 = x2 - dx * 0.42;
+
+        paths.push(
+          '<path class="clado-wire clado-wire--' + wireRank + '" data-parent="' + parentId + '" data-child="' + childId +
+          '" d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) +
+          ' C' + cx1.toFixed(1) + ' ' + y1.toFixed(1) +
+          ', ' + cx2.toFixed(1) + ' ' + y2.toFixed(1) +
+          ', ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '"/>'
+        );
+        if (!parentAnchors.has(parentId) && wireRank !== 'species') {
+          parentAnchors.add(parentId);
+          const dotCls = wireRank === 'family' ? ' clado-dot--family' : (wireRank === 'group' ? ' clado-dot--group' : '');
+          dots.push('<circle class="clado-dot' + dotCls + '" cx="' + x1.toFixed(1) + '" cy="' + y1.toFixed(1) + '" r="3"/>');
+        }
+      });
+
+      svg.innerHTML = paths.join('') + dots.join('');
     }
 
     function renderMiniBars(containerId, items, total, fillColor) {
@@ -3016,42 +3582,269 @@
     function renderTaxonomyTree() {
       const d = catalogSummaryCache;
       if (!d) return;
-      const q = (document.getElementById('tax-search-input').value || '').trim().toLowerCase();
-      const blocks = [];
-      for (const order of d.taxonomyTree) {
-        const famBlocks = [];
+      const container = document.getElementById('tax-tree-container');
+      const metaEl = document.getElementById('tax-tree-meta');
+      const searchEl = document.getElementById('tax-search-input');
+      const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+      const autoExpandAll = Boolean(q || activeColorFilter);
+      bindCladoListeners(container);
+
+      let nextId = 1;
+      const allocId = (prefix) => prefix + (nextId++);
+      const rootId = allocId('n');
+
+      let totalOrders = 0;
+      let totalFamilies = 0;
+      let totalGroups = 0;
+      let totalSpecies = 0;
+      const orderHtml = [];
+
+      for (const order of d.taxonomyTree || []) {
+        if (cladoOrderFocus && order.name !== cladoOrderFocus) continue;
+        const orderKey = 'o:' + order.name;
+        const orderId = allocId('n');
+        const orderOpen = autoExpandAll || cladoExpanded.has(orderKey);
+
+        const famHtml = [];
         let orderMatches = 0;
-        for (const fam of order.families) {
-          const grpBlocks = [];
+        let orderFamCount = 0;
+
+        for (const fam of order.families || []) {
+          const famKey = 'f:' + order.name + '|' + fam.name;
+          const famId = allocId('n');
+          const famOpen = autoExpandAll || cladoExpanded.has(famKey);
+
+          const grpHtml = [];
           let famMatches = 0;
-          for (const grp of fam.groups) {
-            const matchedSpecies = grp.species.filter((sp) => {
-              const colorOk = !activeColorFilter || sp.colors.includes(activeColorFilter);
+          let famGrpCount = 0;
+
+          for (const grp of fam.groups || []) {
+            const matchedSpecies = (grp.species || []).filter((sp) => {
+              const colorOk = !activeColorFilter || (sp.colors || []).includes(activeColorFilter);
               if (!colorOk) return false;
               if (!q) return true;
               return order.name.toLowerCase().includes(q)
                 || fam.name.toLowerCase().includes(q)
                 || grp.name.toLowerCase().includes(q)
                 || sp.name.toLowerCase().includes(q)
-                || sp.scientificName.toLowerCase().includes(q)
+                || (sp.scientificName || '').toLowerCase().includes(q)
                 || String(sp.serialNumber) === q;
             });
             if (!matchedSpecies.length) continue;
+
             famMatches += matchedSpecies.length;
-            const chips = matchedSpecies.map((sp) => {
-              const click = sp.wikiFile ? ' onclick="jumpToWikiFile(\'' + escapeHtml(sp.wikiFile) + '\')" title="Open wiki archive"' : '';
-              return '<button type="button" class="tax-species-chip"' + click + '>#' + sp.serialNumber + ' ' + escapeHtml(sp.name) + '</button>';
-            }).join('');
-            grpBlocks.push('<details' + (q || activeColorFilter ? ' open' : '') + '><summary><strong>' + escapeHtml(grp.name) + '</strong> <span style="color:var(--ink-muted);">(' + matchedSpecies.length + ' spp)</span></summary><div class="tax-species-list">' + chips + '</div></details>');
+            famGrpCount += 1;
+            const grpKey = 'g:' + order.name + '|' + fam.name + '|' + grp.name;
+            const grpId = allocId('n');
+            const grpOpen = autoExpandAll || cladoExpanded.has(grpKey);
+
+            let speciesBranch = '';
+            if (grpOpen) {
+              const useGrid = matchedSpecies.length > 10;
+              const chips = matchedSpecies.map((sp) => {
+                const spId = allocId('s');
+                const dots = (sp.colors || []).slice(0, 3).map((c) => {
+                  const hex = PLUMAGE_HEX_MAP[c] || '#9aa1a8';
+                  return '<span class="tax-species-dot" style="background:' + hex + ';" title="' + escapeHtml(c) + '"></span>';
+                }).join('');
+                const wikiAttr = sp.wikiFile
+                  ? ' data-wiki-file="' + escapeHtml(sp.wikiFile) + '" title="' + escapeHtml(sp.name + ' (' + (sp.scientificName || '') + ') — open wiki archive') + '"'
+                  : ' title="' + escapeHtml(sp.name + ' (' + (sp.scientificName || '') + ')') + '"';
+                const extraCls = sp.wikiFile ? '' : ' is-no-wiki';
+                const wireAttrs = useGrid ? '' : ' data-node-id="' + spId + '" data-parent-id="' + grpId + '" data-wire-rank="species"';
+                return '<button type="button" class="tax-species-chip' + extraCls + '"' + wireAttrs + wikiAttr + '>' +
+                  '<span class="tax-species-serial">#' + sp.serialNumber + '</span>' +
+                  '<span class="tax-species-name">' + escapeHtml(sp.name) + '</span>' +
+                  (dots ? '<span class="tax-species-dots">' + dots + '</span>' : '') +
+                '</button>';
+              }).join('');
+              const clusterId = useGrid ? allocId('c') : '';
+              const listOpen = useGrid
+                ? '<div class="clado-species-grid" data-node-id="' + clusterId + '" data-parent-id="' + grpId + '" data-wire-rank="species">'
+                : '<div class="clado-species-grid--compact">';
+              speciesBranch = '<div class="clado-children clado-children--species">' + listOpen + chips + '</div></div>';
+            }
+
+            grpHtml.push(
+              '<div class="clado-branch">' +
+                '<button type="button" class="clado-node clado-node--group" data-node-id="' + grpId + '" data-parent-id="' + famId + '" data-wire-rank="group" data-node-key="' + escapeHtml(grpKey) + '" aria-expanded="' + (grpOpen ? 'true' : 'false') + '">' +
+                  '<span class="clado-node-head"><span class="clado-rank">Group</span><span class="clado-toggle" aria-hidden="true">' + (grpOpen ? '−' : '+') + '</span></span>' +
+                  '<span class="clado-title">' + escapeHtml(grp.name) + '</span>' +
+                  '<span class="clado-sub">' + matchedSpecies.length + ' spp</span>' +
+                '</button>' +
+                speciesBranch +
+              '</div>'
+            );
           }
+
           if (!famMatches) continue;
           orderMatches += famMatches;
-          famBlocks.push('<details' + (q || activeColorFilter ? ' open' : '') + '><summary><span>Family:</span> <strong>' + escapeHtml(fam.name) + '</strong> <span style="color:var(--ink-muted);">(' + famMatches + ' spp · ' + grpBlocks.length + ' grp)</span></summary>' + grpBlocks.join('') + '</details>');
+          orderFamCount += 1;
+          totalGroups += famGrpCount;
+
+          const groupsContainer = famOpen
+            ? '<div class="clado-children clado-children--groups">' + grpHtml.join('') + '</div>'
+            : '';
+
+          famHtml.push(
+            '<div class="clado-branch">' +
+              '<button type="button" class="clado-node clado-node--family" data-node-id="' + famId + '" data-parent-id="' + orderId + '" data-wire-rank="family" data-node-key="' + escapeHtml(famKey) + '" aria-expanded="' + (famOpen ? 'true' : 'false') + '">' +
+                '<span class="clado-node-head"><span class="clado-rank">Family</span><span class="clado-toggle" aria-hidden="true">' + (famOpen ? '−' : '+') + '</span></span>' +
+                '<span class="clado-title">' + escapeHtml(fam.name) + '</span>' +
+                '<span class="clado-sub">' + famMatches + ' spp · ' + famGrpCount + ' grp</span>' +
+              '</button>' +
+              groupsContainer +
+            '</div>'
+          );
         }
+
         if (!orderMatches) continue;
-        blocks.push('<details' + (q || activeColorFilter ? ' open' : '') + '><summary><strong>' + escapeHtml(order.name) + '</strong> <span style="color:var(--ink-muted);">(' + orderMatches + ' spp · ' + famBlocks.length + ' fam)</span></summary>' + famBlocks.join('') + '</details>');
+        totalOrders += 1;
+        totalFamilies += orderFamCount;
+        totalSpecies += orderMatches;
+
+        const familiesContainer = orderOpen
+          ? '<div class="clado-children clado-children--families">' + famHtml.join('') + '</div>'
+          : '';
+
+        orderHtml.push(
+          '<div class="clado-branch">' +
+            '<button type="button" class="clado-node clado-node--order" data-node-id="' + orderId + '" data-parent-id="' + rootId + '" data-wire-rank="order" data-node-key="' + escapeHtml(orderKey) + '" aria-expanded="' + (orderOpen ? 'true' : 'false') + '">' +
+              '<span class="clado-node-head"><span class="clado-rank">Order</span><span class="clado-toggle" aria-hidden="true">' + (orderOpen ? '−' : '+') + '</span></span>' +
+              '<span class="clado-title">' + escapeHtml(order.name) + '</span>' +
+              '<span class="clado-sub">' + orderMatches + ' spp · ' + orderFamCount + ' fam</span>' +
+            '</button>' +
+            familiesContainer +
+          '</div>'
+        );
       }
-      document.getElementById('tax-tree-container').innerHTML = blocks.join('') || '<p style="color:var(--ink-muted);">No matching species for the current filter.</p>';
+
+      if (metaEl) {
+        const filterTag = activeColorFilter ? ' · color: ' + activeColorFilter : '';
+        const focusTag = cladoOrderFocus ? ' · focus: ' + cladoOrderFocus : '';
+        metaEl.textContent = totalSpecies + ' spp · ' + totalOrders + ' ord · ' + totalFamilies + ' fam · ' + totalGroups + ' grp' + focusTag + filterTag;
+      }
+
+      if (!orderHtml.length) {
+        container.innerHTML = '<p class="clado-empty">No matching species for the current filter.</p>';
+        return;
+      }
+
+      const rootLabel = cladoOrderFocus ? cladoOrderFocus : 'India Catalog';
+      const rootRank = cladoOrderFocus ? 'Focused Order' : 'Catalog';
+      const rootSub = totalSpecies + ' spp · ' + totalOrders + (totalOrders === 1 ? ' order' : ' orders');
+
+      container.innerHTML =
+        '<div class="clado-canvas">' +
+          '<svg class="clado-wires" aria-hidden="true"></svg>' +
+          '<div class="clado-tree-root">' +
+            '<div class="clado-node clado-node--root" data-node-id="' + rootId + '">' +
+              '<span class="clado-rank">' + escapeHtml(rootRank) + '</span>' +
+              '<span class="clado-title">' + escapeHtml(rootLabel) + '</span>' +
+              '<span class="clado-sub">' + escapeHtml(rootSub) + '</span>' +
+            '</div>' +
+            '<div class="clado-children clado-children--orders">' + orderHtml.join('') + '</div>' +
+          '</div>' +
+        '</div>';
+
+      scheduleDrawCladogramWires();
+    }
+
+    function toggleTaxonomyFullscreen(forceState) {
+      const card = document.getElementById('tax-tree-card');
+      const btn = document.getElementById('tax-fullscreen-btn');
+      if (!card || !btn) return;
+      const next = typeof forceState === 'boolean' ? forceState : !card.classList.contains('is-fullscreen');
+      card.classList.toggle('is-fullscreen', next);
+      document.body.style.overflow = next ? 'hidden' : '';
+      btn.textContent = next ? 'Exit fullscreen' : 'Fullscreen';
+      btn.setAttribute('aria-pressed', String(next));
+      hideGlossaryTip();
+      setTimeout(() => scheduleDrawCladogramWires(), 40);
+    }
+
+    function hideGlossaryTip() {
+      const tip = document.getElementById('clado-glossary-tip');
+      if (tip) tip.hidden = true;
+    }
+
+    function showGlossaryTipForNode(nodeEl) {
+      const tip = document.getElementById('clado-glossary-tip');
+      const glossary = catalogSummaryCache && catalogSummaryCache.glossary;
+      if (!tip || !glossary || !nodeEl) return;
+
+      const rank = nodeEl.getAttribute('data-wire-rank');
+      const rawKey = nodeEl.getAttribute('data-node-key') || '';
+      if (rank !== 'order' && rank !== 'family') {
+        hideGlossaryTip();
+        return;
+      }
+
+      const name = rank === 'order'
+        ? rawKey.replace(/^order:/, '')
+        : rawKey.replace(/^family:/, '').split('|').pop();
+      const entry = rank === 'order' ? glossary.orders[name] : glossary.families[name];
+      if (!entry) {
+        hideGlossaryTip();
+        return;
+      }
+
+      const metaParts = [];
+      if (entry.catalogCount) metaParts.push('Catalog: ' + entry.catalogCount + ' spp');
+      if (entry.wikiSpeciesCount) metaParts.push('Wikipedia: ' + entry.wikiSpeciesCount + ' spp');
+      if (rank === 'order' && Array.isArray(entry.families) && entry.families.length) {
+        metaParts.push(entry.families.length + ' families in India');
+      }
+
+      const desc = entry.summary
+        ? escapeHtml(entry.summary)
+        : 'Families in India: ' + escapeHtml((entry.families || []).join(', '));
+
+      tip.innerHTML =
+        '<div class="clado-glossary-tip-head">' +
+          '<strong>' + escapeHtml(name) + (entry.commonName ? ' · ' + escapeHtml(entry.commonName) : '') + '</strong>' +
+          '<span class="clado-glossary-tip-rank">' + escapeHtml(rank) + '</span>' +
+        '</div>' +
+        '<div>' + desc + '</div>' +
+        (metaParts.length ? '<div class="clado-glossary-tip-meta">' + escapeHtml(metaParts.join(' · ')) + '</div>' : '');
+
+      const rect = nodeEl.getBoundingClientRect();
+      tip.hidden = false;
+      const tipRect = tip.getBoundingClientRect();
+      let left = rect.right + 12;
+      if (left + tipRect.width > window.innerWidth - 12) {
+        left = Math.max(12, rect.left - tipRect.width - 12);
+      }
+      const top = Math.min(window.innerHeight - tipRect.height - 12, Math.max(12, rect.top));
+      tip.style.left = left + 'px';
+      tip.style.top = top + 'px';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const card = document.getElementById('tax-tree-card');
+        if (card && card.classList.contains('is-fullscreen')) {
+          toggleTaxonomyFullscreen(false);
+        }
+      }
+    });
+
+    const treeContainerForTip = document.getElementById('tax-tree-container');
+    if (treeContainerForTip) {
+      treeContainerForTip.addEventListener('mouseover', (e) => {
+        const node = e.target.closest('.clado-node[data-wire-rank="order"], .clado-node[data-wire-rank="family"]');
+        if (node) showGlossaryTipForNode(node);
+      });
+      treeContainerForTip.addEventListener('mouseout', (e) => {
+        const node = e.target.closest('.clado-node[data-wire-rank="order"], .clado-node[data-wire-rank="family"]');
+        if (node && (!e.relatedTarget || !node.contains(e.relatedTarget))) hideGlossaryTip();
+      });
+      treeContainerForTip.addEventListener('focusin', (e) => {
+        const node = e.target.closest('.clado-node[data-wire-rank="order"], .clado-node[data-wire-rank="family"]');
+        if (node) showGlossaryTipForNode(node);
+      });
+      treeContainerForTip.addEventListener('focusout', hideGlossaryTip);
+      treeContainerForTip.addEventListener('scroll', hideGlossaryTip, { passive: true });
     }
   </script>
 </body>

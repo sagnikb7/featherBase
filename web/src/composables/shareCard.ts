@@ -15,7 +15,6 @@ const PHOTO_RADIUS = 16
 const NAME_BASELINE = 588
 const STATS_TOP = 696
 const STATS_HEIGHT = 76
-const FOOTER_TOP = 808
 
 const NAME_FONT = '600 44px Newsreader, Georgia, serif'
 const SCIENTIFIC_NAME_FONT = 'italic 400 22px Newsreader, Georgia, serif'
@@ -36,7 +35,6 @@ const PALETTE = {
   accent: '#17503d',
   divider: '#d5dcd2',
   inset: '#fffefa',
-  statBg: '#f1eee4',
   photoFallbackTop: '#243c32',
   photoFallbackBottom: '#162720',
 }
@@ -47,7 +45,6 @@ interface RarityTheme {
   badgeBg: string
   badgeBorder: string
   badgeInk: string
-  cornerTicks: boolean
 }
 
 function getRarityTheme(level?: number): RarityTheme {
@@ -55,38 +52,34 @@ function getRarityTheme(level?: number): RarityTheme {
     case 5:
       return {
         frame: '#6b4f8a',
-        innerFrame: '#c49d45',
+        innerFrame: 'rgba(196, 157, 69, 0.72)',
         badgeBg: '#f1eaf7',
-        badgeBorder: '#a98fc4',
+        badgeBorder: 'rgba(107, 79, 138, 0.28)',
         badgeInk: '#4d3269',
-        cornerTicks: true,
       }
     case 4:
       return {
         frame: '#a86e24',
-        innerFrame: '#d9b578',
+        innerFrame: 'rgba(217, 181, 120, 0.78)',
         badgeBg: '#f9f0e1',
-        badgeBorder: '#cfa062',
+        badgeBorder: 'rgba(168, 110, 36, 0.28)',
         badgeInk: '#784812',
-        cornerTicks: true,
       }
     case 3:
       return {
         frame: '#266d60',
         innerFrame: null,
         badgeBg: '#e4f1ee',
-        badgeBorder: '#8dbbb2',
+        badgeBorder: 'rgba(38, 109, 96, 0.26)',
         badgeInk: '#175045',
-        cornerTicks: false,
       }
     default:
       return {
         frame: '#cfd8cc',
         innerFrame: null,
         badgeBg: '#e7ede6',
-        badgeBorder: '#c2cfc0',
+        badgeBorder: 'rgba(18, 57, 45, 0.16)',
         badgeInk: '#12392d',
-        cornerTicks: false,
       }
   }
 }
@@ -156,38 +149,18 @@ function drawFrame(ctx: CanvasRenderingContext2D, theme: RarityTheme) {
 
   // Outer specimen frame
   ctx.strokeStyle = theme.frame
-  ctx.lineWidth = theme.innerFrame ? 2.5 : 1.5
+  ctx.lineWidth = theme.innerFrame ? 2 : 1.25
   ctx.beginPath()
-  ctx.roundRect(10, 10, WIDTH - 20, HEIGHT - 20, 18)
+  ctx.roundRect(10, 10, WIDTH - 20, HEIGHT - 20, 20)
   ctx.stroke()
 
-  // Rare / Very Rare inner hairline
+  // Refined concentric inner hairline for Legendary / Very Rare plates (no corner brackets)
   if (theme.innerFrame) {
     ctx.strokeStyle = theme.innerFrame
     ctx.lineWidth = 1
     ctx.beginPath()
-    ctx.roundRect(16, 16, WIDTH - 32, HEIGHT - 32, 13)
+    ctx.roundRect(17, 17, WIDTH - 34, HEIGHT - 34, 14)
     ctx.stroke()
-  }
-
-  // Subtle botanical corner ticks for Rare / Very Rare collector cards
-  if (theme.cornerTicks) {
-    ctx.strokeStyle = theme.frame
-    ctx.lineWidth = 2
-    const len = 14
-    const o = 21
-    for (const [x, y, dx, dy] of [
-      [o, o, 1, 1],
-      [WIDTH - o, o, -1, 1],
-      [o, HEIGHT - o, 1, -1],
-      [WIDTH - o, HEIGHT - o, -1, -1],
-    ]) {
-      ctx.beginPath()
-      ctx.moveTo(x + dx * len, y)
-      ctx.lineTo(x, y)
-      ctx.lineTo(x, y + dy * len)
-      ctx.stroke()
-    }
   }
 }
 
@@ -213,7 +186,18 @@ async function resolveLogo(): Promise<HTMLImageElement | null> {
   }
 }
 
-function drawPhoto(ctx: CanvasRenderingContext2D, img: HTMLImageElement | null, theme: RarityTheme) {
+function drawPhoto(ctx: CanvasRenderingContext2D, img: HTMLImageElement | null) {
+  // Soft editorial elevation shadow — no border line around the photograph
+  ctx.save()
+  ctx.shadowColor = 'rgba(19, 34, 27, 0.11)'
+  ctx.shadowBlur = 20
+  ctx.shadowOffsetY = 6
+  ctx.fillStyle = PALETTE.inset
+  ctx.beginPath()
+  ctx.roundRect(GUTTER, PHOTO_TOP, CONTENT_WIDTH, PHOTO_HEIGHT, PHOTO_RADIUS)
+  ctx.fill()
+  ctx.restore()
+
   ctx.save()
   ctx.beginPath()
   ctx.roundRect(GUTTER, PHOTO_TOP, CONTENT_WIDTH, PHOTO_HEIGHT, PHOTO_RADIUS)
@@ -254,13 +238,6 @@ function drawPhoto(ctx: CanvasRenderingContext2D, img: HTMLImageElement | null, 
   }
 
   ctx.restore()
-
-  // Crisp subtle edge around photo plate
-  ctx.strokeStyle = theme.badgeBorder
-  ctx.lineWidth = 1
-  ctx.beginPath()
-  ctx.roundRect(GUTTER, PHOTO_TOP, CONTENT_WIDTH, PHOTO_HEIGHT, PHOTO_RADIUS)
-  ctx.stroke()
 }
 
 function drawMasthead(ctx: CanvasRenderingContext2D, logo: HTMLImageElement | null, bird: Bird, botd: boolean, theme: RarityTheme) {
@@ -372,33 +349,29 @@ function buildStats(bird: Bird): Array<{ label: string, value: string, dotColor?
   return stats.slice(0, 3)
 }
 
-function drawStatsStrip(ctx: CanvasRenderingContext2D, bird: Bird, theme: RarityTheme) {
+function drawStatsStrip(ctx: CanvasRenderingContext2D, bird: Bird) {
   const stats = buildStats(bird)
   if (!stats.length)
     return
 
-  ctx.fillStyle = PALETTE.statBg
-  ctx.beginPath()
-  ctx.roundRect(GUTTER, STATS_TOP, CONTENT_WIDTH, STATS_HEIGHT, 12)
-  ctx.fill()
-  ctx.strokeStyle = theme.badgeBorder
-  ctx.lineWidth = 1
-  ctx.stroke()
+  // Open editorial metadata strip — subtle top & bottom hairlines, no outer box border
+  rule(ctx, STATS_TOP)
+  rule(ctx, STATS_TOP + STATS_HEIGHT)
 
   const colW = CONTENT_WIDTH / stats.length
   stats.forEach((stat, index) => {
     const x = GUTTER + index * colW
     if (index > 0) {
       ctx.fillStyle = PALETTE.divider
-      ctx.fillRect(x, STATS_TOP + 16, 1, STATS_HEIGHT - 32)
+      ctx.fillRect(x, STATS_TOP + 18, 1, STATS_HEIGHT - 36)
     }
 
-    const padX = x + 16
+    const padX = index === 0 ? x : x + 20
     ctx.textAlign = 'left'
     ctx.textBaseline = 'alphabetic'
     ctx.font = STAT_LABEL_FONT
     ctx.fillStyle = PALETTE.faint
-    ctx.fillText(stat.label, padX, STATS_TOP + 29)
+    ctx.fillText(stat.label, padX, STATS_TOP + 28)
 
     let valX = padX
     if (stat.dotColor) {
@@ -411,26 +384,22 @@ function drawStatsStrip(ctx: CanvasRenderingContext2D, bird: Bird, theme: Rarity
 
     ctx.font = STAT_VALUE_FONT
     ctx.fillStyle = PALETTE.ink
-    ctx.fillText(ellipsis(ctx, stat.value, colW - (valX - x) - 14), valX, STATS_TOP + 56)
+    ctx.fillText(ellipsis(ctx, stat.value, colW - (valX - x) - 12), valX, STATS_TOP + 56)
   })
 }
 
 function drawFooter(ctx: CanvasRenderingContext2D, bird: Bird, theme: RarityTheme) {
-  rule(ctx, FOOTER_TOP)
   const rarity = getRarity(bird.rarity)
   ctx.font = BADGE_FONT
   const labelW = ctx.measureText(rarity.label).width
   const pillW = labelW + 34
-  const pillY = 825
+  const pillY = 822
   const pillH = 30
 
   ctx.fillStyle = theme.badgeBg
   ctx.beginPath()
   ctx.roundRect(GUTTER, pillY, pillW, pillH, 15)
   ctx.fill()
-  ctx.strokeStyle = theme.badgeBorder
-  ctx.lineWidth = 1
-  ctx.stroke()
 
   ctx.fillStyle = rarity.color
   ctx.beginPath()
@@ -469,10 +438,10 @@ export async function generateCard(bird: Bird, imageUrl: string, botd = false): 
   ])
 
   drawFrame(ctx, theme)
-  drawPhoto(ctx, photoImg, theme)
+  drawPhoto(ctx, photoImg)
   drawMasthead(ctx, logoImg, bird, botd, theme)
   drawIdentity(ctx, bird)
-  drawStatsStrip(ctx, bird, theme)
+  drawStatsStrip(ctx, bird)
   drawFooter(ctx, bird, theme)
 
   return new Promise((resolve, reject) => {

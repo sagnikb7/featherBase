@@ -1,0 +1,1486 @@
+{
+  "source": "https://en.wikipedia.org/wiki/List_of_birds_of_India",
+  "fetchedAt": "2027-01-01",
+  "snapshotSpeciesCount": 650,
+  "note": "Order and Family descriptions extracted from Wikipedia List of birds of India (0 LLM tokens). Cross-checked against data/local-dump/latest/birds.json.",
+  "orders": {
+    "Anseriformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Anseriformes",
+      "families": [
+        "Anatidae"
+      ],
+      "wikiSpeciesCount": 45,
+      "catalogCount": 46,
+      "inCatalog": true
+    },
+    "Galliformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Galliformes",
+      "families": [
+        "Megapodiidae",
+        "Phasianidae"
+      ],
+      "wikiSpeciesCount": 0,
+      "catalogCount": 44,
+      "inCatalog": true
+    },
+    "Podargiformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Podargiformes",
+      "families": [
+        "Podargidae"
+      ],
+      "wikiSpeciesCount": 0,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Caprimulgiformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Caprimulgiformes",
+      "families": [
+        "Caprimulgidae"
+      ],
+      "wikiSpeciesCount": 0,
+      "catalogCount": 12,
+      "inCatalog": true
+    },
+    "Apodiformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Apodiformes",
+      "families": [
+        "Hemiprocnidae",
+        "Apodidae"
+      ],
+      "wikiSpeciesCount": 17,
+      "catalogCount": 18,
+      "inCatalog": true
+    },
+    "Otidiformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Otidiformes",
+      "families": [
+        "Otididae"
+      ],
+      "wikiSpeciesCount": 0,
+      "catalogCount": 5,
+      "inCatalog": true
+    },
+    "Cuculiformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Cuculiformes",
+      "families": [
+        "Cuculidae"
+      ],
+      "wikiSpeciesCount": 24,
+      "catalogCount": 24,
+      "inCatalog": true
+    },
+    "Pterocliformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Pterocliformes",
+      "families": [
+        "Pteroclidae"
+      ],
+      "wikiSpeciesCount": 0,
+      "catalogCount": 5,
+      "inCatalog": true
+    },
+    "Columbiformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Columbiformes",
+      "families": [
+        "Columbidae"
+      ],
+      "wikiSpeciesCount": 34,
+      "catalogCount": 34,
+      "inCatalog": true
+    },
+    "Gruiformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Gruiformes",
+      "families": [
+        "Heliornithidae",
+        "Rallidae",
+        "Gruidae"
+      ],
+      "wikiSpeciesCount": 20,
+      "catalogCount": 26,
+      "inCatalog": true
+    },
+    "Podicipediformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Podicipediformes",
+      "families": [
+        "Podicipedidae"
+      ],
+      "wikiSpeciesCount": 0,
+      "catalogCount": 5,
+      "inCatalog": true
+    },
+    "Phoenicopteriformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Phoenicopteriformes",
+      "families": [
+        "Phoenicopteridae"
+      ],
+      "wikiSpeciesCount": 0,
+      "catalogCount": 2,
+      "inCatalog": true
+    },
+    "Charadriiformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Charadriiformes",
+      "families": [
+        "Turnicidae",
+        "Burhinidae",
+        "Haematopodidae",
+        "Ibidorhynchidae",
+        "Recurvirostridae",
+        "Charadriidae",
+        "Rostratulidae",
+        "Jacanidae",
+        "Scolopacidae",
+        "Dromadidae",
+        "Glareolidae",
+        "Laridae",
+        "Stercorariidae"
+      ],
+      "wikiSpeciesCount": 65,
+      "catalogCount": 131,
+      "inCatalog": true
+    },
+    "Phaethontiformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Phaethontiformes",
+      "families": [
+        "Phaethontidae"
+      ],
+      "wikiSpeciesCount": 0,
+      "catalogCount": 3,
+      "inCatalog": true
+    },
+    "Gaviiformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Gaviiformes",
+      "families": [
+        "Gaviidae"
+      ],
+      "wikiSpeciesCount": 0,
+      "catalogCount": 2,
+      "inCatalog": true
+    },
+    "Procellariiformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Procellariiformes",
+      "families": [
+        "Oceanitidae",
+        "Diomedeidae",
+        "Hydrobatidae",
+        "Procellariidae"
+      ],
+      "wikiSpeciesCount": 10,
+      "catalogCount": 16,
+      "inCatalog": true
+    },
+    "Ciconiiformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Ciconiiformes",
+      "families": [
+        "Ciconiidae"
+      ],
+      "wikiSpeciesCount": 0,
+      "catalogCount": 9,
+      "inCatalog": true
+    },
+    "Suliformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Suliformes",
+      "families": [
+        "Fregatidae",
+        "Sulidae",
+        "Anhingidae",
+        "Phalacrocoracidae"
+      ],
+      "wikiSpeciesCount": 0,
+      "catalogCount": 10,
+      "inCatalog": true
+    },
+    "Pelecaniformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Pelecaniformes",
+      "families": [
+        "Threskiornithidae",
+        "Ardeidae",
+        "Pelecanidae"
+      ],
+      "wikiSpeciesCount": 0,
+      "catalogCount": 31,
+      "inCatalog": true
+    },
+    "Accipitriformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Accipitriformes",
+      "families": [
+        "Pandionidae",
+        "Accipitridae"
+      ],
+      "wikiSpeciesCount": 0,
+      "catalogCount": 63,
+      "inCatalog": true
+    },
+    "Strigiformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Strigiformes",
+      "families": [
+        "Tytonidae",
+        "Strigidae"
+      ],
+      "wikiSpeciesCount": 0,
+      "catalogCount": 36,
+      "inCatalog": true
+    },
+    "Trogoniformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Trogoniformes",
+      "families": [
+        "Trogonidae"
+      ],
+      "wikiSpeciesCount": 0,
+      "catalogCount": 3,
+      "inCatalog": true
+    },
+    "Bucerotiformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Bucerotiformes",
+      "families": [
+        "Upupidae",
+        "Bucerotidae"
+      ],
+      "wikiSpeciesCount": 0,
+      "catalogCount": 10,
+      "inCatalog": true
+    },
+    "Coraciiformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Coraciiformes",
+      "families": [
+        "Coraciidae",
+        "Alcedinidae",
+        "Meropidae"
+      ],
+      "wikiSpeciesCount": 20,
+      "catalogCount": 24,
+      "inCatalog": true
+    },
+    "Piciformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Piciformes",
+      "families": [
+        "Megalaimidae",
+        "Indicatoridae",
+        "Picidae"
+      ],
+      "wikiSpeciesCount": 0,
+      "catalogCount": 45,
+      "inCatalog": true
+    },
+    "Falconiformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Falconiformes",
+      "families": [
+        "Falconidae"
+      ],
+      "wikiSpeciesCount": 0,
+      "catalogCount": 13,
+      "inCatalog": true
+    },
+    "Psittaciformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Psittaciformes",
+      "families": [
+        "Psittaculidae"
+      ],
+      "wikiSpeciesCount": 0,
+      "catalogCount": 12,
+      "inCatalog": true
+    },
+    "Passeriformes": {
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Passeriformes",
+      "families": [
+        "Eurylaimidae",
+        "Pittidae",
+        "Vangidae",
+        "Artamidae",
+        "Aegithinidae",
+        "Campephagidae",
+        "Pachycephalidae",
+        "Laniidae",
+        "Vireonidae",
+        "Oriolidae",
+        "Dicruridae",
+        "Rhipiduridae",
+        "Monarchidae",
+        "Corvidae",
+        "Bombycillidae",
+        "Hypocoliidae",
+        "Stenostiridae",
+        "Paridae",
+        "Remizidae",
+        "Alaudidae",
+        "Pycnonotidae",
+        "Hirundinidae",
+        "Pnoepygidae",
+        "Cettiidae",
+        "Aegithalidae",
+        "Phylloscopidae",
+        "Acrocephalidae",
+        "Locustellidae",
+        "Cisticolidae",
+        "Sylviidae",
+        "Paradoxornithidae",
+        "Zosteropidae",
+        "Timaliidae",
+        "Pellorneidae",
+        "Alcippeidae",
+        "Leiothrichidae",
+        "Irenidae",
+        "Regulidae",
+        "Elachuridae",
+        "Troglodytidae",
+        "Sittidae",
+        "Tichodromidae",
+        "Certhiidae",
+        "Salpornithidae",
+        "Sturnidae",
+        "Turdidae",
+        "Muscicapidae",
+        "Cinclidae",
+        "Chloropseidae",
+        "Dicaeidae",
+        "Nectariniidae",
+        "Passeridae",
+        "Ploceidae",
+        "Estrildidae",
+        "Prunellidae",
+        "Motacillidae",
+        "Fringillidae",
+        "Calcariidae",
+        "Emberizidae"
+      ],
+      "wikiSpeciesCount": 81,
+      "catalogCount": 19,
+      "inCatalog": true
+    }
+  },
+  "families": {
+    "Anatidae": {
+      "order": "Anseriformes",
+      "commonName": "Ducks, geese, and waterfowl",
+      "summary": "Anatidae includes the ducks and most duck-like waterfowl, such as geese and swans. These birds are adapted to an aquatic existence with webbed feet, flattened bills, and feathers that are excellent at shedding water due to an oily coating. There are 45 species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Anatidae",
+      "wikiSpeciesCount": 45,
+      "catalogCount": 46,
+      "inCatalog": true
+    },
+    "Megapodiidae": {
+      "order": "Galliformes",
+      "commonName": "Megapodes",
+      "summary": "The Megapodiidae are stocky, medium-large chicken-like birds with small heads and large feet. All but the malleefowl occupy jungle habitats and most have brown or black colouring. There is one species within India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Megapodiidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 1,
+      "inCatalog": true
+    },
+    "Phasianidae": {
+      "order": "Galliformes",
+      "commonName": "Pheasants and allies",
+      "summary": "The Phasianidae are a family of terrestrial birds which consists of quail, partridges, snowcocks, francolins, spurfowl, tragopans, monals, pheasants, peafowl and jungle fowl. In general, they are plump (although they vary in size) and have broad, relatively short wings.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Phasianidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 43,
+      "inCatalog": true
+    },
+    "Podargidae": {
+      "order": "Podargiformes",
+      "commonName": "Frogmouths",
+      "summary": "The frogmouths are a group of nocturnal birds related to the nightjars. They are named for their large flattened hooked bill and huge frog-like gape, which they use to take insects. There are two species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Podargidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 2,
+      "inCatalog": true
+    },
+    "Caprimulgidae": {
+      "order": "Caprimulgiformes",
+      "commonName": "Nightjars",
+      "summary": "Nightjars are medium-sized nocturnal birds that usually nest on the ground. They have long wings, short legs and very short bills. Most have small feet, of little use for walking, and long pointed wings. Their soft plumage is camouflaged to resemble bark or leaves.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Caprimulgidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 10,
+      "inCatalog": true
+    },
+    "Hemiprocnidae": {
+      "order": "Apodiformes",
+      "commonName": "Treeswifts",
+      "summary": "The treeswifts, or crested swifts, are closely related to the true swifts. They differ from the other swifts in that they have crests, long forked tails and softer plumage. There is one species which occurs in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Hemiprocnidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 1,
+      "inCatalog": true
+    },
+    "Apodidae": {
+      "order": "Apodiformes",
+      "commonName": "Swifts",
+      "summary": "Swifts are small birds which spend the majority of their lives flying. These birds have very short legs and never settle voluntarily on the ground, perching instead only on vertical surfaces. Many swifts have long swept-back wings which resemble a crescent or boomerang. There are 17 species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Apodidae",
+      "wikiSpeciesCount": 17,
+      "catalogCount": 17,
+      "inCatalog": true
+    },
+    "Otididae": {
+      "order": "Otidiformes",
+      "commonName": "Bustards",
+      "summary": "Bustards are large terrestrial birds mainly associated with dry open country and steppes in the Old World. They are omnivorous and nest on the ground. They walk steadily on strong legs and big toes, pecking for food as they go. They have long broad wings with \"fingered\" wingtips and striking patterns in flight. Many have interesting mating displays.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Otididae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 5,
+      "inCatalog": true
+    },
+    "Cuculidae": {
+      "order": "Cuculiformes",
+      "commonName": "Cuckoos",
+      "summary": "The family Cuculidae includes cuckoos, roadrunners and anis. These birds are of variable size with slender bodies, long tails and strong legs. Many are brood parasites. There are 24 species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Cuculidae",
+      "wikiSpeciesCount": 24,
+      "catalogCount": 24,
+      "inCatalog": true
+    },
+    "Pteroclidae": {
+      "order": "Pterocliformes",
+      "commonName": "Sandgrouse",
+      "summary": "Sandgrouse have small, pigeon like heads and necks, but sturdy compact bodies. They have long pointed wings and sometimes tails and a fast direct flight. Flocks fly to watering holes at dawn and dusk. Their legs are feathered down to the toes. There are seven species which have been recorded in India. India has the largest number of sandgrouse of any country.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Pteroclidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 7,
+      "inCatalog": true
+    },
+    "Columbidae": {
+      "order": "Columbiformes",
+      "commonName": "Pigeons and doves",
+      "summary": "Pigeons and doves are stout-bodied birds with short necks and short slender bills with a fleshy cere. There are 34 species found in India",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Columbidae",
+      "wikiSpeciesCount": 34,
+      "catalogCount": 34,
+      "inCatalog": true
+    },
+    "Heliornithidae": {
+      "order": "Gruiformes",
+      "commonName": "Finfoots",
+      "summary": "Heliornithidae is a small family of tropical birds with webbed lobes on their feet similar to those of grebes and coots. There is one species which occurs in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Heliornithidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 1,
+      "inCatalog": true
+    },
+    "Rallidae": {
+      "order": "Gruiformes",
+      "commonName": "Rails, crakes, and coots",
+      "summary": "Rallidae is a large family of small to medium-sized birds which includes the rails, crakes, coots and gallinules. Typically they inhabit dense vegetation in damp environments near lakes, swamps or rivers. In general they are shy and secretive birds, making them difficult to observe, though some are bold and conspicuous. Most species have strong legs and long toes which are well adapted to soft uneven surfaces. They tend to have short, rounded wings and to be weak fliers. There are 20 species found in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Rallidae",
+      "wikiSpeciesCount": 20,
+      "catalogCount": 20,
+      "inCatalog": true
+    },
+    "Gruidae": {
+      "order": "Gruiformes",
+      "commonName": "Cranes",
+      "summary": "Cranes are large, long-legged and long-necked birds. Unlike the similar-looking but unrelated herons, cranes fly with necks outstretched, not pulled back. Most have elaborate and noisy courting displays or \"dances\". There are five species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Gruidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 5,
+      "inCatalog": true
+    },
+    "Podicipedidae": {
+      "order": "Podicipediformes",
+      "commonName": "Grebes",
+      "summary": "Grebes are small to medium-large freshwater diving birds. They have lobed toes and are excellent swimmers and divers. However, they have their feet placed far back on the body, making them quite ungainly on land. There are five species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Podicipedidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 5,
+      "inCatalog": true
+    },
+    "Phoenicopteridae": {
+      "order": "Phoenicopteriformes",
+      "commonName": "Flamingos",
+      "summary": "Flamingos are gregarious wading birds, usually 1 to 1.5 metres (3 to 5 ft) tall, found in both the Western and Eastern Hemispheres. Flamingos filter-feed on shellfish and algae. Their oddly shaped beaks are specially adapted to separate mud and silt from the food they consume and, uniquely, are used upside-down. There are two species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Phoenicopteridae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 2,
+      "inCatalog": true
+    },
+    "Turnicidae": {
+      "order": "Charadriiformes",
+      "commonName": "Buttonquails",
+      "summary": "The buttonquails are small, drab, running birds which resemble the true quails. The female is the brighter of the sexes and initiates courtship. The male incubates the eggs and tends the young. There are three species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Turnicidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 3,
+      "inCatalog": true
+    },
+    "Burhinidae": {
+      "order": "Charadriiformes",
+      "commonName": "Stone-curlews and thick-knees",
+      "summary": "Stone-curlews are a group of largely tropical waders in the family Burhinidae. They are found worldwide within the tropical zone, with some species also breeding in temperate Europe and Australia. They are medium to large waders with strong black or yellow-black bills, large yellow eyes and cryptic plumage. Despite being classed as waders, most species have a preference for arid or semi-arid habitats.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Burhinidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 3,
+      "inCatalog": true
+    },
+    "Haematopodidae": {
+      "order": "Charadriiformes",
+      "commonName": "Oystercatchers",
+      "summary": "The oystercatchers are large and noisy plover-like birds, with strong bills used for smashing or prising open molluscs. There is one species which occurs in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Haematopodidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 1,
+      "inCatalog": true
+    },
+    "Ibidorhynchidae": {
+      "order": "Charadriiformes",
+      "commonName": "Ibisbill",
+      "summary": "The ibisbill is related to the waders, but is sufficiently distinctive to be a family unto itself. The adult is grey with a white belly, red legs, a long down curved bill, and a black face and breast band.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Ibidorhynchidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 1,
+      "inCatalog": true
+    },
+    "Recurvirostridae": {
+      "order": "Charadriiformes",
+      "commonName": "Stilts and avocets",
+      "summary": "Recurvirostridae is a family of large wading birds, which includes the avocets and stilts. The avocets have long legs and long up-curved bills. The stilts have extremely long legs and long, thin, straight bills. There are two species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Recurvirostridae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 2,
+      "inCatalog": true
+    },
+    "Charadriidae": {
+      "order": "Charadriiformes",
+      "commonName": "Plovers",
+      "summary": "The family Charadriidae includes the plovers, dotterels and lapwings. They are small to medium-sized birds with compact bodies, short, thick necks and long, usually pointed, wings. They are found in open country worldwide, mostly in habitats near water. There are 22 species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Charadriidae",
+      "wikiSpeciesCount": 22,
+      "catalogCount": 22,
+      "inCatalog": true
+    },
+    "Rostratulidae": {
+      "order": "Charadriiformes",
+      "commonName": "Painted-snipes",
+      "summary": "Painted-snipes are short-legged, long-billed birds similar in shape to the true snipes, but more brightly coloured. There is one species which occurs in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Rostratulidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 1,
+      "inCatalog": true
+    },
+    "Jacanidae": {
+      "order": "Charadriiformes",
+      "commonName": "Jacanas",
+      "summary": "The jacanas are a group of tropical waders in the family Jacanidae. They are found throughout the tropics. They are identifiable by their huge feet and claws which enable them to walk on floating vegetation in the shallow lakes that are their preferred habitat. There are two species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Jacanidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 2,
+      "inCatalog": true
+    },
+    "Scolopacidae": {
+      "order": "Charadriiformes",
+      "commonName": "Sandpipers and snipes",
+      "summary": "Scolopacidae is a large diverse family of small to medium-sized shorebirds including the sandpipers, curlews, godwits, shanks, tattlers, woodcocks, snipes, dowitchers and phalaropes. The majority of these species eat small invertebrates picked out of the mud or soil. Variation in length of legs and bills enables multiple species to feed in the same habitat, particularly on the coast, without direct competition for food. There are 43 species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Scolopacidae",
+      "wikiSpeciesCount": 43,
+      "catalogCount": 43,
+      "inCatalog": true
+    },
+    "Dromadidae": {
+      "order": "Charadriiformes",
+      "commonName": "Crab-plover",
+      "summary": "The crab-plover is related to the waders. It resembles a plover but with very long grey legs and a strong heavy black bill similar to a tern. It has black-and-white plumage, a long neck, partially webbed feet and a bill designed for eating crabs.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Dromadidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 1,
+      "inCatalog": true
+    },
+    "Glareolidae": {
+      "order": "Charadriiformes",
+      "commonName": "Coursers and pratincoles",
+      "summary": "Glareolidae is a family of wading birds comprising the pratincoles, which have short legs, long pointed wings and long forked tails, and the coursers, which have long legs, short wings and long, pointed bills which curve downwards. There are six species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Glareolidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 6,
+      "inCatalog": true
+    },
+    "Laridae": {
+      "order": "Charadriiformes",
+      "commonName": "Gulls, terns, and skimmers",
+      "summary": "Laridae is a family of medium to large seabirds, the gulls, terns, and skimmers. Gulls are typically grey or white, often with black markings on the head or wings. They have stout, longish bills and webbed feet. Terns are a group of generally medium to large seabirds typically with grey or white plumage, often with black markings on the head. Most terns hunt fish by diving but some pick insects off the surface of fresh water. Terns are generally long-lived birds, with several species known to live in excess of 30 years. Skimmers are a small family of tropical tern-like birds. They have an elongated lower mandible which they use to feed by flying low over the water surface and skimming the water for small fish.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Laridae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 41,
+      "inCatalog": true
+    },
+    "Stercorariidae": {
+      "order": "Charadriiformes",
+      "commonName": "Skuas",
+      "summary": "The family Stercorariidae are, in general, medium to large birds, typically with grey or brown plumage, often with white markings on the wings. They nest on the ground in cool-temperate, arctic, and antarctic regions and many are long-distance migrants. There are five species which have been recorded in India. The three smaller species are called jaegers in North America.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Stercorariidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 5,
+      "inCatalog": true
+    },
+    "Phaethontidae": {
+      "order": "Phaethontiformes",
+      "commonName": "Tropicbirds",
+      "summary": "Tropicbirds are slender white birds of tropical oceans, with exceptionally long central tail feathers. Their heads and long wings have black markings.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Phaethontidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 3,
+      "inCatalog": true
+    },
+    "Gaviidae": {
+      "order": "Gaviiformes",
+      "commonName": "Divers",
+      "summary": "Divers, known as \"loons\" in North America, are a group of aquatic birds found in northern Eurasia and North America. They are the size of a large duck or small goose, which they somewhat resemble when swimming, but to which they are completely unrelated. There are two species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Gaviidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 2,
+      "inCatalog": true
+    },
+    "Oceanitidae": {
+      "order": "Procellariiformes",
+      "commonName": "Austral storm petrels",
+      "summary": "The storm petrels are relatives of the petrels and are the smallest seabirds. They feed on planktonic crustaceans and small fish picked from the surface, typically while hovering. The flight is fluttering and sometimes bat-like.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Oceanitidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 4,
+      "inCatalog": true
+    },
+    "Diomedeidae": {
+      "order": "Procellariiformes",
+      "commonName": "Albatrosses",
+      "summary": "The albatrosses are among the largest of flying birds, and the great albatrosses from the genus Diomedea have the largest wingspans of any extant birds.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Diomedeidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 1,
+      "inCatalog": true
+    },
+    "Hydrobatidae": {
+      "order": "Procellariiformes",
+      "commonName": "Northern storm petrels",
+      "summary": "The northern storm petrels are relatives of the petrels and are the smallest seabirds. They feed on planktonic crustaceans and small fish picked from the surface, typically while hovering. The flight is fluttering and sometimes bat-like.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Hydrobatidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 1,
+      "inCatalog": true
+    },
+    "Procellariidae": {
+      "order": "Procellariiformes",
+      "commonName": "Petrels, shearwaters, and diving petrels",
+      "summary": "The procellariids are the main group of medium-sized shearwaters and petrels, characterised by united nostrils with medium septum and a long outer functional primary. There are 10 species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Procellariidae",
+      "wikiSpeciesCount": 10,
+      "catalogCount": 10,
+      "inCatalog": true
+    },
+    "Ciconiidae": {
+      "order": "Ciconiiformes",
+      "commonName": "Storks",
+      "summary": "Storks are large, long-legged, long-necked, wading birds with long, stout bills. Storks are mute, but bill-clattering is an important mode of communication at the nest. Their nests can be large and may be reused for many years. Many species are migratory.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Ciconiidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 9,
+      "inCatalog": true
+    },
+    "Fregatidae": {
+      "order": "Suliformes",
+      "commonName": "Frigatebirds",
+      "summary": "Frigatebirds are large seabirds usually found over tropical oceans. They are large, black-and-white or completely black, with long wings and deeply forked tails. The males have red inflatable throat pouches. They do not swim or walk and cannot take off from a flat surface. Having the largest wingspan-to-body-weight ratio of any bird, they are essentially aerial, able to stay aloft for more than a week.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Fregatidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 3,
+      "inCatalog": true
+    },
+    "Sulidae": {
+      "order": "Suliformes",
+      "commonName": "Gannets and boobies",
+      "summary": "The sulids comprise the gannets and boobies. Both groups are medium to large coastal seabirds that plunge-dive for fish.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Sulidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 3,
+      "inCatalog": true
+    },
+    "Anhingidae": {
+      "order": "Suliformes",
+      "commonName": "Anhingas and darters",
+      "summary": "Darters are often called \"snake-birds\" because of their long thin neck, which gives a snake-like appearance when they swim with their bodies submerged. The males have black and dark-brown plumage, an erectile crest on the nape and a larger bill than the female. The females have much paler plumage especially on the neck and underparts. The darters have completely webbed feet and their legs are short and set far back on the body. Their plumage is somewhat permeable, like that of cormorants, and they spread their wings to dry after diving.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Anhingidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 1,
+      "inCatalog": true
+    },
+    "Phalacrocoracidae": {
+      "order": "Suliformes",
+      "commonName": "Cormorants and shags",
+      "summary": "Phalacrocoracidae is a family of medium to large coastal, fish-eating seabirds that includes cormorants and shags. Plumage colouration varies, with the majority having mainly dark plumage, some species being black-and-white; many have brightly coloured eyes and throat pouches.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Phalacrocoracidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 3,
+      "inCatalog": true
+    },
+    "Threskiornithidae": {
+      "order": "Pelecaniformes",
+      "commonName": "Ibises and spoonbills",
+      "summary": "Threskiornithidae is a family of large terrestrial and wading birds which includes the ibises and spoonbills. They have long, broad wings with 11 primary and about 20 secondary feathers. They are strong fliers and despite their size and weight, are very capable soarers.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Threskiornithidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 4,
+      "inCatalog": true
+    },
+    "Ardeidae": {
+      "order": "Pelecaniformes",
+      "commonName": "Herons and bitterns",
+      "summary": "The family Ardeidae contains the bitterns, herons and egrets. Herons and egrets are medium to large wading birds with long necks and legs. Bitterns tend to be shorter necked and more wary. Members of Ardeidae fly with their necks retracted, unlike other long-necked birds such as storks, ibises and spoonbills.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Ardeidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 24,
+      "inCatalog": true
+    },
+    "Pelecanidae": {
+      "order": "Pelecaniformes",
+      "commonName": "Pelicans",
+      "summary": "Pelicans are large water birds with a distinctive pouch under their beak. As with other members of the order Pelecaniformes, they have webbed feet with four toes. There are three species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Pelecanidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 3,
+      "inCatalog": true
+    },
+    "Pandionidae": {
+      "order": "Accipitriformes",
+      "commonName": "Osprey",
+      "summary": "The family Pandionidae contains usually only one species, the osprey. The osprey is a medium-large raptor which is a specialist fish-eater with most taxonomic authorities consider a worldwide distribution.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Pandionidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 1,
+      "inCatalog": true
+    },
+    "Accipitridae": {
+      "order": "Accipitriformes",
+      "commonName": "Kites, hawks, and eagles",
+      "summary": "Accipitridae is a family of birds of prey, which includes hawks, eagles, kites, harriers and Old World vultures. These birds have powerful hooked beaks for tearing flesh from their prey, strong legs, powerful talons and keen eyesight.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Accipitridae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 62,
+      "inCatalog": true
+    },
+    "Tytonidae": {
+      "order": "Strigiformes",
+      "commonName": "Barn owls",
+      "summary": "Barn owls are medium to large owls with large heads and characteristic heart-shaped faces. They have long strong legs with powerful talons.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Tytonidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 5,
+      "inCatalog": true
+    },
+    "Strigidae": {
+      "order": "Strigiformes",
+      "commonName": "Owls",
+      "summary": "The typical owls are small to large solitary nocturnal birds of prey. They have large forward-facing eyes and ears, a hawk-like beak and a conspicuous circle of feathers around each eye called a facial disk.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Strigidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 31,
+      "inCatalog": true
+    },
+    "Trogonidae": {
+      "order": "Trogoniformes",
+      "commonName": "Trogons",
+      "summary": "The family Trogonidae includes trogons and quetzals. Found in tropical woodlands worldwide, they feed on insects and fruit, and their broad bills and weak legs reflect their diet and arboreal habits. Although their flight is fast, they are reluctant to fly any distance. Trogons have soft, often colourful, feathers with distinctive male and female plumage. There are three species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Trogonidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 3,
+      "inCatalog": true
+    },
+    "Upupidae": {
+      "order": "Bucerotiformes",
+      "commonName": "Hoopoes",
+      "summary": "Hoopoes have black, white and orangey-pink colouring with a large erectile crest on their head. There is one species which occurs in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Upupidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 1,
+      "inCatalog": true
+    },
+    "Bucerotidae": {
+      "order": "Bucerotiformes",
+      "commonName": "Hornbills",
+      "summary": "Hornbills are a group of birds whose bill is shaped like a cow's horn, but without a twist, sometimes with a casque on the upper mandible. Frequently, the bill is brightly coloured.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Bucerotidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 9,
+      "inCatalog": true
+    },
+    "Coraciidae": {
+      "order": "Coraciiformes",
+      "commonName": "Rollers",
+      "summary": "Rollers resemble crows in size and build, but are more closely related to the kingfishers and bee-eaters. They share the colourful appearance of those groups with blues and browns predominating. The two inner front toes are connected at the base, but the outer toe is not. There are three or four species (depending on taxonomy followed) which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Coraciidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 4,
+      "inCatalog": true
+    },
+    "Alcedinidae": {
+      "order": "Coraciiformes",
+      "commonName": "Kingfishers",
+      "summary": "Kingfishers are medium-sized birds with large heads, long, pointed bills, short legs and stubby tails. There are 13 species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Alcedinidae",
+      "wikiSpeciesCount": 13,
+      "catalogCount": 13,
+      "inCatalog": true
+    },
+    "Meropidae": {
+      "order": "Coraciiformes",
+      "commonName": "Bee-eaters",
+      "summary": "The bee-eaters are a group of near passerine birds in the family Meropidae. Most species are found in Africa but others occur in southern Europe, Madagascar, Australia and New Guinea. They are characterised by richly coloured plumage, slender bodies and usually elongated central tail feathers. All are colourful and have long downturned bills and pointed wings, which give them a swallow-like appearance when seen from afar. There are 7 species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Meropidae",
+      "wikiSpeciesCount": 7,
+      "catalogCount": 7,
+      "inCatalog": true
+    },
+    "Megalaimidae": {
+      "order": "Piciformes",
+      "commonName": "Asian barbets",
+      "summary": "The Asian barbets are plump birds, with short necks and large heads. They get their name from the bristles which fringe their heavy bills. Most species are brightly coloured.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Megalaimidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 9,
+      "inCatalog": true
+    },
+    "Indicatoridae": {
+      "order": "Piciformes",
+      "commonName": "Honeyguides",
+      "summary": "Honeyguides are among the few birds that feed on wax. They are named for the greater honeyguide which leads traditional honey-hunters to bees' nests and, after the hunters have harvested the honey, feeds on the remaining contents of the hive. There is one species which occurs in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Indicatoridae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 1,
+      "inCatalog": true
+    },
+    "Picidae": {
+      "order": "Piciformes",
+      "commonName": "Woodpeckers",
+      "summary": "Woodpeckers are small to medium-sized birds with chisel-like beaks, short legs, stiff tails and long tongues used for capturing insects. Some species have feet with two toes pointing forward and two backward, while several species have only three toes. Many woodpeckers have the habit of tapping noisily on tree trunks with their beaks.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Picidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 35,
+      "inCatalog": true
+    },
+    "Falconidae": {
+      "order": "Falconiformes",
+      "commonName": "Caracaras and falcons",
+      "summary": "Falconidae is a family of diurnal birds of prey. They differ from hawks, eagles and kites in that they kill with their beaks instead of their talons. There are thirteen species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Falconidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 13,
+      "inCatalog": true
+    },
+    "Psittaculidae": {
+      "order": "Psittaciformes",
+      "commonName": "Old World parrots",
+      "summary": "Characteristic features of parrots include a strong curved bill, an upright stance, strong legs, and clawed zygodactyl feet. Many parrots are vividly coloured, and some are multi-coloured. In size they range from 8 cm (3.1 in) to 1 m (3.3 ft) in length. Old World parrots are found from Africa east across south and southeast Asia and Oceania to Australia and New Zealand.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Psittaculidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 12,
+      "inCatalog": true
+    },
+    "Eurylaimidae": {
+      "order": "Passeriformes",
+      "commonName": "Typical broadbills",
+      "summary": "The broadbills are small, brightly coloured birds, which feed on fruit and also take insects in flycatcher fashion, snapping their broad bills. Their habitat is canopies of wet forests. There are two species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Eurylaimidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 2,
+      "inCatalog": true
+    },
+    "Pittidae": {
+      "order": "Passeriformes",
+      "commonName": "Pittas",
+      "summary": "Pittas are medium-sized by passerine standards and are stocky, with fairly long, strong legs, short tails and stout bills. Many are brightly coloured. They spend the majority of their time on wet forest floors, eating snails, insects and similar invertebrates.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Pittidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 7,
+      "inCatalog": true
+    },
+    "Vangidae": {
+      "order": "Passeriformes",
+      "commonName": "Vangas, helmetshrikes, woodshrikes, and shrike-flycatchers",
+      "summary": "The woodshrikes are similar in build to the shrikes.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Vangidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 4,
+      "inCatalog": true
+    },
+    "Artamidae": {
+      "order": "Passeriformes",
+      "commonName": "Woodswallows, butcherbirds, and peltops",
+      "summary": "The woodswallows are soft-plumaged, somber-coloured passerine birds. They are smooth, agile flyers with moderately large, semi-triangular wings. There are two species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Artamidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 2,
+      "inCatalog": true
+    },
+    "Aegithinidae": {
+      "order": "Passeriformes",
+      "commonName": "Ioras",
+      "summary": "The ioras are bulbul-like birds of open forest or thorn scrub, but whereas that group tends to be drab in colouration, ioras are sexually dimorphic, with the males being brightly plumaged in yellows and greens. There are two species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Aegithinidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 2,
+      "inCatalog": true
+    },
+    "Campephagidae": {
+      "order": "Passeriformes",
+      "commonName": "Cuckooshrikes",
+      "summary": "The cuckooshrikes are small to medium-sized passerine birds. They are predominantly greyish with white and black, although some species are brightly coloured. There are 16 species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Campephagidae",
+      "wikiSpeciesCount": 16,
+      "catalogCount": 2,
+      "inCatalog": true
+    },
+    "Pachycephalidae": {
+      "order": "Passeriformes",
+      "commonName": "Whistlers and allies",
+      "summary": "The family Pachycephalidae includes the whistlers, shrikethrushes, and some of the pitohuis. There is one species which occurs in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Pachycephalidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Laniidae": {
+      "order": "Passeriformes",
+      "commonName": "Shrikes",
+      "summary": "Shrikes are passerine birds known for their habit of catching other birds and small animals and impaling the uneaten portions of their bodies on thorns. A typical shrike's beak is hooked, like a bird of prey.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Laniidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Vireonidae": {
+      "order": "Passeriformes",
+      "commonName": "Vireos, greenlets, and shrike-babblers",
+      "summary": "Most of the members of this family are found in the New World. However, the shrike-babblers and erpornis, which only slightly resemble the \"true\" vireos and greenlets, are found in South East Asia.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Vireonidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Oriolidae": {
+      "order": "Passeriformes",
+      "commonName": "Figbirds, orioles, and turnagra",
+      "summary": "The Old World orioles are colourful passerine birds. They are not related to the New World orioles. There are six species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Oriolidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Dicruridae": {
+      "order": "Passeriformes",
+      "commonName": "Drongos",
+      "summary": "The drongos are mostly black or dark grey in colour, sometimes with metallic tints. They have long forked tails, and some Asian species have elaborate tail decorations. They have short legs and sit very upright when perched, like a shrike. They flycatch or take prey from the ground. There are ten species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Dicruridae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Rhipiduridae": {
+      "order": "Passeriformes",
+      "commonName": "Fantails and silktails",
+      "summary": "The fantails are small insectivorous birds which are specialist aerial feeders. There are three species which occur in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Rhipiduridae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Monarchidae": {
+      "order": "Passeriformes",
+      "commonName": "Monarchs",
+      "summary": "The monarch flycatchers are small to medium-sized insectivorous passerines which hunt by flycatching. There are four species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Monarchidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Corvidae": {
+      "order": "Passeriformes",
+      "commonName": "Crows and jays",
+      "summary": "The family Corvidae includes crows, ravens, jays, choughs, magpies, treepies, nutcrackers and ground jays. Corvids are above average in size among the Passeriformes, and some of the larger species show high levels of intelligence.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Corvidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Bombycillidae": {
+      "order": "Passeriformes",
+      "commonName": "Waxwings",
+      "summary": "The waxwings are a group of birds with soft silky plumage and unique red tips to some of the wing feathers. In the Bohemian and cedar waxwings, these tips look like sealing wax and give the group its name. These are arboreal birds of northern forests. They live on insects in summer and berries in winter. There is one species which occurs in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Bombycillidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Hypocoliidae": {
+      "order": "Passeriformes",
+      "commonName": "Hypocolius",
+      "summary": "The grey hypocolius is a small Middle Eastern bird with the shape and soft plumage of a waxwing. They are mainly a uniform grey colour except the males have a black triangular mask around their eyes.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Hypocoliidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Stenostiridae": {
+      "order": "Passeriformes",
+      "commonName": "Fairy flycatchers",
+      "summary": "Most of the species of this small family are found in Africa, though a few inhabit tropical Asia. They are not closely related to other birds called \"flycatchers\".",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Stenostiridae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Paridae": {
+      "order": "Passeriformes",
+      "commonName": "Tits and chickadees",
+      "summary": "The Paridae are mainly small stocky woodland species with short stout bills. Some have crests. They are adaptable birds, with a mixed diet including seeds and insects.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Paridae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Remizidae": {
+      "order": "Passeriformes",
+      "commonName": "Penduline tits",
+      "summary": "The penduline tits are a group of small passerine birds related to the true tits. They are insectivores. There is one species which has been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Remizidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Alaudidae": {
+      "order": "Passeriformes",
+      "commonName": "Larks",
+      "summary": "Larks are small terrestrial birds with often extravagant songs and display flights. Most larks are fairly dull in appearance. Their food is insects and seeds.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Alaudidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Pycnonotidae": {
+      "order": "Passeriformes",
+      "commonName": "Bulbuls",
+      "summary": "Bulbuls are medium-sized songbirds. Some are colourful with yellow, red or orange vents, cheeks, throats or supercilia, but most are drab, with uniform olive-brown to black plumage. Some species have distinct crests.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Pycnonotidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Hirundinidae": {
+      "order": "Passeriformes",
+      "commonName": "Swallows and martins",
+      "summary": "The family Hirundinidae is adapted to aerial feeding. They have a slender streamlined body, long pointed wings and a short bill with a wide gape. The feet are adapted to perching rather than walking, and the front toes are partially joined at the base.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Hirundinidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Pnoepygidae": {
+      "order": "Passeriformes",
+      "commonName": "Cupwings",
+      "summary": "The members of this small family are found in mountainous parts of South and South East Asia.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Pnoepygidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Cettiidae": {
+      "order": "Passeriformes",
+      "commonName": "Cettia bush warblers and allies",
+      "summary": "Cettiidae is a family of small insectivorous songbirds. It contains the typical bush warblers (Cettia) and their relatives. Its members occur mainly in Asia and Africa, ranging into Oceania and Europe.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Cettiidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Aegithalidae": {
+      "order": "Passeriformes",
+      "commonName": "Bushtits",
+      "summary": "Long-tailed tits are a group of small passerine birds with medium to long tails. They make woven bag nests in trees. Most eat a mixed diet which includes insects.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Aegithalidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Phylloscopidae": {
+      "order": "Passeriformes",
+      "commonName": "Leaf warblers and allies",
+      "summary": "Leaf warblers are a family of small insectivorous birds found mostly in Eurasia and ranging into Wallacea and Africa. The species are of various sizes, often green-plumaged above and yellow below, or more subdued with greyish-green to greyish-brown colours.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Phylloscopidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Acrocephalidae": {
+      "order": "Passeriformes",
+      "commonName": "Reed warblers, Grauer's warbler, and allies",
+      "summary": "The members of this family are usually rather large for \"warblers\". Most are rather plain olivaceous brown above with much yellow to beige below. They are usually found in open woodland, reedbeds, or tall grass. The family occurs mostly in southern to western Eurasia and surroundings, but it also ranges far into the Pacific, with some species in Africa.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Acrocephalidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Locustellidae": {
+      "order": "Passeriformes",
+      "commonName": "Grassbirds and allies",
+      "summary": "Locustellidae are a family of small insectivorous songbirds found mainly in Eurasia, Africa, and the Australian region. They are smallish birds with tails that are usually long and pointed, and tend to be drab brownish or buffy all over.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Locustellidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Cisticolidae": {
+      "order": "Passeriformes",
+      "commonName": "Cisticolas and allies",
+      "summary": "The Cisticolidae are warblers found mainly in warmer southern regions of the Old World. They are generally very small birds of drab brown or grey appearance found in open country such as grassland or scrub.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Cisticolidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Sylviidae": {
+      "order": "Passeriformes",
+      "commonName": "Sylviid warblers",
+      "summary": "The family Sylviidae is a group of small insectivorous passerine birds. They mainly occur as breeding species in Europe, Asia and, to a lesser extent, Africa. Many species are difficult to identify by appearance, but many have distinctive songs.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Sylviidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Paradoxornithidae": {
+      "order": "Passeriformes",
+      "commonName": "Parrotbills and allies",
+      "summary": "The parrotbills are a group of peculiar birds which are diverse along the Himalayas east into Southeast Asia, though feral populations exist elsewhere. They are generally small, long-tailed birds which inhabit reedbeds and similar habitat. They feed mainly on seeds of grasses (particularly bamboos), to which their bill is well-adapted.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Paradoxornithidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Zosteropidae": {
+      "order": "Passeriformes",
+      "commonName": "White-eyes",
+      "summary": "The white-eyes are small and mostly undistinguished, their plumage above being generally some dull colour like greenish-olive, but some species have a white or bright yellow throat, breast or lower parts, and several have buff flanks. As their name suggests, many species have a white ring around each eye.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Zosteropidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Timaliidae": {
+      "order": "Passeriformes",
+      "commonName": "Babblers and scimitar babblers",
+      "summary": "The babblers, or timaliids, are somewhat diverse in size and colour, but are characterised by soft fluffy plumage.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Timaliidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Pellorneidae": {
+      "order": "Passeriformes",
+      "commonName": "Ground babblers",
+      "summary": "These small to medium-sized songbirds have soft fluffy plumage but are otherwise rather diverse. Members of the genus Illadopsis are found in forests, but some other genera are birds of scrublands.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Pellorneidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Alcippeidae": {
+      "order": "Passeriformes",
+      "commonName": "Alcippe fulvettas",
+      "summary": "The genus once included many other fulvettas and was previously placed in families Pellorneidae or Timaliidae.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Alcippeidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Leiothrichidae": {
+      "order": "Passeriformes",
+      "commonName": "Laughingthrushes and allies",
+      "summary": "The members of this family are diverse in size and colour, though those of the genera Argya and Turdoides tend to be brown or greyish. The family is found in Africa, India, and southeast Asia.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Leiothrichidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Irenidae": {
+      "order": "Passeriformes",
+      "commonName": "Fairy-bluebirds",
+      "summary": "The fairy-bluebirds are bulbul-like birds of open forest or thorn scrub. The males are dark blue and the females a duller green. There is one species which occurs in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Irenidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Regulidae": {
+      "order": "Passeriformes",
+      "commonName": "Goldcrests and kinglets",
+      "summary": "The crests, also called kinglets in North America, are a small group of birds formerly sometimes included in the Old World warblers, but now given family status because they are genetically distinct from them. There is one species which occurs in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Regulidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Elachuridae": {
+      "order": "Passeriformes",
+      "commonName": "Elachura",
+      "summary": "This species, the only one in its family, inhabits forest undergrowth throughout Southeast Asia.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Elachuridae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Troglodytidae": {
+      "order": "Passeriformes",
+      "commonName": "Wrens",
+      "summary": "The wrens are mainly small and inconspicuous except for their loud songs. These birds have short wings and thin down-turned bills. Several species often hold their tails upright. All are insectivorous. There is one species which occurs in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Troglodytidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Sittidae": {
+      "order": "Passeriformes",
+      "commonName": "Nuthatches",
+      "summary": "Nuthatches are small woodland birds. They have the unusual ability to climb down trees head first, unlike other birds which can only go upwards. Nuthatches have big heads, short tails and powerful bills and feet.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Sittidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Tichodromidae": {
+      "order": "Passeriformes",
+      "commonName": "Wallcreeper",
+      "summary": "The wallcreeper is a small bird related to the nuthatch family, which has stunning crimson, grey and black plumage.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Tichodromidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Certhiidae": {
+      "order": "Passeriformes",
+      "commonName": "Treecreepers",
+      "summary": "Treecreepers are small woodland birds, brown above and white below. They have thin pointed down-curved bills, which they use to extricate insects from bark. They have stiff tail feathers, like woodpeckers, which they use to support themselves on vertical trees.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Certhiidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Salpornithidae": {
+      "order": "Passeriformes",
+      "commonName": "Spotted creepers",
+      "summary": "Spotted creepers are similar to the treecreepers of Certhiidae but lack the characteristic stiffened tail feathers. They build cup nests joined with spider webs and decorated with lichen.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Salpornithidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Sturnidae": {
+      "order": "Passeriformes",
+      "commonName": "Starlings and rhabdornis",
+      "summary": "Starlings are small to medium-sized passerine birds. Their flight is strong and direct and they are very gregarious. Their preferred habitat is fairly open country. They eat insects and fruit. Plumage is typically dark with a metallic sheen.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Sturnidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Turdidae": {
+      "order": "Passeriformes",
+      "commonName": "Thrushes",
+      "summary": "The thrushes are a group of passerine birds that occur mainly in the Old World. They are plump, soft plumaged, small to medium-sized insectivores or sometimes omnivores, often feeding on the ground. Many have attractive songs.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Turdidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Muscicapidae": {
+      "order": "Passeriformes",
+      "commonName": "Chats and Old World flycatchers",
+      "summary": "Old World flycatchers are a large group of small passerine birds native to the Old World. They are mainly small arboreal insectivores. The appearance of these birds is highly varied; some have weak songs and harsh calls, but others have among the most famous of all songbird songs.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Muscicapidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Cinclidae": {
+      "order": "Passeriformes",
+      "commonName": "Dippers",
+      "summary": "Dippers are a group of perching birds whose habitat includes aquatic environments in the Americas, Europe and Asia. They are named for their bobbing or dipping movements. Two species have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Cinclidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Chloropseidae": {
+      "order": "Passeriformes",
+      "commonName": "Leafbirds",
+      "summary": "The leafbirds are small, bulbul-like birds. The males are brightly plumaged, usually in greens and yellows.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Chloropseidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Dicaeidae": {
+      "order": "Passeriformes",
+      "commonName": "Flowerpeckers",
+      "summary": "The flowerpeckers are very small, stout, often brightly coloured birds, with short tails, short thick curved bills and tubular tongues.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Dicaeidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Nectariniidae": {
+      "order": "Passeriformes",
+      "commonName": "Sunbirds",
+      "summary": "The sunbirds and spiderhunters are very small passerine birds which feed largely on nectar, although they will also take insects, especially when feeding young. Flight is fast and direct on their short wings. Most species can take nectar by hovering like a hummingbird, but usually perch to feed.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Nectariniidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Passeridae": {
+      "order": "Passeriformes",
+      "commonName": "Old World sparrows and snowfinches",
+      "summary": "Sparrows are small passerine birds. In general, sparrows tend to be small, plump, brown or grey birds with short tails and short powerful beaks. Sparrows are seed eaters, but they also consume small insects.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Passeridae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Ploceidae": {
+      "order": "Passeriformes",
+      "commonName": "Weavers and widowbirds",
+      "summary": "The weavers are small passerine birds related to sparrows and finches. They are seed-eating birds with rounded conical bills. The males of many species are brightly coloured, usually in red or yellow and black, some species show variation in colour only in the breeding season. There are four species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Ploceidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Estrildidae": {
+      "order": "Passeriformes",
+      "commonName": "Waxbills, munias, and allies",
+      "summary": "The munias and allies are small passerine birds of the Old World tropics and Australasia. They are gregarious and often colonial seed eaters with short thick but pointed bills. They are all similar in structure and habits, but have wide variation in plumage colours and patterns.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Estrildidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Prunellidae": {
+      "order": "Passeriformes",
+      "commonName": "Accentors",
+      "summary": "The accentors are in the only bird family, Prunellidae, which is completely endemic to the Palearctic. They are small, fairly drab species superficially similar to sparrows. There are seven species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Prunellidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Motacillidae": {
+      "order": "Passeriformes",
+      "commonName": "Wagtails and pipits",
+      "summary": "Motacillidae is a family of small passerine birds with medium to long tails. They include the wagtails, longclaws and pipits. They are slender, ground feeding insectivores of open country. There are 21 species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Motacillidae",
+      "wikiSpeciesCount": 21,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Fringillidae": {
+      "order": "Passeriformes",
+      "commonName": "Finches and euphonias",
+      "summary": "Finches are seed-eating passerine birds, that are small to moderately large and have a strong beak, usually conical and in some species very large. All have twelve tail feathers and nine primaries. These birds have a bouncing flight with alternating bouts of flapping and gliding on closed wings, and most sing well. There are 44 species which have been recorded in India.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Fringillidae",
+      "wikiSpeciesCount": 44,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Calcariidae": {
+      "order": "Passeriformes",
+      "commonName": "Longspurs",
+      "summary": "The longspurs are a small family of passerines with six species of bird. They are similar to buntings, and were formerly included in that family.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Calcariidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    },
+    "Emberizidae": {
+      "order": "Passeriformes",
+      "commonName": "Buntings",
+      "summary": "The buntings are a large family of passerine birds. They are seed-eating birds with distinctively shaped bills. Many buntings have distinctive head patterns.",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Emberizidae",
+      "wikiSpeciesCount": null,
+      "catalogCount": 0,
+      "inCatalog": false
+    }
+  },
+  "crossCheckReport": {
+    "catalogSpecies": 650,
+    "catalogOrderCount": 28,
+    "catalogFamilyCount": 64,
+    "wikiOrderCount": 28,
+    "wikiFamilyCount": 117,
+    "ordersMissingFromWiki": [
+      {
+        "name": "Pteroclidiformes",
+        "catalogCount": 2
+      }
+    ],
+    "familiesMissingFromWiki": [],
+    "wikiFamiliesNotYetInCatalogCount": 53,
+    "wikiFamiliesNotYetInCatalog": [
+      "Acrocephalidae",
+      "Aegithalidae",
+      "Alaudidae",
+      "Alcippeidae",
+      "Bombycillidae",
+      "Calcariidae",
+      "Certhiidae",
+      "Cettiidae",
+      "Chloropseidae",
+      "Cinclidae",
+      "Cisticolidae",
+      "Corvidae",
+      "Dicaeidae",
+      "Dicruridae",
+      "Elachuridae",
+      "Emberizidae",
+      "Estrildidae",
+      "Fringillidae",
+      "Hirundinidae",
+      "Hypocoliidae",
+      "Irenidae",
+      "Laniidae",
+      "Leiothrichidae",
+      "Locustellidae",
+      "Monarchidae",
+      "Motacillidae",
+      "Muscicapidae",
+      "Nectariniidae",
+      "Oriolidae",
+      "Pachycephalidae",
+      "Paradoxornithidae",
+      "Paridae",
+      "Passeridae",
+      "Pellorneidae",
+      "Phylloscopidae",
+      "Ploceidae",
+      "Pnoepygidae",
+      "Prunellidae",
+      "Pycnonotidae",
+      "Regulidae",
+      "Remizidae",
+      "Rhipiduridae",
+      "Salpornithidae",
+      "Sittidae",
+      "Stenostiridae",
+      "Sturnidae",
+      "Sylviidae",
+      "Tichodromidae",
+      "Timaliidae",
+      "Troglodytidae",
+      "Turdidae",
+      "Vireonidae",
+      "Zosteropidae"
+    ],
+    "familyOrderMismatches": [
+      {
+        "family": "Podargidae",
+        "catalogOrder": "Caprimulgiformes",
+        "wikiOrder": "Podargiformes"
+      },
+      {
+        "family": "Pteroclidae",
+        "catalogOrder": "Pteroclidiformes",
+        "wikiOrder": "Pterocliformes"
+      }
+    ]
+  }
+}

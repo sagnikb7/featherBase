@@ -248,6 +248,7 @@ export default function registerLocalPipelineDoc(app, rootDir = process.cwd()) {
   const htmlPath = path.join(rootDir, 'docs/pipeline-explainer.html');
   const wikiDir = path.join(rootDir, 'DataCollector/wiki_archive');
   const dumpPath = path.join(rootDir, 'data/local-dump/latest/birds.json');
+  const glossaryPath = path.join(rootDir, 'data/taxonomy_glossary.json');
 
   const guardLocal = (req, res) => {
     if (!isLocalPipelineRequest(req)) {
@@ -307,12 +308,21 @@ export default function registerLocalPipelineDoc(app, rootDir = process.cwd()) {
     if (!guardLocal(req, res)) return;
 
     try {
-      const [rawBirds, wikiFiles] = await Promise.all([
+      const [rawBirds, wikiFiles, rawGlossary] = await Promise.all([
         readFile(dumpPath, 'utf8'),
         listWikiArchiveFiles(wikiDir),
+        readFile(glossaryPath, 'utf8').catch(() => null),
       ]);
       const birds = JSON.parse(rawBirds);
-      res.status(200).json(buildCatalogSummary(birds, wikiFiles));
+      const summary = buildCatalogSummary(birds, wikiFiles);
+      if (rawGlossary) {
+        const parsedGlossary = JSON.parse(rawGlossary);
+        summary.glossary = {
+          orders: parsedGlossary.orders || {},
+          families: parsedGlossary.families || {},
+        };
+      }
+      res.status(200).json(summary);
     } catch (err) {
       if (err.code === 'ENOENT') {
         res.status(404).json({ status: false, message: 'Local dump birds.json not found — run pnpm db:sync-local' });

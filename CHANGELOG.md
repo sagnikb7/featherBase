@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.0
+
+- Completed v3 enrichment and ingestion through **`#650`** (`650 / 1,394` verified `fb-pipeline-v3.0` species, `647` with optimized images / `2,575` JPEGs synced to Atlas and local MongoDB).
+- Added visual **plumage color swatches** (29 normalized colors from `#1–650`, borderless hover/focus dots) and **grouped diet food icons** (387 unique items across 20 safelisted Phosphor icon groups) on species detail pages.
+- Added plain-English hover/focus tooltips for **Range size** (clarifying geographic area vs population count), **Movement**, and **Presence in India**, matching pipeline schema enums.
+- Updated **Similar in India** chips to resolve and display `#serial` before the species name in a more compact pill layout.
+- Refined **species share cards**: removed corner brackets on Legendary/Very Rare plates in favor of a concentric rounded double frame, removed the photo border (subtle natural shadow instead), and replaced the boxed stats strip with open editorial hairlines.
+- Replaced static hourglass loading icons with a shared animated CSS spinner across navigation, export, and settings actions, and gated experimental Kokoro-82M **HD Voice** behind `VITE_ENABLE_HD_VOICE` (off by default due to slow mobile synthesis).
+- Added localhost-only **Wiki Archive Markdown Explorer** and interactive visual **Taxonomy Tree Cladogram** (curved SVG branches, fullscreen toggle, Order focus filter, Data Health Flags, color/IUCN/seasonality charts, and Order/Family hover glossary from Wikipedia's *List of birds of India*).
+- Collected `data/taxonomy_glossary.json` (28 orders, 117 families, 0 LLM tokens) and added `src/tests/localPipelineDoc.test.js` plus safelist/tooltip/diet/plumage regression tests.
+
 ## 0.6.1
 
 - Redesigned species share cards with a theme-independent archival collector layout, FeatherBase mark and wordmark, bold serial pill, edge-to-edge 4:3 crop, 3-stat strip (`SIZE`, `WINGSPAN`/`WEIGHT`, `IUCN`/`GROUP`), and rarity-tiered borders with corner ticks. Fixed a canvas clipping race condition and image-load timeout fallback.
