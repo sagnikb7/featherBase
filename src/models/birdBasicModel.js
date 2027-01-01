@@ -49,6 +49,11 @@ const schema = new mongoose.Schema(
   },
 );
 
+schema.index({ serialNumber: 1 }, { unique: true, sparse: true });
+schema.index({ family: 1 }, { collation: { locale: 'en', strength: 2 } });
+schema.index({ commonGroup: 1 }, { collation: { locale: 'en', strength: 2 } });
+schema.index({ order: 1 }, { collation: { locale: 'en', strength: 2 } });
+
 const birdBasicModel = new BaseRepository(mongoose.model(NAME, schema));
 
 export default birdBasicModel;

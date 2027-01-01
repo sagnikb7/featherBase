@@ -11,11 +11,20 @@ const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const prefixMatch = (list, query) =>
   list.filter((v) => v.toLowerCase().startsWith(query.toLowerCase()));
 
+const clearBirdCache = () => cache.flushAll();
+
 const getBirdById = async (id) => {
-  const [data] = await birdModel.get({ serialNumber: id });
+  const [[data], [metaData]] = await Promise.all([
+    birdModel.get({ serialNumber: id }, null, null, { limit: 1 }),
+    metaModel.get(
+      { serialNumber: id },
+      null,
+      { _id: 0, ebirdSlug: 1, imageStatus: 1, images: 1 },
+      { limit: 1 },
+    ),
+  ]);
   if (!data) return null;
 
-  const [metaData] = await metaModel.get({ serialNumber: id });
   const { IMAGES_BASE } = CONSTANTS.cdn;
   const images = (metaData?.images || []).map(({ file, tags }) => ({
     file: file || null,
@@ -45,12 +54,18 @@ const getBirdNeighbors = async (serialNumber) => {
 };
 
 const getDailyBird = async (day) => {
+  const cacheKey = `daily:${day}`;
+  const cached = cache.get(cacheKey);
+  if (cached) return cached;
+
   const serials = await birdModel.distinct('serialNumber', { serialNumber: { $gte: 1 } });
   if (!serials.length) return null;
 
   serials.sort((a, b) => a - b);
   const seed = createHash('sha256').update(day).digest().readUInt32BE(0);
-  return getBirdById(serials[seed % serials.length]);
+  const bird = await getBirdById(serials[seed % serials.length]);
+  if (bird) cache.set(cacheKey, bird);
+  return bird;
 };
 
 /**
@@ -91,95 +106,116 @@ const buildSearchFilterFromLists = (search, { orders = [], families = [], groups
   };
 };
 
+const CATALOG_PROJECTION = {
+  _id: 0,
+  serialNumber: 1,
+  name: 1,
+  scientificName: 1,
+  order: 1,
+  family: 1,
+  commonGroup: 1,
+};
+
+const getCatalogIndex = async () => {
+  const cached = cache.get('catalogIndex');
+  if (cached) return cached;
+
+  const rows = await birdModel.get({}, { serialNumber: 1 }, CATALOG_PROJECTION);
+  const items = [...rows]
+    .sort((a, b) => (a.serialNumber ?? 0) - (b.serialNumber ?? 0))
+    .map((row) => ({
+      ...row,
+      orderLower: (row.order || '').toLowerCase(),
+      familyLower: (row.family || '').toLowerCase(),
+      groupLower: (row.commonGroup || '').toLowerCase(),
+    }));
+
+  const bySerial = new Map();
+  const groupCounts = new Map();
+
+  for (const item of items) {
+    if (item.serialNumber != null) bySerial.set(item.serialNumber, item);
+    if (item.commonGroup) {
+      groupCounts.set(item.commonGroup, (groupCounts.get(item.commonGroup) || 0) + 1);
+    }
+  }
+
+  const groups = Array.from(groupCounts, ([title, count]) => ({ title, count }))
+    .sort((a, b) => b.count - a.count);
+
+  const index = { items, bySerial, groups };
+  cache.set('catalogIndex', index);
+  return index;
+};
+
 const getGroups = async () => {
-  const cached = cache.get('groups');
-  if (cached) return cached;
-
-  const groups = await birdModel.aggregate([
-    { $match: { commonGroup: { $exists: true, $nin: [null, ''] } } },
-    { $group: { _id: '$commonGroup', count: { $sum: 1 } } },
-    { $sort: { count: -1 } },
-    { $project: { _id: 0, title: '$_id', count: 1 } },
-  ]);
-
-  const result = groups.filter((g) => g.title);
-  cache.set('groups', result);
-  return result;
+  const { groups } = await getCatalogIndex();
+  return groups;
 };
 
-const getDistinctOrders = async () => {
-  const cached = cache.get('orders');
-  if (cached) return cached;
-
-  const result = await birdModel.aggregate([
-    { $match: { order: { $exists: true, $nin: [null, ''] } } },
-    { $group: { _id: '$order' } },
-    { $project: { _id: 0, value: '$_id' } },
-  ]);
-
-  const orders = result.map((r) => r.value).filter(Boolean);
-  cache.set('orders', orders);
-  return orders;
+const scoreBirdMatch = (bird, qLower, { exactRe, prefixRe, wordRe }) => {
+  const name = bird.name || '';
+  if (exactRe.test(name)) return 1;
+  if (prefixRe.test(name)) return 2;
+  if (wordRe.test(name)) return 3;
+  if (wordRe.test(bird.scientificName || '')) return 4;
+  if (
+    bird.groupLower.startsWith(qLower)
+    || bird.familyLower.startsWith(qLower)
+    || bird.orderLower.startsWith(qLower)
+  ) {
+    return 5;
+  }
+  return 0;
 };
 
-const getDistinctFamilies = async () => {
-  const cached = cache.get('families');
-  if (cached) return cached;
-
-  const result = await birdModel.aggregate([
-    { $match: { family: { $exists: true, $nin: [null, ''] } } },
-    { $group: { _id: '$family' } },
-    { $project: { _id: 0, value: '$_id' } },
-  ]);
-
-  const families = result.map((r) => r.value).filter(Boolean);
-  cache.set('families', families);
-  return families;
-};
-
-const buildSearchFilter = async (search) => {
-  if (/^\d+$/.test(search)) return { serialNumber: Number(search) };
-
-  const [orderList, familyList, groupList] = await Promise.all([
-    getDistinctOrders(),
-    getDistinctFamilies(),
-    getGroups(),
-  ]);
-
-  return buildSearchFilterFromLists(search, {
-    orders: orderList,
-    families: familyList,
-    groups: groupList.map((g) => g.title),
-  });
-};
+const toCompactBird = (b) => ({
+  id: b.serialNumber,
+  serialNumber: b.serialNumber,
+  name: b.name,
+  scientificName: b.scientificName,
+  commonGroup: b.commonGroup,
+});
 
 const getAllBirds = async ({ page = 1, size = 10, search, family, group, order } = {}) => {
-  const filter = search ? await buildSearchFilter(search) : {};
+  const index = await getCatalogIndex();
+  const familyLower = family?.toLowerCase();
+  const groupLower = group?.toLowerCase();
+  const orderLower = order?.toLowerCase();
 
-  if (family) filter.family = { $regex: new RegExp(`^${escapeRegex(family)}$`, 'i') };
-  if (group) filter.commonGroup = { $regex: new RegExp(`^${escapeRegex(group)}$`, 'i') };
-  if (order) filter.order = { $regex: new RegExp(`^${escapeRegex(order)}$`, 'i') };
+  let candidates;
+  if (search && /^\d+$/.test(search)) {
+    const match = index.bySerial.get(Number(search));
+    candidates = match ? [match] : [];
+  } else {
+    candidates = index.items;
+  }
 
+  if (familyLower) candidates = candidates.filter((b) => b.familyLower === familyLower);
+  if (groupLower) candidates = candidates.filter((b) => b.groupLower === groupLower);
+  if (orderLower) candidates = candidates.filter((b) => b.orderLower === orderLower);
+
+  let matched;
+  if (search && !/^\d+$/.test(search)) {
+    const qLower = search.toLowerCase();
+    const pattern = buildNameWordBoundaryPattern(search);
+    const regexes = {
+      exactRe: new RegExp(`^${pattern}$`, 'i'),
+      prefixRe: new RegExp(`^${pattern}`, 'i'),
+      wordRe: new RegExp(`\\b${pattern}`, 'i'),
+    };
+    matched = candidates
+      .map((bird) => ({ bird, score: scoreBirdMatch(bird, qLower, regexes) }))
+      .filter((entry) => entry.score > 0)
+      .sort((a, b) => a.score - b.score || (a.bird.serialNumber ?? 0) - (b.bird.serialNumber ?? 0))
+      .map((entry) => entry.bird);
+  } else {
+    matched = candidates;
+  }
+
+  const total = matched.length;
   const skip = (page - 1) * size;
-
-  const [birds, total] = await Promise.all([
-    birdModel.get(
-      filter,
-      { serialNumber: 1 },
-      { serialNumber: 1, name: 1, scientificName: 1, commonGroup: 1 },
-      { skip, limit: size },
-    ),
-    birdModel.count(filter),
-  ]);
-
-  const data = birds.map((b) => ({
-    id: b.serialNumber,
-    serialNumber: b.serialNumber,
-    name: b.name,
-    scientificName: b.scientificName,
-    commonGroup: b.commonGroup,
-  }));
-
+  const data = matched.slice(skip, skip + size).map(toCompactBird);
   const totalPages = Math.ceil(total / size);
 
   return {
@@ -197,5 +233,5 @@ const getAllBirds = async ({ page = 1, size = 10, search, family, group, order }
 
 export {
   getBirdById, getBirdNeighbors, getDailyBird, getAllBirds, getGroups,
-  buildSearchFilterFromLists,
+  buildSearchFilterFromLists, clearBirdCache,
 };

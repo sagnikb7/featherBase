@@ -3,14 +3,20 @@ import {
 } from '#services/birdService.js';
 import { fetchCatalogImage, isCatalogImage } from '#utils/catalogImage.js';
 
+const CATALOG_CACHE_CONTROL = 'public, max-age=300, stale-while-revalidate=3600';
+
 const getBirdsController = async (req, res, next) => {
   try {
     const { id } = req.validated?.params || req.params;
-    const result = await getBirdById(id);
+    const [result, neighbors] = await Promise.all([
+      getBirdById(id),
+      getBirdNeighbors(Number(id)),
+    ]);
+    if (result) res.set('Cache-Control', CATALOG_CACHE_CONTROL);
     res.json({
       success: !!result,
       data: result || {},
-      ...(result && { neighbors: await getBirdNeighbors(result.serialNumber) }),
+      ...(result && { neighbors }),
     });
   } catch (error) {
     next(error);
@@ -41,6 +47,7 @@ const getAllBirdsController = async (req, res, next) => {
       order,
     });
 
+    res.set('Cache-Control', CATALOG_CACHE_CONTROL);
     res.json({
       success: true,
       data: result.data,
@@ -54,6 +61,7 @@ const getAllBirdsController = async (req, res, next) => {
 const getGroupsController = async (req, res, next) => {
   try {
     const groups = await getGroups();
+    res.set('Cache-Control', CATALOG_CACHE_CONTROL);
     res.json({ success: true, data: groups });
   } catch (error) {
     next(error);

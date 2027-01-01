@@ -22,6 +22,8 @@ const schema = new mongoose.Schema(
   },
 );
 
+schema.index({ serialNumber: 1 }, { unique: true, sparse: true });
+
 const metaModel = new BaseRepository(mongoose.model(NAME, schema, NAME));
 
 export default metaModel;

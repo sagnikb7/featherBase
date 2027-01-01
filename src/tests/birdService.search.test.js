@@ -1,102 +1,188 @@
 /**
- * Integration-style tests for getAllBirds — mocks birdModel so no real DB needed.
- * Tests that the filter reaching the model is correct for the full async path.
+ * Integration-style tests for getAllBirds & getGroups using the in-memory
+ * catalog index with relevance ranking. No real DB needed.
  */
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import birdModel from '#models/birdBasicModel.js';
-import { getAllBirds } from '#services/birdService.js';
+import { clearBirdCache, getAllBirds, getGroups } from '#services/birdService.js';
 
-let capturedFilter = null;
+const FIXTURE_BIRDS = [
+  {
+    serialNumber: 1,
+    name: 'Barn Owl',
+    scientificName: 'Tyto alba',
+    order: 'Strigiformes',
+    family: 'Tytonidae',
+    commonGroup: 'Owls',
+  },
+  {
+    serialNumber: 2,
+    name: 'Indian Eagle-Owl',
+    scientificName: 'Bubo bengalensis',
+    order: 'Strigiformes',
+    family: 'Strigidae',
+    commonGroup: 'Owls',
+  },
+  {
+    serialNumber: 3,
+    name: 'Crested Serpent Eagle',
+    scientificName: 'Spilornis cheela',
+    order: 'Accipitriformes',
+    family: 'Accipitridae',
+    commonGroup: 'Eagles',
+  },
+  {
+    serialNumber: 4,
+    name: 'Steppe Eagle',
+    scientificName: 'Aquila nipalensis',
+    order: 'Accipitriformes',
+    family: 'Accipitridae',
+    commonGroup: 'Eagles',
+  },
+  {
+    serialNumber: 5,
+    name: 'Eagle',
+    scientificName: 'Aquila demo',
+    order: 'Accipitriformes',
+    family: 'Accipitridae',
+    commonGroup: 'Eagles',
+  },
+  {
+    serialNumber: 6,
+    name: 'Eaglet Demo',
+    scientificName: 'Demo avis',
+    order: 'Accipitriformes',
+    family: 'Accipitridae',
+    commonGroup: 'Eagles',
+  },
+  {
+    serialNumber: 7,
+    name: 'Grey Francolin',
+    scientificName: 'Ortygornis pondicerianus',
+    order: 'Galliformes',
+    family: 'Phasianidae',
+    commonGroup: 'Gamebirds',
+  },
+  {
+    serialNumber: 8,
+    name: 'Common Kestrel',
+    scientificName: 'Falco tinnunculus',
+    order: 'Falconiformes',
+    family: 'Falconidae',
+    commonGroup: 'Falcons',
+  },
+  {
+    serialNumber: 9,
+    name: 'Booted Hawk',
+    scientificName: 'Eaglella minuta',
+    order: 'Accipitriformes',
+    family: 'Accipitridae',
+    commonGroup: 'Hawks',
+  },
+  {
+    serialNumber: 10,
+    name: 'Tawny Buzzard',
+    scientificName: 'Buteo demo',
+    order: 'Accipitriformes',
+    family: 'Accipitridae',
+    commonGroup: 'Eagles',
+  },
+  {
+    serialNumber: 11,
+    name: 'Surfowl',
+    scientificName: 'Demo maris',
+    order: 'Charadriiformes',
+    family: 'Laridae',
+    commonGroup: 'Gulls',
+  },
+];
+
+let getMock;
 
 beforeEach((t) => {
-  capturedFilter = null;
-  t.mock.method(birdModel, 'get', async (filter) => { capturedFilter = filter; return []; });
-  t.mock.method(birdModel, 'count', async () => 0);
-  t.mock.method(birdModel, 'aggregate', async (pipeline) => {
-    const groupId = pipeline.find((stage) => stage.$group)?.$group._id;
-    if (groupId === '$commonGroup') return [{ title: 'Kingfishers', count: 5 }, { title: 'Geese', count: 2 }];
-    if (groupId === '$order') return [{ value: 'Galliformes' }, { value: 'Falconiformes' }];
-    if (groupId === '$family') return [{ value: 'Phasianidae' }, { value: 'Geezos' }];
-    return [];
-  });
+  clearBirdCache();
+  getMock = t.mock.method(birdModel, 'get', async () => FIXTURE_BIRDS);
 });
 
-function orKeys(filter) {
-  return (filter.$or ?? []).map((c) => Object.keys(c)[0]);
-}
+describe('getAllBirds — in-memory catalog caching', () => {
+  it('loads the catalog once and reuses it across searches and getGroups', async () => {
+    await getAllBirds({ search: 'owl' });
+    await getAllBirds({ family: 'Falconidae' });
+    const groups = await getGroups();
+
+    assert.equal(getMock.mock.callCount(), 1, 'should only query Mongo once');
+    assert.deepEqual(groups[0], { title: 'Eagles', count: 5 });
+    assert.ok(groups.some((g) => g.title === 'Owls' && g.count === 2));
+  });
+});
 
 describe('getAllBirds — numeric search', () => {
-  it('passes exact serialNumber filter with no $or', async () => {
-    await getAllBirds({ search: '5' });
-    assert.deepEqual(capturedFilter, { serialNumber: 5 });
+  it('returns the exact serialNumber match', async () => {
+    const res = await getAllBirds({ search: '7' });
+    assert.deepEqual(res.data.map((b) => b.serialNumber), [7]);
+    assert.equal(res.pagination.total, 1);
   });
 
-  it('passes exact serialNumber for multi-digit', async () => {
-    await getAllBirds({ search: '42' });
-    assert.deepEqual(capturedFilter, { serialNumber: 42 });
-  });
-});
-
-describe('getAllBirds — text search filter shape', () => {
-  it('includes name and scientificName word-boundary clauses', async () => {
-    await getAllBirds({ search: 'eagle' });
-    const keys = orKeys(capturedFilter);
-    assert.ok(keys.includes('name'));
-    assert.ok(keys.includes('scientificName'));
-  });
-
-  it('name clause uses word-boundary regex', async () => {
-    await getAllBirds({ search: 'owl' });
-    const nameClause = capturedFilter.$or.find((c) => c.name);
-    assert.match(nameClause.name.$regex, /^\\b/);
-  });
-
-  it('resolves Gall prefix to Galliformes order clause', async () => {
-    await getAllBirds({ search: 'Gall' });
-    const orderClause = capturedFilter.$or.find((c) => c.order);
-    assert.ok(orderClause, 'expected an order clause');
-    assert.ok(orderClause.order.$in.includes('Galliformes'));
-  });
-
-  it('resolves Gee prefix to Geese group and Geezos family clauses', async () => {
-    await getAllBirds({ search: 'Gee' });
-    const groupClause = capturedFilter.$or.find((c) => c.commonGroup);
-    const familyClause = capturedFilter.$or.find((c) => c.family);
-    assert.ok(groupClause?.commonGroup.$in.includes('Geese'), 'missing Geese in commonGroup');
-    assert.ok(familyClause?.family.$in.includes('Geezos'), 'missing Geezos in family');
-  });
-
-  it('no order/family/group $or clauses when nothing prefix-matches', async () => {
-    await getAllBirds({ search: 'hornbill' });
-    const keys = orKeys(capturedFilter);
-    assert.ok(!keys.includes('order'));
-    assert.ok(!keys.includes('family'));
-    assert.ok(!keys.includes('commonGroup'));
+  it('returns empty results when serial does not exist', async () => {
+    const res = await getAllBirds({ search: '999' });
+    assert.deepEqual(res.data, []);
+    assert.equal(res.pagination.total, 0);
   });
 });
 
-describe('getAllBirds — independent filter params', () => {
-  it('group filter applied independently (no search)', async () => {
-    await getAllBirds({ group: 'Kingfishers' });
-    assert.ok(capturedFilter.commonGroup, 'missing commonGroup filter');
-    assert.equal(capturedFilter.$or, undefined);
+describe('getAllBirds — relevance ranking', () => {
+  it('ranks exact name (1) > prefix (2) > word-boundary (3) > scientific (4) > taxonomy (5)', async () => {
+    const res = await getAllBirds({ search: 'eagle', size: 20 });
+    assert.deepEqual(
+      res.data.map((b) => b.serialNumber),
+      [
+        5, // 1: exact name "Eagle"
+        6, // 2: prefix name "Eaglet Demo"
+        2, // 3: word-boundary "Indian Eagle-Owl" (lower serial)
+        3, // 3: word-boundary "Crested Serpent Eagle"
+        4, // 3: word-boundary "Steppe Eagle"
+        9, // 4: scientificName "Eaglella minuta"
+        10, // 5: commonGroup "Eagles"
+      ],
+    );
   });
 
-  it('order filter applied independently', async () => {
-    await getAllBirds({ order: 'Galliformes' });
-    assert.ok(capturedFilter.order);
-    assert.equal(capturedFilter.$or, undefined);
+  it('does not match mid-word substrings and respects grey/gray flexibility', async () => {
+    const owlRes = await getAllBirds({ search: 'owl' });
+    assert.deepEqual(owlRes.data.map((b) => b.serialNumber), [1, 2]);
+
+    const grayRes = await getAllBirds({ search: 'gray francolin' });
+    assert.deepEqual(grayRes.data.map((b) => b.serialNumber), [7]);
+  });
+});
+
+describe('getAllBirds — independent filters and browse order', () => {
+  it('filters case-insensitively by group, order, and family in serialNumber order', async () => {
+    assert.deepEqual(
+      (await getAllBirds({ group: 'owls' })).data.map((b) => b.serialNumber),
+      [1, 2],
+    );
+    assert.deepEqual(
+      (await getAllBirds({ order: 'galliformes' })).data.map((b) => b.serialNumber),
+      [7],
+    );
+    assert.deepEqual(
+      (await getAllBirds({ family: 'falconidae' })).data.map((b) => b.serialNumber),
+      [8],
+    );
   });
 
-  it('family filter applied independently', async () => {
-    await getAllBirds({ family: 'Phasianidae' });
-    assert.ok(capturedFilter.family);
-    assert.equal(capturedFilter.$or, undefined);
-  });
-
-  it('no filter built when neither search nor filters are provided', async () => {
-    await getAllBirds({});
-    assert.deepEqual(capturedFilter, {});
+  it('paginates deterministically in serialNumber order when browsing without search', async () => {
+    const page2 = await getAllBirds({ page: 2, size: 3 });
+    assert.deepEqual(page2.data.map((b) => b.serialNumber), [4, 5, 6]);
+    assert.deepEqual(page2.pagination, {
+      page: 2,
+      size: 3,
+      total: FIXTURE_BIRDS.length,
+      totalPages: 4,
+      hasNext: true,
+      hasPrevious: true,
+    });
   });
 });

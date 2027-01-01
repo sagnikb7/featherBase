@@ -1,4 +1,4 @@
-import { describe, it } from 'node:test';
+import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import serverless from 'serverless-http';
 import app from '#src/app.js';
@@ -6,7 +6,9 @@ import config from '#config';
 import birdModel from '#models/birdBasicModel.js';
 import metaModel from '#models/metaModel.js';
 import { isLocalPipelineRequest } from '#middlewares/localPipelineDoc.js';
-import { getDailyBird } from '#services/birdService.js';
+import { clearBirdCache, getDailyBird } from '#services/birdService.js';
+
+beforeEach(() => clearBirdCache());
 
 const birds = [
   { serialNumber: 3, name: 'Barn Owl' },
@@ -18,8 +20,8 @@ const birds = [
 function useCatalog(t, entries = birds) {
   const serials = entries.map(({ serialNumber }) => serialNumber);
   const distinct = t.mock.method(birdModel, 'distinct', async () => [...serials].reverse());
-  const get = t.mock.method(birdModel, 'get', async ({ serialNumber }) =>
-    entries.filter((bird) => bird.serialNumber === serialNumber));
+  const get = t.mock.method(birdModel, 'get', async ({ serialNumber } = {}) =>
+    (serialNumber == null ? entries : entries.filter((bird) => bird.serialNumber === serialNumber)));
   t.mock.method(metaModel, 'get', async () => [{ images: [{ file: 'fixture.jpg', tags: ['adult'] }] }]);
   return { distinct, get };
 }
@@ -55,6 +57,7 @@ describe('daily bird selection', () => {
 
     assert.ok(birds.some(({ serialNumber }) => serialNumber === first?.serialNumber));
     assert.deepEqual(second, first);
+    assert.equal(distinct.mock.callCount(), 1, 'second call for same day should hit cache');
   });
 
   it('varies the pick across dates without walking the catalog in serial order', async (t) => {
@@ -76,6 +79,7 @@ describe('birds HTTP routes', () => {
     const result = await request('/v1.0/birds', { query: 'search=24&size=1' });
 
     assert.equal(result.status, 200);
+    assert.equal(result.headers['cache-control'], 'public, max-age=300, stale-while-revalidate=3600');
     assert.deepEqual(result.body, {
       success: true,
       data: [{ id: 24, serialNumber: 24, name: 'Osprey' }],
@@ -96,6 +100,7 @@ describe('birds HTTP routes', () => {
 
     const detail = await request(`/v1.0/birds/${daily.body.data.serialNumber}`);
     assert.equal(detail.status, 200);
+    assert.equal(detail.headers['cache-control'], 'public, max-age=300, stale-while-revalidate=3600');
     assert.deepEqual(daily.body.data, detail.body.data);
   });
 
