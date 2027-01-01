@@ -104,3 +104,22 @@ pnpm pipeline:collect-images "601-610"
 ```
 
 > **Operational Policy Note:** `ebird.org/species/*` gates sessions behind an Anubis Proof-of-Work anti-bot challenge (`#anubis_challenge`). Agents bound by anti-bot / PoW tool policies must run `--dry-run`, give the user `pnpm pipeline:collect-images "<serials>"` to run in their terminal (or via another local CLI agent), and then update `DataCollector/PIPELINE_LEDGER.md` and `docs/pipeline-explainer.html` once complete.
+
+---
+
+## Pipeline Dashboard Map (`docs/pipeline-explainer.html`)
+
+Do **not** scan the full ~3,900-line HTML file to rediscover where to update. Use this map (served on localhost at `/pipeline` via `src/middlewares/localPipelineDoc.js`, `404` on Netlify/production):
+
+| Tab / Panel ID | Data Source / Anchor | Update After Each Batch? |
+| --- | --- | --- |
+| **Species task progress** (`panel-progress`) | Hardcoded KPI rings & batch matrix in HTML | Update counts/status when milestones complete |
+| **Pipeline architecture & flow** (`panel-flow`) | Static SVG diagram | Only if pipeline stages change |
+| **AI skills & CLI scripts** (`panel-scripts`) | Static catalog array | Only if skills/CLI scripts change |
+| **Model selection & costs** (`panel-cost`) | `const BATCH_RUN_COSTS = { ... }` | **Yes — every batch** (`label`, `serials`, `input`, `cache`, `output`, `total`, `cost`, `note`) |
+| **Serial drift & schema guards** (`panel-guards`) | Static reference | Only if schema/drift guards change |
+| **Wiki archive explorer** (`panel-wiki`) | Live `GET /pipeline/api/wiki-archive` → `DataCollector/wiki_archive/*.md` | **Auto-updates** when new `.md` files are archived |
+| **Taxonomy & insights** (`panel-taxonomy`) | Live `GET /pipeline/api/catalog-summary` → `data/local-dump/latest/birds.json` + `data/taxonomy_glossary.json` | **Auto-updates** after `pnpm db:sync-local` (update `PLUMAGE_HEX_MAP` only if new colors appear in `#651–1394`) |
+
+> **Docker live-reload rule:** `docker-compose.yml` bind-mounts `docs/pipeline-explainer.html`, `DataCollector/wiki_archive/`, `data/local-dump/latest/`, and `data/taxonomy_glossary.json` read-only — edits to those appear on refresh immediately. Changes to `src/middlewares/localPipelineDoc.js` or `web/` require `docker compose up --build -d app`.
+> **Incremental asset rule (`#651–1394`):** Do **not** rework existing entries in `web/src/utils/plumageColors.ts` (29 colors) or `web/src/utils/dietIcons.ts` (387 unique diet strings across 20 safelisted `i-ph-*` icons in `web/uno.config.ts`). Only diff and append newly introduced values; keep `web/tests/dietIcons.test.ts` green.
