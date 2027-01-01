@@ -11,12 +11,12 @@
 | **Total Reconciled Indian Species** | `1,394` | `1,389` live Wikipedia rows + `5` retained existing catalog taxa (`#18`, `#308`, `#321`, `#400`, `#571`) |
 | **Locked Existing DB Serials** | `#1`–`#600` | Preserved against `1,205` drifted Wikipedia rows via taxon/code matching |
 | **eBird Scientific Name Verified** | `1,386 / 1,394` (`99.4%`) | `1,357` exact binomial + `29` synonym/common-name matches; `8` flagged for taxonomic review |
-| **v3 Workflow Verified (`fb-pipeline-v3.0`)** | `620` (`#1–620` in `1..62.json`) | All `620` pushed to MongoDB & logged in `verification_log.csv` (`#611–620` awaiting image scrape) |
+| **v3 Workflow Verified (`fb-pipeline-v3.0`)** | `620` (`#1–620` in `1..62.json`) | All `620` pushed to MongoDB & logged in `verification_log.csv` (all with resolved images) |
 | **v2 Legacy Unverified (`legacy-v2-2026.04`)** | `0` | All `41–50` (`#401–500`) upgraded to `fb-pipeline-v3.0` |
 | **v1 Records Needing v2 Enrichment** | `0` | All `51–60` (`#501–600`) upgraded to `fb-pipeline-v3.0` |
 | **Remaining New Species (`#621–1394`)** | `774` | Ready for 10-species batches |
-| **Species With Optimized Images (`birdImages`)** | `607` (`2,417` JPEGs) | Covers `#1–610` except `#33`, `#64`, `#65` (`has_images=true` in master CSV — **do not re-scrape**) |
-| **Species Needing Images** | `784` (`+3` extinct/unphotographed) | `#611–1394` pending scrape (`#33`, `#64`, `#65` marked `no_images_available`) |
+| **Species With Optimized Images (`birdImages`)** | `617` (`2,457` JPEGs) | Covers `#1–620` except `#33`, `#64`, `#65` (`has_images=true` in master CSV — **do not re-scrape**) |
+| **Species Needing Images** | `774` (`+3` extinct/unphotographed) | `#621–1394` pending scrape (`#33`, `#64`, `#65` marked `no_images_available`) |
 
 ---
 
@@ -87,7 +87,7 @@
 | 2027-01-02 | `data/birdsV2/58.json` | `#571–580` | Enrich v3 (`fb-pipeline-v3.0`) | `0571`–`0580` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `230,839` (`116,680` in / `86,482` cache / `27,677` out) | `$0.52` | `10/10` passed | Updated in MongoDB | Skipped (`10/10` `complete`) |
 | 2027-01-02 | `data/birdsV2/59.json` | `#581–590` | Enrich v3 (`fb-pipeline-v3.0`) | `0581`–`0590` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `230,093` (`81,626` in / `124,669` cache / `23,798` out) | `$0.43` | `10/10` passed | Updated in MongoDB | Skipped (`10/10` `complete`) |
 | 2027-01-02 | `data/birdsV2/60.json` | `#591–600` | Enrich v3 (`fb-pipeline-v3.0`) | `0591`–`0600` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `234,989` (`88,546` in / `120,765` cache / `25,678` out) | `$0.46` | `10/10` passed | Updated in MongoDB | Skipped (`10/10` `complete`) |
-| 2027-01-02 | `data/birdsV2/62.json` | `#611–620` | New v3 (`fb-pipeline-v3.0`) | `0611`–`0620` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `252,161` (`83,719` in / `140,279` cache / `28,163` out) | `$0.49` | `10/10` passed | Created in MongoDB | Pending (`pnpm pipeline:collect-images "611-620"`) |
+| 2027-01-02 | `data/birdsV2/62.json` | `#611–620` | New v3 (`fb-pipeline-v3.0`) | `0611`–`0620` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `252,161` (`83,719` in / `140,279` cache / `28,163` out) | `$0.49` | `10/10` passed | Created in MongoDB + `meta` synced | Complete (`10/10`, `40` JPEGs via Docker + `imagebench-cli`) |
 
 *\*Estimated API-equivalent cost uses the 75/25 Hydrogen (`flash`) + Neon (`pro`) blend (`$1.875/1M` input, `$0.469/1M` cache read, `$9.375/1M` output). Prior-session batches without granular cache splits use the `~$0.68 / 10 spp` blended rate.* **Always record tokens (`input`, `cache_read`, `output`, `total`) and estimated cost here and in `docs/pipeline-explainer.html` for every future data collection run.**
 
@@ -106,7 +106,7 @@
 ## 3. Next Queued Batches (Awaiting User Approval)
 
 - **Track A — Next New Species Batch (`data/birdsV2/63.json`, `#621–630`, 10 species)**:
-  Run `pnpm pipeline:status --serials "621-630"` to inspect and confirm before execution. *(Note: `#611–620` and `#621+` have `imageStatus: pending` — run `pnpm pipeline:collect-images "611-620"` in your terminal to scrape/compress images for Batch 62.)*
+  Run `pnpm pipeline:status --serials "621-630"` to inspect and confirm before execution. *(Note: `#621+` have `imageStatus: pending`.)*
 - **Track B — Legacy Enrichment / Re-verification**:
   Complete! All `#1–610` are now `fb-pipeline-v3.0` verified in MongoDB with resolved images.
 
