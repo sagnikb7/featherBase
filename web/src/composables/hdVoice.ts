@@ -102,8 +102,12 @@ function writeBool(key: string, value: boolean) {
   localStorage.setItem(key, value ? '1' : '0')
 }
 
+export function isHdVoiceFeatureEnabled(): boolean {
+  return import.meta.env.VITE_ENABLE_HD_VOICE === 'true'
+}
+
 function isSupported(): boolean {
-  return typeof window !== 'undefined' && typeof Worker !== 'undefined' && typeof caches !== 'undefined'
+  return isHdVoiceFeatureEnabled() && typeof window !== 'undefined' && typeof Worker !== 'undefined' && typeof caches !== 'undefined'
 }
 
 export type HdVoiceStatus = 'idle' | 'downloading' | 'ready' | 'error'

@@ -230,7 +230,7 @@ export function useSpeech() {
     hdVoice.recordListen()
     const runId = playbackRunId
 
-    if (hdVoice.downloaded.value && hdVoice.enabled.value) {
+    if (hdVoice.supported && hdVoice.downloaded.value && hdVoice.enabled.value) {
       speakWithHdVoice(text, runId).then((ok) => {
         if (!ok && runId === playbackRunId) {
           releaseAudio()
@@ -250,7 +250,7 @@ export function useSpeech() {
     }
     window.addEventListener('online', handleConnectivity)
     window.addEventListener('offline', handleConnectivity)
-    if (hdVoice.downloaded.value && hdVoice.enabled.value) {
+    if (hdVoice.supported && hdVoice.downloaded.value && hdVoice.enabled.value) {
       prewarmTimer = window.setTimeout(() => {
         prewarmTimer = null
         hdVoice.prewarm()

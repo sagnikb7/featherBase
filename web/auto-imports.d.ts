@@ -71,6 +71,7 @@ declare global {
   const injectLocal: typeof import('@vueuse/core')['injectLocal']
   const isBotd: typeof import('./src/composables/botd')['isBotd']
   const isDefined: typeof import('@vueuse/core')['isDefined']
+  const isHdVoiceFeatureEnabled: typeof import('./src/composables/hdVoice')['isHdVoiceFeatureEnabled']
   const isPlainPrimaryClick: typeof import('./src/composables/v3Bird')['isPlainPrimaryClick']
   const isProxy: typeof import('vue')['isProxy']
   const isReactive: typeof import('vue')['isReactive']
@@ -428,6 +429,7 @@ declare module 'vue' {
     readonly injectLocal: UnwrapRef<typeof import('@vueuse/core')['injectLocal']>
     readonly isBotd: UnwrapRef<typeof import('./src/composables/botd')['isBotd']>
     readonly isDefined: UnwrapRef<typeof import('@vueuse/core')['isDefined']>
+    readonly isHdVoiceFeatureEnabled: UnwrapRef<typeof import('./src/composables/hdVoice')['isHdVoiceFeatureEnabled']>
     readonly isPlainPrimaryClick: UnwrapRef<typeof import('./src/composables/v3Bird')['isPlainPrimaryClick']>
     readonly isProxy: UnwrapRef<typeof import('vue')['isProxy']>
     readonly isReactive: UnwrapRef<typeof import('vue')['isReactive']>

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { HD_VOICE_RUNTIME_CACHE, shouldPromptHdVoice, splitIntoSentences, useHdVoice } from '../src/composables/hdVoice'
+import { HD_VOICE_RUNTIME_CACHE, isHdVoiceFeatureEnabled, shouldPromptHdVoice, splitIntoSentences, useHdVoice } from '../src/composables/hdVoice'
 
 describe('hd voice prompt eligibility', () => {
   it('opens after 2 listens when supported, online, not downloaded, and not dismissed', () => {
@@ -124,5 +124,20 @@ describe('hd voice cache removal', () => {
     expect(hdVoice.downloaded.value).toBe(false)
     expect(hdVoice.enabled.value).toBe(false)
     vi.unstubAllGlobals()
+  })
+})
+
+describe('hd voice feature flag', () => {
+  it('defaults to off and enables only when VITE_ENABLE_HD_VOICE is "true"', () => {
+    vi.stubEnv('VITE_ENABLE_HD_VOICE', '')
+    expect(isHdVoiceFeatureEnabled()).toBe(false)
+
+    vi.stubEnv('VITE_ENABLE_HD_VOICE', 'false')
+    expect(isHdVoiceFeatureEnabled()).toBe(false)
+
+    vi.stubEnv('VITE_ENABLE_HD_VOICE', 'true')
+    expect(isHdVoiceFeatureEnabled()).toBe(true)
+
+    vi.unstubAllEnvs()
   })
 })

@@ -48,6 +48,7 @@ Open [the Vite app](http://localhost:8418). Vite proxies API and local image req
 | `MONGO_DB` | Root `.env` or hosting environment | Connection string (empty default) | Primary MongoDB connection string used by the API and DB scripts |
 | `LOCAL_MONGO_DB` | Root `.env` | Default `mongodb://localhost:27017/featherBase` | Target local MongoDB URI mirrored by `pnpm db:sync-local` |
 | `VITE_IMG_DELIVERY_MODE` | `web/.env.local`, shell env, or build arg (not root `.env`) | `online` (default) / `offline` | **Baked into `web/dist` at Vite build time** (changing it after building has no effect). `online` (or any value other than `offline`) loads `image.cdn` from GitHub Pages. `offline` resolves images to `/images/birds/<file>`, served by Express from gitignored `public/images/birds/` (and proxied by Vite on port `8418` in dev). Also toggles `ONLINE_MODE` on `/test-cards` |
+| `VITE_ENABLE_HD_VOICE` | `web/.env.local`, shell env, or build arg (not root `.env`) | `false` (default) / `true` | **Baked into `web/dist` at Vite build time.** Enables the experimental on-device Kokoro-82M HD Voice UI, prompt, prewarming, and playback. **Off by default** while code is kept intact — real-world mobile synthesis latency is currently too slow for users; set to `true` only to re-test or evaluate future alternatives |
 
 > **Note:** In `offline` mode, make sure `public/images/birds/` contains the latest optimized JPEGs from `birdImages/assets/images/optimised_birds/` (or bind-mount them in Docker) — `public/images/birds/` is gitignored and not refreshed automatically.
 
