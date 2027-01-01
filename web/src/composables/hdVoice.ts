@@ -32,16 +32,55 @@ export function shouldPromptHdVoice({
   return supported && online && !downloaded && !downloading && !dismissed && listenCount >= HD_VOICE_PROMPT_THRESHOLD
 }
 
+const MAX_CLAUSE_LENGTH = 110
+const MAX_AUDIO_CACHE_ENTRIES = 24
+
+function splitLongSentence(sentence: string): string[] {
+  if (sentence.length <= MAX_CLAUSE_LENGTH)
+    return [sentence]
+
+  const clauses = sentence.match(/[^;:]+(?:[;:]+|$)/g) ?? [sentence]
+  const refined: string[] = []
+  for (const rawClause of clauses) {
+    const clause = rawClause.trim()
+    if (!clause)
+      continue
+    if (clause.length <= MAX_CLAUSE_LENGTH) {
+      refined.push(clause)
+      continue
+    }
+    const commaParts = clause.split(/,\s+/)
+    let current = ''
+    for (const part of commaParts) {
+      const candidate = current ? `${current}, ${part}` : part
+      if (current && candidate.length > MAX_CLAUSE_LENGTH) {
+        refined.push(current)
+        current = part
+      }
+      else {
+        current = candidate
+      }
+    }
+    if (current)
+      refined.push(current)
+  }
+  return refined
+}
+
 /**
- * Splits narration prose into natural sentence chunks so the first sentence
- * can start playing while later sentences synthesize in the background.
+ * Splits narration prose into natural sentence chunks (and breaks very long
+ * sentences on clause punctuation) so the first chunk starts playing quickly
+ * while later chunks synthesize in the background.
  */
 export function splitIntoSentences(text: string): string[] {
   const cleaned = text.replace(/\s+/g, ' ').trim()
   if (!cleaned)
     return []
   const parts = cleaned.match(/[^.!?]+(?:[.!?]+|$)/g) ?? [cleaned]
-  return parts.map(part => part.trim()).filter(Boolean)
+  return parts
+    .map(part => part.trim())
+    .filter(Boolean)
+    .flatMap(splitLongSentence)
 }
 
 function readBool(key: string): boolean {
@@ -81,7 +120,20 @@ const supported = isSupported()
 
 let worker: Worker | null = null
 let requestId = 0
+let prewarmStarted = false
 const pendingAudio = new Map<number, { resolve: (buf: ArrayBuffer) => void, reject: (err: Error) => void }>()
+const audioCache = new Map<string, ArrayBuffer>()
+
+function cacheAudio(key: string, buffer: ArrayBuffer) {
+  if (audioCache.has(key))
+    audioCache.delete(key)
+  audioCache.set(key, buffer)
+  if (audioCache.size > MAX_AUDIO_CACHE_ENTRIES) {
+    const oldestKey = audioCache.keys().next().value
+    if (oldestKey !== undefined)
+      audioCache.delete(oldestKey)
+  }
+}
 
 function ensureWorker(): Worker {
   if (!worker) {
@@ -92,6 +144,7 @@ function ensureWorker(): Worker {
         progress.value = msg.progress
       }
       else if (msg.type === 'ready') {
+        const wasDownloading = status.value === 'downloading'
         downloaded.value = true
         enabled.value = true
         status.value = 'ready'
@@ -99,12 +152,17 @@ function ensureWorker(): Worker {
         errorMessage.value = null
         writeBool(STORAGE_KEYS.downloaded, true)
         writeBool(STORAGE_KEYS.enabled, true)
-        showToast('HD Voice is ready for offline use.', 'success')
+        if (wasDownloading)
+          showToast('HD Voice is ready for offline use.', 'success')
       }
       else if (msg.type === 'error') {
-        status.value = 'error'
-        errorMessage.value = msg.error || 'Could not download HD Voice.'
-        showToast(errorMessage.value ?? 'Could not download HD Voice.', 'error')
+        const wasDownloading = status.value === 'downloading'
+        prewarmStarted = false
+        if (wasDownloading) {
+          status.value = 'error'
+          errorMessage.value = msg.error || 'Could not download HD Voice.'
+          showToast(errorMessage.value ?? 'Could not download HD Voice.', 'error')
+        }
       }
       else if (msg.type === 'audio') {
         const entry = pendingAudio.get(msg.id)
@@ -199,6 +257,8 @@ async function removeHdVoice() {
   for (const [, pending] of pendingAudio)
     pending.reject(new Error('HD Voice removed'))
   pendingAudio.clear()
+  audioCache.clear()
+  prewarmStarted = false
   if (worker) {
     worker.terminate()
     worker = null
@@ -221,16 +281,29 @@ async function removeHdVoice() {
   showToast('HD Voice removed.', 'info')
 }
 
+function prewarm() {
+  if (!supported || !downloaded.value || !enabled.value || prewarmStarted)
+    return
+  prewarmStarted = true
+  ensureWorker().postMessage({ type: 'init' })
+}
+
 async function synthesizeSentence(text: string): Promise<ArrayBuffer | null> {
   if (!supported || !downloaded.value || !enabled.value)
     return null
+  const cacheKey = `${HD_VOICE_ID}:${text}`
+  const cached = audioCache.get(cacheKey)
+  if (cached)
+    return cached
   try {
     const w = ensureWorker()
     const id = ++requestId
-    return await new Promise<ArrayBuffer>((resolve, reject) => {
+    const buffer = await new Promise<ArrayBuffer>((resolve, reject) => {
       pendingAudio.set(id, { resolve, reject })
       w.postMessage({ type: 'synthesize', id, text, voice: HD_VOICE_ID })
     })
+    cacheAudio(cacheKey, buffer)
+    return buffer
   }
   catch {
     return null
@@ -255,6 +328,7 @@ export function useHdVoice() {
     verifyCachePresence,
     setHdVoiceEnabled,
     removeHdVoice,
+    prewarm,
     synthesizeSentence,
   }
 }

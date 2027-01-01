@@ -45,6 +45,29 @@
   animation-delay: 0.4s;
 }
 
+/* ── Inline button/status spinner ── */
+.app-spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex: none;
+  border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-right-color: currentColor;
+  border-radius: var(--radius-full);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-spinner {
+    animation: app-spin 0.7s linear infinite;
+  }
+}
+
+@keyframes app-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
 @keyframes loader-bounce {
   0%,
   80%,

@@ -160,13 +160,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .search-spinner {
-    animation: search-spin 0.7s linear infinite;
-  }
-}
-
-@keyframes search-spin {
-  to {
-    transform: rotate(1turn);
+    animation: app-spin 0.7s linear infinite;
   }
 }
 

@@ -219,7 +219,7 @@ async function spreadTheWord() {
               title="Share today’s bird"
               @click="spreadTheWord"
             >
-              <span v-if="spreading" i-ph-hourglass-simple aria-hidden="true" />
+              <span v-if="spreading" class="app-spinner" aria-hidden="true" />
               <span v-else i-ph-export-bold aria-hidden="true" />
             </button>
           </div>
@@ -298,7 +298,7 @@ async function spreadTheWord() {
               :disabled="clearing || !cacheSize"
               @click="clearCache"
             >
-              <span v-if="clearing" i-ph-hourglass-simple aria-hidden="true" />
+              <span v-if="clearing" class="app-spinner" aria-hidden="true" />
               <span v-else i-ph-trash-bold aria-hidden="true" />
             </button>
           </div>
@@ -343,7 +343,7 @@ async function spreadTheWord() {
                 :disabled="hdVoice.status.value === 'downloading'"
                 @click="hdVoice.downloadHdVoice"
               >
-                <span v-if="hdVoice.status.value === 'downloading'" i-ph-hourglass-simple aria-hidden="true" />
+                <span v-if="hdVoice.status.value === 'downloading'" class="app-spinner" aria-hidden="true" />
                 <span v-else i-ph-download-simple-bold aria-hidden="true" />
               </button>
               <template v-else>

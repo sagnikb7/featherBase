@@ -84,6 +84,15 @@ describe('sentence chunking for Kokoro playback', () => {
     expect(splitIntoSentences('   ')).toEqual([])
     expect(splitIntoSentences('Small green bee-eater')).toEqual(['Small green bee-eater'])
   })
+
+  it('splits very long single-sentence descriptions at clause punctuation for faster first playback', () => {
+    const longSentence = 'Large glossy green waterbird with a long decurved bill, chestnut-headed plumage in breeding season, dark bronze wings, and long reddish legs.'
+    const chunks = splitIntoSentences(longSentence)
+    expect(chunks.length).toBeGreaterThan(1)
+    expect(chunks.every(chunk => chunk.length <= 110)).toBe(true)
+    expect(chunks.join(' ').replace(/,\s*/g, ' ').replace(/\s+/g, ' '))
+      .toBe(longSentence.replace(/,\s*/g, ' ').replace(/\s+/g, ' '))
+  })
 })
 
 describe('hd voice cache removal', () => {

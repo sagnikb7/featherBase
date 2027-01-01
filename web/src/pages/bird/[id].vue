@@ -162,6 +162,7 @@ async function fillMissingNeighbors(bird: Bird) {
 const {
   isSupported: speechSupported,
   isSpeaking,
+  isPreparing: isPreparingSpeech,
   activeVoiceName,
   speak: speakText,
   stop: stopSpeech,
@@ -377,7 +378,7 @@ void getBirdData(routeBirdId.value)
             :disabled="previousUnavailable || changingSpecies"
             @click="changeSpecies(-1)"
           >
-            <span v-if="navigationStatus[-1] === 'loading'" i-ph-hourglass-simple aria-hidden="true" />
+            <span v-if="navigationStatus[-1] === 'loading'" class="app-spinner" aria-hidden="true" />
             <span v-else i-ph-caret-left aria-hidden="true" />
             <span v-if="previousSerial" aria-hidden="true">{{ formatSerial(previousSerial) }}</span>
           </button>
@@ -403,7 +404,7 @@ void getBirdData(routeBirdId.value)
             @click="changeSpecies(1)"
           >
             <span v-if="nextSerial" aria-hidden="true">{{ formatSerial(nextSerial) }}</span>
-            <span v-if="navigationStatus[1] === 'loading'" i-ph-hourglass-simple aria-hidden="true" />
+            <span v-if="navigationStatus[1] === 'loading'" class="app-spinner" aria-hidden="true" />
             <span v-else i-ph-caret-right aria-hidden="true" />
           </button>
           <div v-if="!isPhone && imageTags.length" class="image-tags image-tags--toolbar">
@@ -437,7 +438,7 @@ void getBirdData(routeBirdId.value)
             @click="share"
           >
             <span v-if="isPhone" class="bird-share-cta-serial" aria-hidden="true">{{ formatSerial(currentBird.serialNumber) }}</span>
-            <span v-if="sharing" i-ph-hourglass-simple class="bird-share-cta-icon" aria-hidden="true" />
+            <span v-if="sharing" class="app-spinner bird-share-cta-icon" aria-hidden="true" />
             <span v-else i-ph-export-bold class="bird-share-cta-icon" aria-hidden="true" />
           </button>
         </div>
@@ -530,16 +531,23 @@ void getBirdData(routeBirdId.value)
               class="detail-callout-listen"
               :class="{ 'detail-callout-listen--active': isSpeaking }"
               :aria-pressed="isSpeaking"
-              :aria-label="isSpeaking ? 'Stop reading identification' : `Listen to identification${activeVoiceName ? ` (${activeVoiceName})` : ''}`"
+              :aria-busy="isPreparingSpeech"
+              :aria-label="isPreparingSpeech ? 'Preparing audio, tap to cancel' : isSpeaking ? 'Stop reading identification' : `Listen to identification${activeVoiceName ? ` (${activeVoiceName})` : ''}`"
               :title="activeVoiceName ? `Voice: ${activeVoiceName}` : 'Read aloud'"
               @click="toggleSpeech"
             >
               <span
+                v-if="isPreparingSpeech"
+                class="app-spinner detail-callout-listen-icon"
+                aria-hidden="true"
+              />
+              <span
+                v-else
                 :class="isSpeaking ? 'i-ph-stop-circle' : 'i-ph-speaker-high'"
                 class="detail-callout-listen-icon"
                 aria-hidden="true"
               />
-              <span>{{ isSpeaking ? 'Stop' : 'Listen' }}</span>
+              <span>{{ isPreparingSpeech ? 'Preparing…' : isSpeaking ? 'Stop' : 'Listen' }}</span>
             </button>
           </div>
         </div>
@@ -551,7 +559,8 @@ void getBirdData(routeBirdId.value)
             aria-label="Previous bird"
             @click="changeSpecies(-1)"
           >
-            <div i-ph-caret-left />
+            <span v-if="navigationStatus[-1] === 'loading'" class="app-spinner" aria-hidden="true" />
+            <div v-else i-ph-caret-left />
             <span>Prev</span>
           </button>
           <button
@@ -561,7 +570,8 @@ void getBirdData(routeBirdId.value)
             @click="changeSpecies(1)"
           >
             <span>Next</span>
-            <div i-ph-caret-right />
+            <span v-if="navigationStatus[1] === 'loading'" class="app-spinner" aria-hidden="true" />
+            <div v-else i-ph-caret-right />
           </button>
         </div>
         <p v-if="!isPhone && galleryNotice" role="status">

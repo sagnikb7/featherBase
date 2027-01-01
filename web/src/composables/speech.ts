@@ -91,6 +91,7 @@ export function useSpeech() {
   const isBrowserSupported = typeof window !== 'undefined' && 'speechSynthesis' in window
   const isSupported = isBrowserSupported || hdVoice.supported
   const isSpeaking = ref(false)
+  const isPreparing = ref(false)
   const activeVoiceName = ref<string | null>(null)
   const isOnline = ref(typeof navigator !== 'undefined' ? navigator.onLine : true)
   const voices = shallowRef<SpeechSynthesisVoice[]>([])
@@ -98,6 +99,7 @@ export function useSpeech() {
   let currentAudio: HTMLAudioElement | null = null
   let currentObjectUrl: string | null = null
   let playbackRunId = 0
+  let prewarmTimer: number | null = null
 
   function refreshVoices() {
     if (!isBrowserSupported)
@@ -128,6 +130,7 @@ export function useSpeech() {
     if (isBrowserSupported)
       window.speechSynthesis.cancel()
     isSpeaking.value = false
+    isPreparing.value = false
     activeVoiceName.value = null
     if (fromUser && wasSpeaking)
       hdVoice.maybeOpenPrompt()
@@ -177,17 +180,22 @@ export function useSpeech() {
       return false
 
     isSpeaking.value = true
+    isPreparing.value = true
     activeVoiceName.value = HD_VOICE_LABEL
 
-    // Pre-synthesize the next sentence while the current one plays.
+    // Pre-synthesize the next chunk while the current one plays.
     let nextBufferPromise = hdVoice.synthesizeSentence(sentences[0])
 
     for (let i = 0; i < sentences.length; i += 1) {
       const buffer = await nextBufferPromise
       if (runId !== playbackRunId)
         return true
-      if (!buffer)
+      if (!buffer) {
+        isPreparing.value = false
         return false
+      }
+
+      isPreparing.value = false
 
       if (i + 1 < sentences.length)
         nextBufferPromise = hdVoice.synthesizeSentence(sentences[i + 1])
@@ -211,6 +219,7 @@ export function useSpeech() {
 
     releaseAudio()
     isSpeaking.value = false
+    isPreparing.value = false
     return true
   }
 
@@ -241,9 +250,19 @@ export function useSpeech() {
     }
     window.addEventListener('online', handleConnectivity)
     window.addEventListener('offline', handleConnectivity)
+    if (hdVoice.downloaded.value && hdVoice.enabled.value) {
+      prewarmTimer = window.setTimeout(() => {
+        prewarmTimer = null
+        hdVoice.prewarm()
+      }, 400)
+    }
   })
 
   onUnmounted(() => {
+    if (prewarmTimer !== null) {
+      window.clearTimeout(prewarmTimer)
+      prewarmTimer = null
+    }
     stop()
     if (isBrowserSupported)
       window.speechSynthesis.removeEventListener('voiceschanged', refreshVoices)
@@ -254,6 +273,7 @@ export function useSpeech() {
   return {
     isSupported,
     isSpeaking,
+    isPreparing,
     activeVoiceName,
     speak,
     stop,
