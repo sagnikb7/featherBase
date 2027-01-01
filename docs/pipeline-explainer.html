@@ -1181,6 +1181,28 @@
         >
           Serial drift &amp; schema guards
         </button>
+        <button
+          type="button"
+          role="tab"
+          id="tabbtn-wiki"
+          aria-controls="panel-wiki"
+          aria-selected="false"
+          class="tab-btn"
+          onclick="activateTab('wiki')"
+        >
+          Wiki archive explorer
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tabbtn-taxonomy"
+          aria-controls="panel-taxonomy"
+          aria-selected="false"
+          class="tab-btn"
+          onclick="activateTab('taxonomy')"
+        >
+          Taxonomy &amp; insights
+        </button>
       </div>
     </div>
   </header>
@@ -1800,6 +1822,118 @@
         </article>
       </div>
     </section>
+
+    <style>
+      .explorer-layout { display: grid; grid-template-columns: minmax(250px, 320px) minmax(0, 1fr); gap: 16px; align-items: start; }
+      @media (max-width: 860px) { .explorer-layout { grid-template-columns: 1fr; } }
+      .explorer-sidebar { display: flex; flex-direction: column; gap: 10px; max-height: 72vh; }
+      .explorer-input { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-size: 0.9rem; }
+      .explorer-list { overflow-y: auto; display: flex; flex-direction: column; gap: 4px; max-height: 60vh; padding-right: 4px; }
+      .explorer-item { width: 100%; text-align: left; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ink); padding: 7px 10px; cursor: pointer; font: inherit; font-size: 0.85rem; display: flex; justify-content: space-between; gap: 8px; }
+      .explorer-item:hover { background: var(--surface-alt, rgba(127,127,127,0.08)); }
+      .explorer-item.is-selected { border-color: var(--accent, #2e6f40); background: color-mix(in srgb, var(--accent, #2e6f40) 12%, transparent); font-weight: 600; }
+      .explorer-viewer { min-height: 360px; max-height: 72vh; overflow-y: auto; }
+      .md-body { line-height: 1.65; font-size: 0.94rem; }
+      .md-body h1, .md-body h2, .md-body h3, .md-body h4 { margin: 1.1em 0 0.45em; line-height: 1.3; }
+      .md-body h1 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+      .md-body h2 { font-size: 1.12rem; }
+      .md-body p { margin: 0.55em 0; }
+      .md-body ul { margin: 0.5em 0 0.5em 1.25em; }
+      .md-body blockquote { border-left: 3px solid var(--border); padding-left: 12px; color: var(--ink-muted); margin: 0.7em 0; }
+      .md-body code { padding: 1px 5px; border-radius: 4px; background: rgba(127,127,127,0.14); font-size: 0.86em; }
+      .md-body table { width: 100%; border-collapse: collapse; margin: 0.7em 0; font-size: 0.88rem; }
+      .md-body th, .md-body td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+      .tax-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+      .tax-kpi { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: var(--surface); }
+      .tax-kpi-num { font-size: 1.45rem; font-weight: 700; line-height: 1.15; }
+      .tax-kpi-label { font-size: 0.78rem; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
+      .insights-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+      .color-bar-row { display: grid; grid-template-columns: 18px 115px minmax(0, 1fr) 42px; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px; cursor: pointer; font-size: 0.84rem; border: 1px solid transparent; background: transparent; color: var(--ink); width: 100%; text-align: left; }
+      .color-bar-row:hover { background: rgba(127,127,127,0.08); }
+      .color-bar-row.is-active { border-color: var(--accent, #2e6f40); background: color-mix(in srgb, var(--accent, #2e6f40) 12%, transparent); }
+      .swatch-dot-sm { width: 14px; height: 14px; border-radius: 999px; border: 1px solid rgba(127,127,127,0.45); display: inline-block; }
+      .bar-track { height: 8px; border-radius: 999px; background: rgba(127,127,127,0.16); overflow: hidden; }
+      .bar-fill { height: 100%; border-radius: 999px; }
+      .tax-tree details { margin-left: 14px; border-left: 1px solid var(--border); padding-left: 10px; }
+      .tax-tree > details { margin-left: 0; border-left: none; padding-left: 0; margin-bottom: 6px; }
+      .tax-tree summary { cursor: pointer; padding: 4px 6px; border-radius: 6px; font-size: 0.9rem; list-style: none; }
+      .tax-tree summary:hover { background: rgba(127,127,127,0.08); }
+      .tax-species-list { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0 8px 18px; }
+      .tax-species-chip { border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; font-size: 0.78rem; background: var(--surface); color: var(--ink); cursor: pointer; }
+      .tax-species-chip:hover { border-color: var(--accent, #2e6f40); }
+      .health-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); font-size: 0.8rem; margin: 3px 4px 3px 0; }
+      .health-warn { border-color: #d97706; color: #b45309; background: rgba(217,119,6,0.08); }
+    </style>
+
+    <!-- ========================================================= -->
+    <!-- PANEL 6: WIKI ARCHIVE MARKDOWN EXPLORER                   -->
+    <!-- ========================================================= -->
+    <section id="panel-wiki" role="tabpanel" aria-labelledby="tabbtn-wiki" class="tab-panel stack-lg">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <h2 style="margin:0;">Wiki Archive Markdown Explorer</h2>
+          <span id="wiki-explorer-count" style="font-size:0.84rem;color:var(--ink-muted);">Open this tab to load archived Wikipedia Markdown files.</span>
+        </div>
+        <div class="explorer-layout">
+          <div class="explorer-sidebar">
+            <input id="wiki-search-input" class="explorer-input" type="search" placeholder="Filter by serial or species (e.g. 636, pitta)…" oninput="filterWikiExplorer()" />
+            <div id="wiki-file-list" class="explorer-list"></div>
+          </div>
+          <div class="explorer-viewer card" style="padding:16px 20px;">
+            <div id="wiki-viewer-meta" style="font-size:0.8rem;color:var(--ink-muted);margin-bottom:10px;">Select any file on the left to read the parsed Markdown.</div>
+            <div id="wiki-viewer-body" class="md-body"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PANEL 7: TAXONOMY TREE & CATALOG INSIGHTS                 -->
+    <!-- ========================================================= -->
+    <section id="panel-taxonomy" role="tabpanel" aria-labelledby="tabbtn-taxonomy" class="tab-panel stack-lg">
+      <div id="tax-kpi-row" class="tax-kpi-row"></div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+          <h2 style="margin:0;">Data Health Flags</h2>
+          <span id="tax-snapshot-note" style="font-size:0.82rem;color:var(--ink-muted);"></span>
+        </div>
+        <div id="tax-health-flags" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="insights-grid">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;">
+            <h3 style="margin:0;">Plumage Color Distribution</h3>
+            <button id="color-filter-clear" type="button" class="copy-btn" style="display:none;" onclick="setColorFilter(null)">Clear filter</button>
+          </div>
+          <p style="font-size:0.8rem;color:var(--ink-muted);margin:0 0 8px;">Click any color to filter the taxonomy tree below. Recompute once all ~1,394 species arrive.</p>
+          <div id="tax-color-chart"></div>
+        </div>
+        <div class="stack-md" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card">
+            <h3 style="margin:0 0 8px;">Conservation Status (IUCN)</h3>
+            <div id="tax-iucn-chart"></div>
+          </div>
+          <div class="card">
+            <h3 style="margin:0 0 8px;">Seasonality in India</h3>
+            <div id="tax-seasonality-chart"></div>
+          </div>
+          <div class="card">
+            <h3 style="margin:0 0 8px;">Size Buckets</h3>
+            <div id="tax-size-chart"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <h2 style="margin:0;">Taxonomy Tree <span style="font-weight:400;font-size:0.9rem;color:var(--ink-muted);">Order → Family → Common Group → Species</span></h2>
+          <input id="tax-search-input" class="explorer-input" style="max-width:290px;" type="search" placeholder="Search order, family, group, or bird…" oninput="renderTaxonomyTree()" />
+        </div>
+        <div id="tax-tree-container" class="tax-tree"></div>
+      </div>
+    </section>
   </main>
 
   <noscript>
@@ -1836,7 +1970,7 @@
     })();
 
     // ── Accessible Tabs with Arrow Key Navigation ──
-    const TAB_IDS = ['progress', 'flow', 'scripts', 'cost', 'guards'];
+    const TAB_IDS = ['progress', 'flow', 'scripts', 'cost', 'guards', 'wiki', 'taxonomy'];
     function activateTab(id, moveFocus) {
       TAB_IDS.forEach((t) => {
         const btn = document.getElementById('tabbtn-' + t);
@@ -1851,6 +1985,8 @@
           panel.classList.toggle('is-active', active);
         }
       });
+      if (id === 'wiki') ensureWikiExplorerLoaded();
+      if (id === 'taxonomy') ensureTaxonomyLoaded();
     }
 
     document.querySelector('[role="tablist"]').addEventListener('keydown', (e) => {
@@ -2668,6 +2804,255 @@
     filterScriptCatalog('all');
     updateCostSim();
     renderRunCostTable();
+
+    // ── Localhost-Only Wiki Explorer & Taxonomy Tree ──
+    const PLUMAGE_HEX_MAP = {
+      black: '#1f2328', white: '#f8f9fa', brown: '#7a5230', grey: '#8a929a',
+      yellow: '#e6c229', buff: '#d9b98c', rufous: '#b55239', green: '#3f7d4c',
+      red: '#c0392b', orange: '#d97724', chestnut: '#8c3b2b', blue: '#2f6ea5',
+      pink: '#d98ca3', olive: '#6b7540', crimson: '#9e1b32', slate: '#52606d',
+      cinnamon: '#b86f42', purple: '#6b4c8c', maroon: '#641e2e', bronze: '#8c6d3b',
+      'blue-grey': '#6e8394', violet: '#7a4ca6', copper: '#b86b3a', cream: '#f3e9d2',
+      tawny: '#c48a47', 'rufous-chestnut': '#9d432e', 'olive-brown': '#6e603d',
+      'light brown': '#a67c52', lilac: '#b399c7'
+    };
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function renderInlineMd(raw) {
+      return escapeHtml(raw)
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    }
+
+    function parseSimpleMarkdown(md) {
+      const lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
+      const out = [];
+      let inList = false;
+      for (let i = 0; i < lines.length; i += 1) {
+        const line = lines[i];
+        const trimmed = line.trim();
+        if (!trimmed) {
+          if (inList) { out.push('</ul>'); inList = false; }
+          continue;
+        }
+        if (/^---+$/.test(trimmed)) {
+          if (inList) { out.push('</ul>'); inList = false; }
+          out.push('<hr>');
+          continue;
+        }
+        const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+        if (hMatch) {
+          if (inList) { out.push('</ul>'); inList = false; }
+          const lvl = hMatch[1].length;
+          out.push('<h' + lvl + '>' + renderInlineMd(hMatch[2]) + '</h' + lvl + '>');
+          continue;
+        }
+        const ulMatch = trimmed.match(/^[-*]\s+(.+)$/);
+        if (ulMatch) {
+          if (!inList) { out.push('<ul>'); inList = true; }
+          out.push('<li>' + renderInlineMd(ulMatch[1]) + '</li>');
+          continue;
+        }
+        if (inList) { out.push('</ul>'); inList = false; }
+        if (trimmed.startsWith('>')) {
+          out.push('<blockquote>' + renderInlineMd(trimmed.replace(/^>\s?/, '')) + '</blockquote>');
+          continue;
+        }
+        if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
+          const cells = trimmed.slice(1, -1).split('|').map((c) => c.trim());
+          if (cells.every((c) => /^[-:]+$/.test(c))) continue;
+          out.push('<p style="font-family:var(--font-mono,monospace);font-size:0.84em;">' + cells.map(renderInlineMd).join(' · ') + '</p>');
+          continue;
+        }
+        out.push('<p>' + renderInlineMd(trimmed) + '</p>');
+      }
+      if (inList) out.push('</ul>');
+      return out.join('\n');
+    }
+
+    let wikiFilesCache = null;
+    let selectedWikiFile = null;
+    async function ensureWikiExplorerLoaded() {
+      if (wikiFilesCache !== null) return;
+      const countEl = document.getElementById('wiki-explorer-count');
+      countEl.textContent = 'Loading archived Markdown files…';
+      try {
+        const res = await fetch('/pipeline/api/wiki-archive');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        wikiFilesCache = data.files || [];
+        countEl.textContent = wikiFilesCache.length + ' archived Wikipedia Markdown files';
+        filterWikiExplorer();
+        if (wikiFilesCache.length && !selectedWikiFile) openWikiFile(wikiFilesCache[0].filename);
+      } catch (err) {
+        countEl.textContent = 'Could not load wiki archive (' + err.message + '). Serve via Express /pipeline on localhost.';
+      }
+    }
+
+    function filterWikiExplorer() {
+      if (!wikiFilesCache) return;
+      const q = (document.getElementById('wiki-search-input').value || '').trim().toLowerCase();
+      const filtered = wikiFilesCache.filter((f) => !q || f.filename.toLowerCase().includes(q));
+      document.getElementById('wiki-file-list').innerHTML = filtered.map((f) => {
+        const cls = f.filename === selectedWikiFile ? ' is-selected' : '';
+        const kb = (f.bytes / 1024).toFixed(1) + ' KB';
+        return '<button type="button" class="explorer-item' + cls + '" onclick="openWikiFile(\'' + escapeHtml(f.filename) + '\')">' +
+          '<span>' + escapeHtml(f.serial ? '#' + f.serial + ' ' + f.slug.replace(/_/g, ' ') : f.filename) + '</span>' +
+          '<span style="color:var(--ink-muted);font-size:0.78rem;white-space:nowrap;">' + kb + '</span>' +
+        '</button>';
+      }).join('') || '<div style="color:var(--ink-muted);font-size:0.85rem;padding:8px;">No matching files.</div>';
+    }
+
+    async function openWikiFile(filename) {
+      selectedWikiFile = filename;
+      filterWikiExplorer();
+      const metaEl = document.getElementById('wiki-viewer-meta');
+      const bodyEl = document.getElementById('wiki-viewer-body');
+      metaEl.textContent = 'Loading DataCollector/wiki_archive/' + filename + '…';
+      bodyEl.innerHTML = '';
+      try {
+        const res = await fetch('/pipeline/api/wiki-archive/' + encodeURIComponent(filename));
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        metaEl.textContent = 'DataCollector/wiki_archive/' + filename + ' · ' + (text.length / 1024).toFixed(1) + ' KB';
+        bodyEl.innerHTML = parseSimpleMarkdown(text);
+      } catch (err) {
+        metaEl.textContent = 'Failed to load ' + filename + ' (' + err.message + ')';
+      }
+    }
+
+    function jumpToWikiFile(filename) {
+      activateTab('wiki', false);
+      ensureWikiExplorerLoaded().then(() => openWikiFile(filename));
+    }
+
+    let catalogSummaryCache = null;
+    let activeColorFilter = null;
+    async function ensureTaxonomyLoaded() {
+      if (catalogSummaryCache !== null) return;
+      document.getElementById('tax-tree-container').innerHTML = '<p style="color:var(--ink-muted);">Loading catalog summary from local dump…</p>';
+      try {
+        const res = await fetch('/pipeline/api/catalog-summary');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        catalogSummaryCache = await res.json();
+        renderTaxonomyInsights();
+        renderTaxonomyTree();
+      } catch (err) {
+        document.getElementById('tax-tree-container').innerHTML = '<p style="color:var(--ink-muted);">Could not load /pipeline/api/catalog-summary (' + escapeHtml(err.message) + '). Run pnpm db:sync-local and serve via localhost Express.</p>';
+      }
+    }
+
+    function renderMiniBars(containerId, items, total, fillColor) {
+      const max = items.reduce((m, x) => Math.max(m, x.count), 1);
+      document.getElementById(containerId).innerHTML = items.map((item) => {
+        const pct = Math.round((item.count / max) * 100);
+        return '<div style="display:grid;grid-template-columns:minmax(90px,130px) minmax(0,1fr) 40px;align-items:center;gap:8px;padding:3px 0;font-size:0.82rem;">' +
+          '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(item.label) + '</span>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + fillColor + ';"></div></div>' +
+          '<span style="text-align:right;color:var(--ink-muted);">' + item.count + '</span>' +
+        '</div>';
+      }).join('');
+    }
+
+    function setColorFilter(color) {
+      activeColorFilter = activeColorFilter === color ? null : color;
+      document.getElementById('color-filter-clear').style.display = activeColorFilter ? 'inline-flex' : 'none';
+      renderTaxonomyInsights();
+      renderTaxonomyTree();
+    }
+
+    function renderTaxonomyInsights() {
+      const d = catalogSummaryCache;
+      if (!d) return;
+      document.getElementById('tax-snapshot-note').textContent = 'Snapshot: ' + d.snapshotCount + ' species (recompute after #651–1394)';
+      document.getElementById('tax-kpi-row').innerHTML = [
+        ['Species', d.counts.species],
+        ['Orders', d.counts.orders],
+        ['Families', d.counts.families],
+        ['Common Groups', d.counts.commonGroups],
+        ['Plumage Colors', d.counts.colors],
+        ['Wiki Archives', d.counts.wikiArchived]
+      ].map(([label, val]) => '<div class="tax-kpi"><div class="tax-kpi-num">' + val + '</div><div class="tax-kpi-label">' + label + '</div></div>').join('');
+
+      const flagHtml = [];
+      (d.healthFlags.similarOrders || []).forEach((pair) => {
+        flagHtml.push('<span class="health-pill health-warn">Order spelling split: <strong>' + escapeHtml(pair.orders[0]) + '</strong> (' + pair.counts[0] + ') vs <strong>' + escapeHtml(pair.orders[1]) + '</strong> (' + pair.counts[1] + ')</span>');
+      });
+      if ((d.healthFlags.rareColors || []).length) {
+        flagHtml.push('<span class="health-pill">Rare colors (&le;2 spp): ' + d.healthFlags.rareColors.map((c) => escapeHtml(c.color) + ' (' + c.count + ')').join(', ') + '</span>');
+      }
+      if ((d.healthFlags.missingWiki || []).length) {
+        flagHtml.push('<span class="health-pill health-warn">Missing wiki archives: ' + d.healthFlags.missingWiki.length + '</span>');
+      } else {
+        flagHtml.push('<span class="health-pill">Wiki archive coverage: 100%</span>');
+      }
+      document.getElementById('tax-health-flags').innerHTML = flagHtml.join('');
+
+      const maxColor = d.colors.reduce((m, c) => Math.max(m, c.count), 1);
+      document.getElementById('tax-color-chart').innerHTML = d.colors.map((c) => {
+        const hex = PLUMAGE_HEX_MAP[c.color] || '#9aa1a8';
+        const pct = Math.round((c.count / maxColor) * 100);
+        const cls = activeColorFilter === c.color ? ' is-active' : '';
+        return '<button type="button" class="color-bar-row' + cls + '" onclick="setColorFilter(\'' + escapeHtml(c.color) + '\')">' +
+          '<span class="swatch-dot-sm" style="background:' + hex + ';"></span>' +
+          '<span>' + escapeHtml(c.color) + '</span>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + hex + ';"></div></div>' +
+          '<span style="text-align:right;color:var(--ink-muted);">' + c.count + '</span>' +
+        '</button>';
+      }).join('');
+
+      renderMiniBars('tax-iucn-chart', d.iucn, d.snapshotCount, 'var(--accent, #2e6f40)');
+      renderMiniBars('tax-seasonality-chart', d.seasonality.slice(0, 10), d.snapshotCount, '#3b82f6');
+      renderMiniBars('tax-size-chart', d.sizes, d.snapshotCount, '#8b5cf6');
+    }
+
+    function renderTaxonomyTree() {
+      const d = catalogSummaryCache;
+      if (!d) return;
+      const q = (document.getElementById('tax-search-input').value || '').trim().toLowerCase();
+      const blocks = [];
+      for (const order of d.taxonomyTree) {
+        const famBlocks = [];
+        let orderMatches = 0;
+        for (const fam of order.families) {
+          const grpBlocks = [];
+          let famMatches = 0;
+          for (const grp of fam.groups) {
+            const matchedSpecies = grp.species.filter((sp) => {
+              const colorOk = !activeColorFilter || sp.colors.includes(activeColorFilter);
+              if (!colorOk) return false;
+              if (!q) return true;
+              return order.name.toLowerCase().includes(q)
+                || fam.name.toLowerCase().includes(q)
+                || grp.name.toLowerCase().includes(q)
+                || sp.name.toLowerCase().includes(q)
+                || sp.scientificName.toLowerCase().includes(q)
+                || String(sp.serialNumber) === q;
+            });
+            if (!matchedSpecies.length) continue;
+            famMatches += matchedSpecies.length;
+            const chips = matchedSpecies.map((sp) => {
+              const click = sp.wikiFile ? ' onclick="jumpToWikiFile(\'' + escapeHtml(sp.wikiFile) + '\')" title="Open wiki archive"' : '';
+              return '<button type="button" class="tax-species-chip"' + click + '>#' + sp.serialNumber + ' ' + escapeHtml(sp.name) + '</button>';
+            }).join('');
+            grpBlocks.push('<details' + (q || activeColorFilter ? ' open' : '') + '><summary><strong>' + escapeHtml(grp.name) + '</strong> <span style="color:var(--ink-muted);">(' + matchedSpecies.length + ' spp)</span></summary><div class="tax-species-list">' + chips + '</div></details>');
+          }
+          if (!famMatches) continue;
+          orderMatches += famMatches;
+          famBlocks.push('<details' + (q || activeColorFilter ? ' open' : '') + '><summary><span>Family:</span> <strong>' + escapeHtml(fam.name) + '</strong> <span style="color:var(--ink-muted);">(' + famMatches + ' spp · ' + grpBlocks.length + ' grp)</span></summary>' + grpBlocks.join('') + '</details>');
+        }
+        if (!orderMatches) continue;
+        blocks.push('<details' + (q || activeColorFilter ? ' open' : '') + '><summary><strong>' + escapeHtml(order.name) + '</strong> <span style="color:var(--ink-muted);">(' + orderMatches + ' spp · ' + famBlocks.length + ' fam)</span></summary>' + famBlocks.join('') + '</details>');
+      }
+      document.getElementById('tax-tree-container').innerHTML = blocks.join('') || '<p style="color:var(--ink-muted);">No matching species for the current filter.</p>';
+    }
   </script>
 </body>
 </html>

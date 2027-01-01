@@ -11,6 +11,8 @@ import { birdLocationLinks, fetchBirdDetail, prepareAdjacentBird, resolveBirdNei
 import { birdImageUrl } from '~/composables/birdImageUrl'
 import { formatBirdSize, formatBirdWeight, formatBirdWingspan, formatSerial } from '~/composables/format'
 import { RARITY_TINT_PERCENT } from '~/composables/rarity'
+import { resolveDietItem } from '~/utils/dietIcons'
+import { getPlumageSwatches } from '~/utils/plumageColors'
 import { formatNarrationText, useSpeech } from '~/composables/speech'
 import { showToast } from '~/composables/toast'
 import type { PreparedBirdCard } from '~/composables/shareCard'
@@ -36,6 +38,8 @@ const changingSpecies = computed(() => navigationStatus[-1] === 'loading' || nav
 const galleryNotice = ref('')
 
 const currentBird = ref<Bird | undefined>()
+const plumageSwatches = computed(() => getPlumageSwatches(currentBird.value?.colors))
+const dietItems = computed(() => (currentBird.value?.diet ?? []).map(resolveDietItem))
 const isV3 = computed(() => isV3PipelineBird(currentBird.value))
 const displayedLocations = computed(() => isV3.value
   ? resolveV3Locations(currentBird.value?.bestSeenAt)
@@ -582,7 +586,24 @@ void getBirdData(routeBirdId.value)
       <div class="intro-meta" :class="{ 'intro-meta--v3': isV3 }">
         <div class="detail-meta-item" :class="{ 'intro-meta-plumage': isV3 }">
           <span class="detail-meta-label">{{ isV3 ? 'Plumage' : 'Colors' }}</span>
-          <span class="detail-meta-value">{{ Array.isArray(currentBird.colors) ? currentBird.colors.join(', ') : currentBird.colors }}</span>
+          <div
+            v-if="plumageSwatches.length"
+            class="plumage-swatch-list"
+            role="list"
+            :aria-label="`Plumage colors: ${plumageSwatches.map(s => s.label).join(', ')}`"
+          >
+            <span
+              v-for="swatch in plumageSwatches"
+              :key="swatch.name"
+              class="plumage-swatch-dot"
+              role="listitem"
+              tabindex="0"
+              :style="{ backgroundColor: swatch.hex }"
+              :title="swatch.label"
+              :aria-label="swatch.label"
+              :data-label="swatch.label"
+            />
+          </div>
         </div>
         <div :class="isV3 ? 'intro-meta-specs' : 'intro-meta-legacy-specs'">
           <div v-if="birdSize.label || birdSize.length" class="detail-meta-item">
@@ -607,13 +628,21 @@ void getBirdData(routeBirdId.value)
         </div>
       </div>
 
-      <div v-if="currentBird.diet?.length" class="bird-detail-panel bird-diet">
+      <div v-if="dietItems.length" class="bird-detail-panel bird-diet">
         <h2 class="panel-title">
           <span i-ph-grains class="panel-title-icon" aria-hidden="true" />
           <span>Diet</span>
         </h2>
         <div class="tag-row">
-          <span v-for="d in currentBird.diet" :key="d" class="detail-tag capitalize">{{ d }}</span>
+          <span
+            v-for="item in dietItems"
+            :key="item.normalized"
+            class="detail-tag detail-tag--diet capitalize"
+            :title="item.groupLabel"
+          >
+            <span :class="item.icon" class="diet-tag-icon" aria-hidden="true" />
+            <span>{{ item.label }}</span>
+          </span>
         </div>
       </div>
     </div>
