@@ -86,6 +86,7 @@ describe('sharing a prepared bird card', () => {
 })
 
 function mockCardCanvas() {
+  const gradient = { addColorStop: vi.fn() }
   const context = {
     scale: vi.fn(),
     save: vi.fn(),
@@ -93,6 +94,11 @@ function mockCardCanvas() {
     beginPath: vi.fn(),
     roundRect: vi.fn(),
     arc: vi.fn(),
+    moveTo: vi.fn(),
+    lineTo: vi.fn(),
+    clip: vi.fn(),
+    stroke: vi.fn(),
+    createLinearGradient: vi.fn(() => gradient),
     drawImage: vi.fn(),
     fill: vi.fn(),
     fillRect: vi.fn(),
@@ -107,8 +113,33 @@ function mockCardCanvas() {
   return context
 }
 
+function stubImages(width = 0, height = 0) {
+  vi.stubGlobal('Image', class {
+    naturalWidth = width
+    naturalHeight = height
+    private _src = ''
+    onload?: () => void
+    onerror?: () => void
+
+    get src() {
+      return this._src
+    }
+
+    set src(value: string) {
+      this._src = value
+      queueMicrotask(() => {
+        if (width > 0 && height > 0 && value !== '/featherbase-mark.png')
+          this.onload?.()
+        else
+          this.onerror?.()
+      })
+    }
+  })
+}
+
 it('prepares a caption, a direct species link, and a named image', async () => {
   mockCardCanvas()
+  stubImages()
   const bird = { name: 'Bar-headed Goose', scientificName: 'Anser indicus', serialNumber: 4 } as Bird
   const card = await prepareBirdCard(bird, '', true)
 
@@ -118,59 +149,62 @@ it('prepares a caption, a direct species link, and a named image', async () => {
   expect(card.files[0].type).toBe('image/png')
 })
 
-it('keeps long names above the footer and leaves detailed facts on the species page', async () => {
+it('keeps long names above the stats strip and includes concise field stats', async () => {
   const context = mockCardCanvas()
+  stubImages()
   const bird = {
     name: 'A deliberately long species name for checking two lines of card text',
     scientificName: 'Dendrocygna bicolor',
     serialNumber: 1,
     commonGroup: 'Ducks, Geese, and Waterfowl',
     iucnStatus: 'LC',
-    rarity: 2,
+    rarity: 4,
     habitat: ['Freshwater wetlands'],
     size: 'Large',
     lengthCm: 50,
+    wingspanCm: { min: 85, max: 95 },
     diet: ['Aquatic plants'],
     bestSeenAt: ['Kumarakom Bird Sanctuary', 'Vembanad Lake'],
   } as Bird
   const blob = await generateCard(bird, '', true)
   expect(blob.type).toBe('image/png')
   const labels = context.fillText.mock.calls.map(([label]) => label)
-  expect(labels).toEqual(expect.arrayContaining(['FeatherBase', '0001', 'Bird of the Day', 'No photo available', 'Dendrocygna bicolor']))
+  expect(labels).toEqual(expect.arrayContaining([
+    'FeatherBase',
+    '0001',
+    'BIRD OF THE DAY',
+    'No photo available',
+    'Dendrocygna bicolor',
+    'SIZE',
+    'WINGSPAN',
+    'IUCN',
+    'LC',
+  ]))
   expect(labels).toContain('featherbase.netlify.app/bird/1')
-  expect(labels).not.toContain('Habitat')
-  expect(labels).not.toContain('Diet')
-  const titleLines = context.fillText.mock.calls.filter(([, , y]) => y === 684 || y === 729)
+  const titleLines = context.fillText.mock.calls.filter(([, , y]) => y === 588 || y === 632)
   const scientificName = context.fillText.mock.calls.find(([text]) => text === bird.scientificName)!
   expect(titleLines).toHaveLength(2)
-  expect(scientificName[2]).toBeLessThan(812)
+  expect(scientificName[2]).toBeLessThan(696)
+  // Rare cards draw decorative corner ticks
+  expect(context.moveTo).toHaveBeenCalledTimes(4)
 })
 
 it.each([
   { width: 630, height: 900 },
   { width: 830, height: 400 },
-])('fits the entire photo for an image sized $width × $height', async ({ width, height }) => {
+])('fills the photo plate edge-to-edge without letterbox bars for $width × $height', async ({ width, height }) => {
   const context = mockCardCanvas()
-  vi.stubGlobal('Image', class {
-    naturalWidth = width
-    naturalHeight = height
-    src = ''
-    onload?: () => void
-
-    constructor() {
-      queueMicrotask(() => this.onload?.())
-    }
-  })
+  stubImages(width, height)
 
   const bird = { name: 'Red-breasted Goose', scientificName: 'Branta ruficollis', serialNumber: 3, commonGroup: 'Geese' } as Bird
   await generateCard(bird, '/fixture.jpg')
 
-  expect(context.drawImage).toHaveBeenCalledTimes(1)
-  const [, x, y, drawnWidth, drawnHeight] = context.drawImage.mock.calls[0]
-  expect(context.drawImage.mock.calls[0]).toHaveLength(5)
-  expect(drawnWidth / drawnHeight).toBeCloseTo(width / height)
-  expect(x).toBeGreaterThanOrEqual(28)
-  expect(y).toBeGreaterThanOrEqual(82)
-  expect(x + drawnWidth).toBeLessThanOrEqual(602)
-  expect(y + drawnHeight).toBeLessThanOrEqual(630)
+  const photoCall = context.drawImage.mock.calls.find(call => call.length === 9)
+  expect(photoCall).toBeTruthy()
+  const [, sx, sy, sw, sh, dx, dy, dw, dh] = photoCall!
+  expect(sx).toBeGreaterThanOrEqual(0)
+  expect(sy).toBeGreaterThanOrEqual(0)
+  expect(sx + sw).toBeLessThanOrEqual(width + 0.01)
+  expect(sy + sh).toBeLessThanOrEqual(height + 0.01)
+  expect([dx, dy, dw, dh]).toEqual([28, 98, 574, 432])
 })

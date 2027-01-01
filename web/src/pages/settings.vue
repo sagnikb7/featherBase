@@ -5,6 +5,7 @@ import { fetchDailyBird, fireUnlockConfetti, unlockMidnight, usePwaInstall } fro
 import { birdImageUrl } from '~/composables/birdImageUrl'
 import { useHdVoice } from '~/composables/hdVoice'
 import { setTheme, settings } from '~/composables/settings'
+import { showToast } from '~/composables/toast'
 import type { PreparedBirdCard } from '~/composables/shareCard'
 import { prepareBirdCard, sharePreparedBirdCard } from '~/composables/shareCard'
 
@@ -77,9 +78,11 @@ async function clearCache() {
     const keys = await birdCacheKeys()
     await Promise.all(keys.map(k => caches.delete(k)))
     await loadCacheSize()
+    showToast('Offline catalog cleared.', 'success')
   }
   catch {
     cacheClearFailed.value = true
+    showToast('Couldn’t clear offline data. Try again.', 'error')
   }
   finally {
     clearing.value = false
@@ -90,6 +93,7 @@ function confirmShare() {
   unlockMidnight()
   fireUnlockConfetti()
   spreadResult.value = 'success'
+  showToast('Midnight theme unlocked.', 'success')
 }
 
 function getPreparedDailyCard() {
@@ -311,9 +315,14 @@ async function spreadTheWord() {
               <p class="spread-desc">
                 A more natural voice for reading bird guides aloud. Works offline after a one-time download.
               </p>
-              <p v-if="hdVoice.status.value === 'downloading'" class="cache-size-label" role="status">
-                Downloading… {{ hdVoice.progress.value }}%
-              </p>
+              <template v-if="hdVoice.status.value === 'downloading'">
+                <p class="cache-size-label" role="status">
+                  Downloading… {{ hdVoice.progress.value }}%
+                </p>
+                <div class="hd-settings-progress" aria-hidden="true">
+                  <div class="hd-settings-progress-fill" :style="{ width: `${hdVoice.progress.value}%` }" />
+                </div>
+              </template>
               <p v-else-if="hdVoice.downloaded.value" class="cache-size-label">
                 {{ hdVoice.enabled.value ? 'Ready for offline use' : 'Downloaded · Off' }}
               </p>
@@ -321,7 +330,7 @@ async function spreadTheWord() {
                 {{ hdVoice.errorMessage.value }}
               </p>
               <p v-else class="cache-size-label">
-                ~86 MB one-time
+                ~95 MB one-time
               </p>
             </div>
             <div class="hd-voice-actions">

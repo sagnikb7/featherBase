@@ -1,4 +1,5 @@
 import { ref } from 'vue'
+import { showToast } from './toast'
 
 const STORAGE_KEYS = {
   listenCount: 'fb:hd-voice:listen-count',
@@ -14,6 +15,7 @@ export const HD_VOICE_PROMPT_THRESHOLD = 2
 export interface PromptEligibilityInput {
   listenCount: number
   downloaded: boolean
+  downloading: boolean
   dismissed: boolean
   online: boolean
   supported: boolean
@@ -22,11 +24,12 @@ export interface PromptEligibilityInput {
 export function shouldPromptHdVoice({
   listenCount,
   downloaded,
+  downloading,
   dismissed,
   online,
   supported,
 }: PromptEligibilityInput): boolean {
-  return supported && online && !downloaded && !dismissed && listenCount >= HD_VOICE_PROMPT_THRESHOLD
+  return supported && online && !downloaded && !downloading && !dismissed && listenCount >= HD_VOICE_PROMPT_THRESHOLD
 }
 
 /**
@@ -96,10 +99,12 @@ function ensureWorker(): Worker {
         errorMessage.value = null
         writeBool(STORAGE_KEYS.downloaded, true)
         writeBool(STORAGE_KEYS.enabled, true)
+        showToast('HD Voice is ready for offline use.', 'success')
       }
       else if (msg.type === 'error') {
         status.value = 'error'
         errorMessage.value = msg.error || 'Could not download HD Voice.'
+        showToast(errorMessage.value ?? 'Could not download HD Voice.', 'error')
       }
       else if (msg.type === 'audio') {
         const entry = pendingAudio.get(msg.id)
@@ -127,10 +132,13 @@ function recordListen() {
 }
 
 function maybeOpenPrompt() {
+  if (promptOpen.value)
+    return
   const online = typeof navigator === 'undefined' ? true : navigator.onLine
   if (shouldPromptHdVoice({
     listenCount: listenCount.value,
     downloaded: downloaded.value,
+    downloading: status.value === 'downloading',
     dismissed: dismissed.value,
     online,
     supported,
@@ -210,6 +218,7 @@ async function removeHdVoice() {
   errorMessage.value = null
   writeBool(STORAGE_KEYS.downloaded, false)
   writeBool(STORAGE_KEYS.enabled, false)
+  showToast('HD Voice removed.', 'info')
 }
 
 async function synthesizeSentence(text: string): Promise<ArrayBuffer | null> {

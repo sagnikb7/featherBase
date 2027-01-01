@@ -1,11 +1,12 @@
-import { describe, expect, it } from 'vitest'
-import { shouldPromptHdVoice, splitIntoSentences } from '../src/composables/hdVoice'
+import { describe, expect, it, vi } from 'vitest'
+import { HD_VOICE_RUNTIME_CACHE, shouldPromptHdVoice, splitIntoSentences, useHdVoice } from '../src/composables/hdVoice'
 
 describe('hd voice prompt eligibility', () => {
   it('opens after 2 listens when supported, online, not downloaded, and not dismissed', () => {
     expect(shouldPromptHdVoice({
       listenCount: 1,
       downloaded: false,
+      downloading: false,
       dismissed: false,
       online: true,
       supported: true,
@@ -14,16 +15,27 @@ describe('hd voice prompt eligibility', () => {
     expect(shouldPromptHdVoice({
       listenCount: 2,
       downloaded: false,
+      downloading: false,
       dismissed: false,
       online: true,
       supported: true,
     })).toBe(true)
   })
 
-  it('suppresses prompt when offline, dismissed, downloaded, or unsupported', () => {
+  it('suppresses prompt when downloading, offline, dismissed, downloaded, or unsupported', () => {
     expect(shouldPromptHdVoice({
       listenCount: 5,
       downloaded: false,
+      downloading: true,
+      dismissed: false,
+      online: true,
+      supported: true,
+    })).toBe(false)
+
+    expect(shouldPromptHdVoice({
+      listenCount: 5,
+      downloaded: false,
+      downloading: false,
       dismissed: false,
       online: false,
       supported: true,
@@ -32,6 +44,7 @@ describe('hd voice prompt eligibility', () => {
     expect(shouldPromptHdVoice({
       listenCount: 5,
       downloaded: false,
+      downloading: false,
       dismissed: true,
       online: true,
       supported: true,
@@ -40,6 +53,7 @@ describe('hd voice prompt eligibility', () => {
     expect(shouldPromptHdVoice({
       listenCount: 5,
       downloaded: true,
+      downloading: false,
       dismissed: false,
       online: true,
       supported: true,
@@ -48,6 +62,7 @@ describe('hd voice prompt eligibility', () => {
     expect(shouldPromptHdVoice({
       listenCount: 5,
       downloaded: false,
+      downloading: false,
       dismissed: false,
       online: true,
       supported: false,
@@ -68,5 +83,37 @@ describe('sentence chunking for Kokoro playback', () => {
   it('handles empty and single-sentence text safely', () => {
     expect(splitIntoSentences('   ')).toEqual([])
     expect(splitIntoSentences('Small green bee-eater')).toEqual(['Small green bee-eater'])
+  })
+})
+
+describe('hd voice cache removal', () => {
+  it('deletes only HD Voice and transformers caches while preserving app and API caches', async () => {
+    const deleted: string[] = []
+    const cacheNames = [
+      'featherbase-shell-0.6.0-abc',
+      'featherbase-api-v3',
+      HD_VOICE_RUNTIME_CACHE,
+      'transformers-cache',
+      'kokoro-custom',
+    ]
+    vi.stubGlobal('caches', {
+      keys: vi.fn().mockResolvedValue(cacheNames),
+      delete: vi.fn(async (key: string) => {
+        deleted.push(key)
+        return true
+      }),
+    })
+
+    const hdVoice = useHdVoice()
+    await hdVoice.removeHdVoice()
+
+    expect(deleted.sort()).toEqual([
+      HD_VOICE_RUNTIME_CACHE,
+      'kokoro-custom',
+      'transformers-cache',
+    ].sort())
+    expect(hdVoice.downloaded.value).toBe(false)
+    expect(hdVoice.enabled.value).toBe(false)
+    vi.unstubAllGlobals()
   })
 })

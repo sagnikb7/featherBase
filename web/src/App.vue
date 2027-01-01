@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppToast from '~/components/AppToast.vue'
 import SiteNav from '~/components/SiteNav.vue'
 import { useNetworkStatus } from '~/composables'
 import { usePwaUpdate } from '~/composables/pwaUpdate'
@@ -32,5 +33,6 @@ const { isOffline } = useNetworkStatus()
         </Transition>
       </RouterView>
     </div>
+    <AppToast />
   </main>
 </template>

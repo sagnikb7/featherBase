@@ -12,6 +12,7 @@ import { birdImageUrl } from '~/composables/birdImageUrl'
 import { formatBirdSize, formatBirdWeight, formatBirdWingspan, formatSerial } from '~/composables/format'
 import { RARITY_TINT_PERCENT } from '~/composables/rarity'
 import { formatNarrationText, useSpeech } from '~/composables/speech'
+import { showToast } from '~/composables/toast'
 import type { PreparedBirdCard } from '~/composables/shareCard'
 import { prepareBirdCard, sharePreparedBirdCard } from '~/composables/shareCard'
 import {
@@ -124,13 +125,17 @@ async function share() {
       return
 
     const result = await sharePreparedBirdCard(card)
-    if (result === 'ready')
+    if (result === 'ready') {
       shareNotice.value = 'Card ready. Tap Share again.'
-    else
+      showToast('Card ready. Tap Share again.', 'info')
+    }
+    else {
       shareFollowUp.value = { card, manual: result === 'manual' }
+    }
   }
   catch {
     shareNotice.value = 'Couldn’t prepare the card. Try again.'
+    showToast('Couldn’t prepare the card. Try again.', 'error')
   }
   finally {
     sharing.value = false

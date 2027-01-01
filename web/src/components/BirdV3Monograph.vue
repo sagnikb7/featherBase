@@ -143,7 +143,6 @@ onUnmounted(() => {
         >
           <span class="v3-ebird-label">{{ link.label }}</span>
           <span class="v3-ebird-meta">
-            <span v-if="link.code" class="v3-ebird-code">{{ link.code }}</span>
             <span i-ph-arrow-square-out class="group-pill-arrow" aria-hidden="true" />
           </span>
         </a>

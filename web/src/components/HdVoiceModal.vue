@@ -54,7 +54,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
         </p>
 
         <div class="hd-modal-meta">
-          <span class="hd-modal-chip">~86 MB one-time</span>
+          <span class="hd-modal-chip">~95 MB one-time</span>
           <span class="hd-modal-chip">Works offline</span>
           <span class="hd-modal-chip">Best on Wi-Fi</span>
         </div>

@@ -30,7 +30,8 @@
     color-mix(in srgb, var(--color-accent) 9%, transparent),
     transparent 65%
   );
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-divider) 65%, transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--color-divider) 65%, transparent);
 }
 
 .bird-detail-image .bird-img {
@@ -119,27 +120,6 @@
     justify-content: flex-start;
     flex-wrap: wrap;
     z-index: auto;
-  }
-
-  .bird-gallery-toolbar .image-tags--toolbar .image-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--color-bg-raised);
-    color: var(--color-text-muted);
-    border: 1px solid var(--color-divider);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-
-  .bird-gallery-toolbar .image-tags--toolbar .image-tag::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: var(--radius-full);
-    background: var(--color-accent);
-    opacity: 0.8;
-    flex: none;
   }
 }
 
@@ -589,8 +569,7 @@
 /* ── Bottom panels ── */
 .bird-detail-panel {
   padding: var(--space-6) var(--space-8);
-  background:
-    radial-gradient(
+  background: radial-gradient(
       circle at 0% 0%,
       color-mix(in srgb, var(--color-accent) 5%, transparent),
       transparent 55%
@@ -677,18 +656,30 @@
 
 .detail-tag.detail-tag--clickable:active {
   background: var(--color-accent-light);
-  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
+  border-color: color-mix(
+    in srgb,
+    var(--color-accent) 45%,
+    var(--color-border)
+  );
 }
 
 @media (hover: hover) {
   .detail-tag.detail-tag--clickable:hover {
     background: var(--color-accent-light);
-    border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
+    border-color: color-mix(
+      in srgb,
+      var(--color-accent) 45%,
+      var(--color-border)
+    );
   }
 }
 
 .bird-habitat .detail-tag:not(.detail-tag--clickable):not(.v3-historical-tag) {
-  background: color-mix(in srgb, var(--color-accent) 8%, var(--color-secondary));
+  background: color-mix(
+    in srgb,
+    var(--color-accent) 8%,
+    var(--color-secondary)
+  );
 }
 
 .location-chip {
@@ -1073,12 +1064,17 @@
       var(--color-accent-light)
     );
     border: 1px solid color-mix(in srgb, var(--color-accent) 16%, transparent);
-    box-shadow: 0 1px 2px color-mix(in srgb, var(--color-accent) 6%, transparent);
+    box-shadow: 0 1px 2px
+      color-mix(in srgb, var(--color-accent) 6%, transparent);
     align-self: start;
   }
 
   .bird-share-cta:active:not(:disabled) {
-    background: color-mix(in srgb, var(--color-accent) 18%, var(--color-bg-raised));
+    background: color-mix(
+      in srgb,
+      var(--color-accent) 18%,
+      var(--color-bg-raised)
+    );
     border-color: color-mix(in srgb, var(--color-accent) 30%, transparent);
   }
 
@@ -1089,7 +1085,8 @@
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.03em;
     padding-right: 8px;
-    border-right: 1px solid color-mix(in srgb, var(--color-accent) 16%, transparent);
+    border-right: 1px solid
+      color-mix(in srgb, var(--color-accent) 16%, transparent);
     line-height: 1;
   }
 
@@ -1546,12 +1543,6 @@
   align-items: center;
   gap: var(--space-2);
   flex: none;
-}
-
-.v3-ebird-code {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
 }
 
 .v3-provenance {

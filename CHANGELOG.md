@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.1
+
+- Redesigned species share cards with a theme-independent archival collector layout, FeatherBase mark and wordmark, bold serial pill, edge-to-edge 4:3 crop, 3-stat strip (`SIZE`, `WINGSPAN`/`WEIGHT`, `IUCN`/`GROUP`), and rarity-tiered borders with corner ticks. Fixed a canvas clipping race condition and image-load timeout fallback.
+- Added an accessible global toast notification system (`AppToast`) wired to Settings (offline catalog clear, Midnight theme unlock), share card states, and HD Voice lifecycle events.
+- Fixed HD Voice download progress tracking (tracks `.onnx` model bytes instead of latching at 99% on tiny metadata files), updated copy to `~95 MB one-time`, added an inline progress bar in Settings, suppressed the upgrade modal while a download is already in progress, and added unit tests for cache deletion.
+- Unified desktop and mobile image-tag pill styling, expanded the tablet/iPad bottom navigation bar to full viewport width, and removed the eBird code label from the eBird link button on species detail pages.
+- Added a live Playwright E2E verification suite (`web/e2e/verify.mjs`) covering search ranking, `colors[]`, `taxonomyCounts`, service worker headers, mobile Settings/HD Voice download, mobile/desktop layout, and real PNG share card generation.
+
 ## 0.6.0
 
 - Upgraded species `#401–500` (batches `41–50`) to `fb-pipeline-v3.0`, bringing verified catalog coverage to `510 / 1,394` species.

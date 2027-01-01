@@ -141,7 +141,6 @@ body {
   transform: translateX(-50%);
   z-index: 100;
   width: 100%;
-  max-width: 720px;
   height: calc(var(--bottom-tab-height) + env(safe-area-inset-bottom, 0px));
   padding-bottom: env(safe-area-inset-bottom, 0px);
   background: var(--color-bg);
