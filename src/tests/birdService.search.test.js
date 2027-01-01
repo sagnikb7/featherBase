@@ -5,7 +5,7 @@
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import birdModel from '#models/birdBasicModel.js';
-import { clearBirdCache, getAllBirds, getGroups } from '#services/birdService.js';
+import { clearBirdCache, getAllBirds, getGroups, getTaxonomyCounts } from '#services/birdService.js';
 
 const FIXTURE_BIRDS = [
   {
@@ -114,6 +114,14 @@ describe('getAllBirds — in-memory catalog caching', () => {
     assert.equal(getMock.mock.callCount(), 1, 'should only query Mongo once');
     assert.deepEqual(groups[0], { title: 'Eagles', count: 5 });
     assert.ok(groups.some((g) => g.title === 'Owls' && g.count === 2));
+
+    const counts = await getTaxonomyCounts({
+      order: 'Strigiformes',
+      family: 'Strigidae',
+      commonGroup: 'Owls',
+    });
+    assert.deepEqual(counts, { order: 2, family: 1, group: 2 });
+    assert.equal(getMock.mock.callCount(), 1, 'taxonomyCounts should reuse cached index');
   });
 });
 

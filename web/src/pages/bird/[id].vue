@@ -5,11 +5,13 @@ import { getRarity, groupColor, isBotd, useIucnStatus } from '~/composables'
 import BirdCardShareOptions from '~/components/BirdCardShareOptions.vue'
 import BirdImage from '~/components/BirdImage.vue'
 import BirdV3Monograph from '~/components/BirdV3Monograph.vue'
+import HdVoiceModal from '~/components/HdVoiceModal.vue'
 import SerialBadge from '~/components/SerialBadge.vue'
 import { birdLocationLinks, fetchBirdDetail, prepareAdjacentBird, resolveBirdNeighbors, takePreparedBird } from '~/composables/birdDetail'
 import { birdImageUrl } from '~/composables/birdImageUrl'
 import { formatBirdSize, formatBirdWeight, formatBirdWingspan, formatSerial } from '~/composables/format'
 import { RARITY_TINT_PERCENT } from '~/composables/rarity'
+import { formatNarrationText, useSpeech } from '~/composables/speech'
 import type { PreparedBirdCard } from '~/composables/shareCard'
 import { prepareBirdCard, sharePreparedBirdCard } from '~/composables/shareCard'
 import {
@@ -151,6 +153,52 @@ async function fillMissingNeighbors(bird: Bird) {
     // The species stays readable if the catalog is unavailable.
   }
 }
+
+const {
+  isSupported: speechSupported,
+  isSpeaking,
+  activeVoiceName,
+  speak: speakText,
+  stop: stopSpeech,
+} = useSpeech()
+
+function toggleSpeech() {
+  if (!currentBird.value?.identification)
+    return
+  if (isSpeaking.value) {
+    stopSpeech(true)
+    return
+  }
+  speakText(formatNarrationText(currentBird.value.name, currentBird.value.identification))
+}
+
+const calloutExpanded = ref(false)
+const calloutCanExpand = ref(false)
+const calloutEl = ref<HTMLElement | null>(null)
+
+function measureCalloutOverflow() {
+  if (!isPhone.value || !calloutEl.value) {
+    calloutCanExpand.value = false
+    return
+  }
+  if (calloutExpanded.value) {
+    calloutCanExpand.value = true
+    return
+  }
+  calloutCanExpand.value = calloutEl.value.scrollHeight > calloutEl.value.clientHeight + 2
+}
+
+watch([() => currentBird.value?.serialNumber, isPhone], async () => {
+  stopSpeech()
+  calloutExpanded.value = false
+  await nextTick()
+  measureCalloutOverflow()
+})
+
+onMounted(async () => {
+  await nextTick()
+  measureCalloutOverflow()
+})
 
 const imageTags = computed(() => {
   const tags = images.value[activeImage.value]?.tags ?? []
@@ -307,14 +355,14 @@ void getBirdData(routeBirdId.value)
             <span class="bird-no-photo-label">No photo</span>
           </div>
 
-          <div v-if="imageTags.length" class="image-tags">
+          <div v-if="isPhone && imageTags.length" class="image-tags">
             <span v-for="tag in imageTags" :key="tag" class="image-tag">
               {{ tag }}
             </span>
           </div>
         </div>
 
-        <div v-if="isPhone || images.length > 1" class="bird-gallery-toolbar">
+        <div v-if="isPhone || images.length > 1 || imageTags.length" class="bird-gallery-toolbar">
           <button
             v-if="isPhone"
             class="gallery-species-button gallery-species-button--previous"
@@ -353,6 +401,11 @@ void getBirdData(routeBirdId.value)
             <span v-if="navigationStatus[1] === 'loading'" i-ph-hourglass-simple aria-hidden="true" />
             <span v-else i-ph-caret-right aria-hidden="true" />
           </button>
+          <div v-if="!isPhone && imageTags.length" class="image-tags image-tags--toolbar">
+            <span v-for="tag in imageTags" :key="tag" class="image-tag">
+              {{ tag }}
+            </span>
+          </div>
           <p v-if="isPhone && galleryNotice" class="gallery-navigation-notice" role="status">
             {{ galleryNotice }}
           </p>
@@ -361,7 +414,7 @@ void getBirdData(routeBirdId.value)
 
       <div class="bird-detail-intro">
         <div class="bird-identity">
-          <SerialBadge class="bird-identity-serial" :serial="currentBird.serialNumber" />
+          <SerialBadge v-if="!isPhone" class="bird-identity-serial" :serial="currentBird.serialNumber" />
           <div class="bird-identity-names">
             <h1 class="bird-name">
               {{ currentBird.name }}
@@ -374,10 +427,11 @@ void getBirdData(routeBirdId.value)
             class="bird-share-cta"
             type="button"
             :disabled="sharing"
-            :aria-label="sharing ? 'Creating bird card' : 'Share bird card'"
+            :aria-label="sharing ? 'Creating bird card' : `Share bird card for ${formatSerial(currentBird.serialNumber)}`"
             title="Share bird card"
             @click="share"
           >
+            <span v-if="isPhone" class="bird-share-cta-serial" aria-hidden="true">{{ formatSerial(currentBird.serialNumber) }}</span>
             <span v-if="sharing" i-ph-hourglass-simple class="bird-share-cta-icon" aria-hidden="true" />
             <span v-else i-ph-export-bold class="bird-share-cta-icon" aria-hidden="true" />
           </button>
@@ -439,9 +493,51 @@ void getBirdData(routeBirdId.value)
           </span>
         </div>
 
-        <p class="detail-callout">
-          {{ currentBird.identification }}
-        </p>
+        <div v-if="currentBird.identification" class="detail-callout-wrap">
+          <p
+            ref="calloutEl"
+            class="detail-callout"
+            :class="{
+              'detail-callout--clamped': isPhone && !calloutExpanded,
+              'detail-callout--expandable': isPhone && calloutCanExpand,
+            }"
+          >
+            {{ currentBird.identification }}
+          </p>
+          <div v-if="(isPhone && calloutCanExpand) || speechSupported" class="detail-callout-actions">
+            <button
+              v-if="isPhone && calloutCanExpand"
+              type="button"
+              class="detail-callout-toggle"
+              :aria-expanded="calloutExpanded"
+              @click="calloutExpanded = !calloutExpanded"
+            >
+              <span>{{ calloutExpanded ? 'Show less' : 'Read more' }}</span>
+              <span
+                :class="calloutExpanded ? 'i-ph-caret-up' : 'i-ph-caret-down'"
+                class="detail-callout-toggle-icon"
+                aria-hidden="true"
+              />
+            </button>
+            <button
+              v-if="speechSupported"
+              type="button"
+              class="detail-callout-listen"
+              :class="{ 'detail-callout-listen--active': isSpeaking }"
+              :aria-pressed="isSpeaking"
+              :aria-label="isSpeaking ? 'Stop reading identification' : `Listen to identification${activeVoiceName ? ` (${activeVoiceName})` : ''}`"
+              :title="activeVoiceName ? `Voice: ${activeVoiceName}` : 'Read aloud'"
+              @click="toggleSpeech"
+            >
+              <span
+                :class="isSpeaking ? 'i-ph-stop-circle' : 'i-ph-speaker-high'"
+                class="detail-callout-listen-icon"
+                aria-hidden="true"
+              />
+              <span>{{ isSpeaking ? 'Stop' : 'Listen' }}</span>
+            </button>
+          </div>
+        </div>
 
         <div v-if="!isPhone" class="bird-nav-row">
           <button
@@ -471,7 +567,7 @@ void getBirdData(routeBirdId.value)
       <div class="intro-meta" :class="{ 'intro-meta--v3': isV3 }">
         <div class="detail-meta-item" :class="{ 'intro-meta-plumage': isV3 }">
           <span class="detail-meta-label">{{ isV3 ? 'Plumage' : 'Colors' }}</span>
-          <span class="detail-meta-value">{{ currentBird.colors }}</span>
+          <span class="detail-meta-value">{{ Array.isArray(currentBird.colors) ? currentBird.colors.join(', ') : currentBird.colors }}</span>
         </div>
         <div :class="isV3 ? 'intro-meta-specs' : 'intro-meta-legacy-specs'">
           <div v-if="birdSize.label || birdSize.length" class="detail-meta-item">
@@ -498,7 +594,8 @@ void getBirdData(routeBirdId.value)
 
       <div v-if="currentBird.diet?.length" class="bird-detail-panel bird-diet">
         <h2 class="panel-title">
-          Diet
+          <span i-ph-grains class="panel-title-icon" aria-hidden="true" />
+          <span>Diet</span>
         </h2>
         <div class="tag-row">
           <span v-for="d in currentBird.diet" :key="d" class="detail-tag capitalize">{{ d }}</span>
@@ -508,7 +605,8 @@ void getBirdData(routeBirdId.value)
 
     <div class="bird-detail-panel bird-habitat" :class="{ 'bird-detail-panel--full': !currentBird.diet?.length }">
       <h2 class="panel-title">
-        Habitat & Range
+        <span i-ph-compass class="panel-title-icon" aria-hidden="true" />
+        <span>Habitat &amp; Range</span>
       </h2>
       <div class="detail-meta detail-meta--stacked">
         <div v-if="currentBird.habitat?.length" class="tag-row">
@@ -526,6 +624,7 @@ void getBirdData(routeBirdId.value)
                 target="_blank"
                 rel="noopener noreferrer"
               >
+                <span i-ph-map-pin class="location-pin-icon" aria-hidden="true" />
                 <span>{{ location.name }}</span>
                 <span i-ph-arrow-square-out class="group-pill-arrow" aria-hidden="true" />
               </a>
@@ -563,6 +662,7 @@ void getBirdData(routeBirdId.value)
     </div>
 
     <BirdV3Monograph v-if="isV3" :bird="currentBird" />
+    <HdVoiceModal />
   </div>
   <div v-else class="not-found">
     <div i-ph-binoculars class="not-found-icon" />

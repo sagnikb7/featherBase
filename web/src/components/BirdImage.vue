@@ -4,7 +4,7 @@ import { birdImageProxyUrl } from '~/composables/birdImageUrl'
 const props = defineProps({
   src: { type: String, default: '' },
   alt: { type: String, default: '' },
-  colors: { type: String, default: '' },
+  colors: { type: [Array, String], default: () => [] },
 })
 
 const loaded = ref(false)
@@ -53,7 +53,9 @@ const fallbackGradient = computed(() => {
   if (!props.colors)
     return 'linear-gradient(135deg, var(--color-bg-muted), var(--color-border))'
 
-  const text = props.colors.toLowerCase()
+  const text = Array.isArray(props.colors)
+    ? props.colors.join(' ').toLowerCase()
+    : props.colors.toLowerCase()
   const found = []
   for (const [word, hex] of Object.entries(colorMap)) {
     if (text.includes(word))

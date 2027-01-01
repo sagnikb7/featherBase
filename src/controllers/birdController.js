@@ -1,5 +1,5 @@
 import {
-  getBirdById, getBirdNeighbors, getDailyBird, getAllBirds, getGroups,
+  getBirdById, getBirdNeighbors, getDailyBird, getAllBirds, getGroups, getTaxonomyCounts,
 } from '#services/birdService.js';
 import { fetchCatalogImage, isCatalogImage } from '#utils/catalogImage.js';
 
@@ -12,11 +12,12 @@ const getBirdsController = async (req, res, next) => {
       getBirdById(id),
       getBirdNeighbors(Number(id)),
     ]);
+    const taxonomyCounts = result ? await getTaxonomyCounts(result) : null;
     if (result) res.set('Cache-Control', CATALOG_CACHE_CONTROL);
     res.json({
       success: !!result,
       data: result || {},
-      ...(result && { neighbors }),
+      ...(result && { neighbors, taxonomyCounts }),
     });
   } catch (error) {
     next(error);

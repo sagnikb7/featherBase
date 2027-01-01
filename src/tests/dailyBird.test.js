@@ -117,6 +117,7 @@ describe('birds HTTP routes', () => {
   it('announces the closest existing serials and both catalog boundaries', async (t) => {
     const { get } = useCatalog(t);
     get.mock.mockImplementation(async ({ serialNumber }, sort, projection, { limit } = {}) => {
+      if (serialNumber == null) return birds;
       if (typeof serialNumber === 'number') {
         return birds.filter((bird) => bird.serialNumber === serialNumber);
       }

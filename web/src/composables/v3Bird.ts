@@ -58,6 +58,7 @@ interface HomeRouteFilters {
 interface V3TaxonomyRow {
   label: string
   value: string
+  count?: number | null
   to: { path: string, query: Record<string, string> }
   linkClass: string
   style?: Record<string, string>
@@ -283,18 +284,33 @@ export function resolveV3Reference(bird?: Bird | null): V3ReferenceInfo {
 function buildTaxonomyRows(bird: Bird): V3TaxonomyRow[] {
   const rows: V3TaxonomyRow[] = []
   const order = bird.order?.trim()
-  if (order)
-    rows.push({ label: 'Order', value: order, to: { path: '/', query: { order } }, linkClass: 'v3-lineage-link' })
+  if (order) {
+    rows.push({
+      label: 'Order',
+      value: order,
+      count: bird.taxonomyCounts?.order ?? null,
+      to: { path: '/', query: { order } },
+      linkClass: 'v3-lineage-link',
+    })
+  }
 
   const family = bird.family?.trim()
-  if (family)
-    rows.push({ label: 'Family', value: family, to: { path: '/', query: { family } }, linkClass: 'v3-lineage-link' })
+  if (family) {
+    rows.push({
+      label: 'Family',
+      value: family,
+      count: bird.taxonomyCounts?.family ?? null,
+      to: { path: '/', query: { family } },
+      linkClass: 'v3-lineage-link',
+    })
+  }
 
   const group = bird.commonGroup?.trim()
   if (group) {
     rows.push({
       label: 'Group',
       value: group,
+      count: bird.taxonomyCounts?.group ?? null,
       to: { path: '/', query: { group } },
       linkClass: 'v3-lineage-link v3-lineage-link--group capitalize',
       style: { '--group-ink': groupColor(group).text },

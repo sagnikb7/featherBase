@@ -33,7 +33,11 @@ export async function fetchBirdDetail(serial: number, signal: AbortSignal) {
   const result: SingleBirdResponse = await response.json()
   if (!result.success || !result.data?.name)
     return null
-  return result.neighbors ? { ...result.data, neighbors: result.neighbors } : result.data
+  return {
+    ...result.data,
+    ...(result.neighbors && { neighbors: result.neighbors }),
+    ...(result.taxonomyCounts && { taxonomyCounts: result.taxonomyCounts }),
+  }
 }
 
 async function fetchCatalogPage(page: number, signal: AbortSignal): Promise<CatalogPage> {

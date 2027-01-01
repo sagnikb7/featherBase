@@ -81,17 +81,27 @@ This builds `web/dist` (offline mode + local fonts), starts `mongo:7` seeded aut
 
 ### Local Docker vs. Netlify benchmark
 
-Steady-state measurements (5 runs each after 1 warm-up request, measured on macOS with OrbStack, `mongo:7`, and `cache: 'no-store'`):
+Steady-state measurements (5 runs each after 1 warm-up request, measured on macOS with OrbStack, `mongo:7`, and `cache: 'no-store'` — after adding MongoDB indexes, parallelized detail fetches, in-memory catalog search, and `Cache-Control` headers):
 
 | Endpoint / Asset | Size | Local Docker (avg) | Live Netlify + GitHub Pages CDN (avg) | Speedup |
 | --- | ---: | ---: | ---: | ---: |
-| `/_health` | 15 B | **5.9 ms** *(3.8–11.9 ms)* | 381.6 ms *(334–406 ms)* | **~65×** |
-| `/v1.0/birds` (list) | 1,462 B | **12.5 ms** *(5.1–30.0 ms)* | 806.9 ms *(549–1,683 ms)* | **~65×** |
-| `/v1.0/birds/1` (detail + meta) | 3,557 B | **11.5 ms** *(5.7–23.0 ms)* | 1,013.3 ms *(972–1,073 ms)* | **~88×** |
-| Bird photo JPEG (`#1`) | 22,387 B | **10.7 ms** *(3.9–26.6 ms)* | 107.6 ms *(15.0–467.9 ms)* | **~10×** |
-| Self-hosted font (`Manrope`) | 24,436 B | **7.1 ms** *(4.9–12.6 ms)* | — | Local only |
+| `/_health` | 15 B | **1.9 ms** *(1.6–2.4 ms)* | 384.6 ms *(359–425 ms)* | **~202×** |
+| `/v1.0/birds` (list) | 1,462 B | **6.8 ms** *(4.1–11.7 ms)* | 576.6 ms *(565–588 ms)* | **~85×** |
+| `/v1.0/birds?search=eagle` (search) | 1,508 B | **13.3 ms** *(5.7–26.3 ms)* | 592.7 ms *(577–628 ms)* | **~45×** |
+| `/v1.0/birds/1` (detail + meta) | 3,557 B | **8.6 ms** *(5.8–15.2 ms)* | 2,072.9 ms *(119–7,246 ms)* | **~241×** |
+| `/v1.0/birds/groups` | 2,160 B | **9.6 ms** *(4.7–17.1 ms)* | 108.3 ms *(94–129 ms)* | **~11×** |
+| Bird photo JPEG (`#1`) | 22,387 B | **5.4 ms** *(3.0–8.7 ms)* | 96.5 ms *(82–128 ms)* | **~18×** |
 
-*Note: On a cold Netlify serverless function start, `/_health` took ~5.95 s. Local Docker responds from Express + local MongoDB with zero cold-start penalty.*
+*Note: On Netlify, the `/v1.0/birds/1` spike (`7,246 ms` max) reflects a serverless cold start / redeploy right after push; warm hits returned in `~119 ms`. Local Docker serves straight from Express + local MongoDB with zero cold-start penalty.*
+
+### API performance & search
+
+- **MongoDB indexes:** unique sparse `serialNumber` indexes on `birds` and `meta`, plus case-insensitive collation indexes (`locale: 'en', strength: 2`) on `family`, `commonGroup`, and `order`.
+- **Parallelized detail API:** `GET /v1.0/birds/:id` fetches the bird document, projected `meta`, and `previous`/`next` neighbor serials concurrently in one round trip instead of three sequential queries.
+- **In-memory catalog search & ranking:** `GET /v1.0/birds` and `GET /v1.0/birds/groups` share a cached catalog snapshot (1-hour TTL, ~200 KB for the full India checklist). Text queries rank matches across 5 tiers — **exact name → name prefix → word-boundary name → scientific name → group/family/order prefix** — breaking ties by `serialNumber`. Browsing without `search` stays in `serialNumber` order.
+- **HTTP caching:** catalog endpoints (`list`, `groups`, `detail`) return `Cache-Control: public, max-age=300, stale-while-revalidate=3600`; `GET /v1.0/birds/daily` stays `no-cache` and is cached server-side per UTC day.
+
+See [docs/API.md](docs/API.md) for the full route, search, and caching contract.
 
 ## Develop and verify
 

@@ -53,13 +53,15 @@ onUnmounted(() => {
     :aria-label="monograph.fieldNotesAriaLabel"
   >
     <h2 class="panel-title">
-      {{ monograph.fieldNotesTitle }}
+      <span i-ph-notebook class="panel-title-icon" aria-hidden="true" />
+      <span>{{ monograph.fieldNotesTitle }}</span>
     </h2>
 
     <div class="detail-meta detail-meta--stacked">
       <div v-if="monograph.callText" class="detail-meta-item">
         <h3 class="detail-meta-label v3-note-heading">
-          Voice &amp; vocalizations
+          <span i-ph-waveform class="v3-note-icon" aria-hidden="true" />
+          <span>Voice &amp; vocalizations</span>
         </h3>
         <p class="v3-note-prose">
           {{ monograph.callText }}
@@ -68,7 +70,8 @@ onUnmounted(() => {
 
       <div v-if="monograph.juvenileText" class="detail-meta-item">
         <h3 class="detail-meta-label v3-note-heading">
-          Juvenile &amp; immature
+          <span i-ph-bird class="v3-note-icon" aria-hidden="true" />
+          <span>Juvenile &amp; immature</span>
         </h3>
         <p class="v3-note-prose">
           {{ monograph.juvenileText }}
@@ -77,7 +80,8 @@ onUnmounted(() => {
 
       <div v-if="monograph.similarItems.length" class="detail-meta-item">
         <h3 v-if="monograph.showSimilarHeading" class="detail-meta-label v3-note-heading">
-          Similar in India
+          <span i-ph-arrows-left-right class="v3-note-icon" aria-hidden="true" />
+          <span>Similar in India</span>
         </h3>
         <div class="tag-row">
           <a
@@ -101,7 +105,8 @@ onUnmounted(() => {
     aria-label="Classification and reference"
   >
     <h2 class="panel-title">
-      Classification &amp; Reference
+      <span i-ph-tree-structure class="panel-title-icon" aria-hidden="true" />
+      <span>Classification &amp; Reference</span>
     </h2>
 
     <dl v-if="monograph.taxonomyRows.length" class="v3-lineage">
@@ -116,7 +121,10 @@ onUnmounted(() => {
             :style="row.style"
           >
             <span class="v3-lineage-name">{{ row.value }}</span>
-            <span i-ph-caret-right class="group-pill-arrow" aria-hidden="true" />
+            <span class="v3-lineage-meta">
+              <span v-if="row.count != null" class="v3-lineage-count">{{ row.count }}</span>
+              <span i-ph-caret-right class="group-pill-arrow" aria-hidden="true" />
+            </span>
           </RouterLink>
         </dd>
       </div>

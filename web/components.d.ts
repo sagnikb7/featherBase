@@ -11,6 +11,7 @@ declare module 'vue' {
     BirdImage: typeof import('./src/components/BirdImage.vue')['default']
     BirdListRow: typeof import('./src/components/BirdListRow.vue')['default']
     BirdV3Monograph: typeof import('./src/components/BirdV3Monograph.vue')['default']
+    HdVoiceModal: typeof import('./src/components/HdVoiceModal.vue')['default']
     InstallBanner: typeof import('./src/components/InstallBanner.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']

@@ -243,10 +243,17 @@
 
 .spread-card-body {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) 44px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-4);
   padding: var(--space-5);
+}
+
+.hd-voice-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
 }
 
 .spread-icon-wrap {
@@ -324,7 +331,9 @@
 
 .install-pill-btn {
   flex-shrink: 0;
+  min-height: 36px;
   padding: 6px 16px;
+  white-space: nowrap;
   border-radius: var(--radius-full);
   border: 1.5px solid var(--color-accent);
   background: transparent;

@@ -3,6 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { readFile, writeFile, mkdir } from 'fs/promises';
 import { parseCatalogNumbers } from './catalogNumbers.js';
+import { normalizeColors } from './migrate-colors.js';
 import { requireMongoURI, runCatalogScript } from './catalogScript.js';
 import {
   PIPELINE_SIGNATURE,
@@ -91,7 +92,7 @@ export function mapBirdV2(fc, csvRow = null, wikipediaUrl = null) {
     commonGroup: csvRow ? csvRow.familyComName : fc.Common_grouping.trim(),
     rarity: Number.parseInt(fc.Rarity, 10),
     identification: fc.How_to_identify.trim(),
-    colors: fc.Primary_colors_of_the_bird.trim(),
+    colors: normalizeColors(fc.Primary_colors_of_the_bird),
     size: category || sizeCategoryForLengthCm(lengthCm),
     lengthCm,
     weightG: normalizeNumericRange(fc.Weight_g),

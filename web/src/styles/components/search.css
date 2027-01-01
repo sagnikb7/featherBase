@@ -418,6 +418,15 @@
     padding-inline: 0;
   }
 
+  .botd-card:not(.botd-card--text) {
+    grid-template-columns: minmax(0, 1fr) clamp(260px, 30vw, 420px);
+  }
+
+  .botd-media {
+    aspect-ratio: 3 / 2;
+    min-height: 0;
+  }
+
   .home-page > .search-container {
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(15rem, 25vw, 24rem);

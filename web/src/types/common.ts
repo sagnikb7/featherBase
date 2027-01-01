@@ -5,6 +5,12 @@ interface BirdNeighbors {
   next: number | null
 }
 
+export interface BirdTaxonomyCounts {
+  order: number | null
+  family: number | null
+  group: number | null
+}
+
 interface BirdFieldVerification {
   verified?: boolean
   date?: string
@@ -38,6 +44,7 @@ export interface Bird {
   scientificName: string
   serialNumber: number
   neighbors?: BirdNeighbors
+  taxonomyCounts?: BirdTaxonomyCounts
   hash: string
   iucnStatus: string
   habitat: string[]
@@ -50,7 +57,7 @@ export interface Bird {
   commonGroup: string
   rarity: number
   identification: string
-  colors: string
+  colors: string[] | string
   size: string
   sizeRange?: string
   lengthCm?: number | null
@@ -76,6 +83,7 @@ export interface SingleBirdResponse {
   success: boolean
   data: Bird
   neighbors?: BirdNeighbors
+  taxonomyCounts?: BirdTaxonomyCounts
 }
 
 interface Meta {

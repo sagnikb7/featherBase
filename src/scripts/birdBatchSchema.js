@@ -93,7 +93,10 @@ export const birdRecordJoiSchema = Joi.object({
   Common_grouping: Joi.string().trim().min(2).required(),
   Rarity: Joi.number().integer().valid(...RARITY_ENUM).required(),
   How_to_identify: Joi.string().trim().min(15).required(),
-  Primary_colors_of_the_bird: Joi.string().trim().min(2).required(),
+  Primary_colors_of_the_bird: Joi.alternatives().try(
+    Joi.array().items(Joi.string().trim().min(1)).min(1),
+    Joi.string().trim().min(2),
+  ).required(),
   Size_of_the_bird: Joi.object({
     category: Joi.string().lowercase().valid(...SIZE_CATEGORY_ENUM).required(),
     length_cm: Joi.number().positive().allow(null).required(),

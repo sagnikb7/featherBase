@@ -3,6 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { readFile } from 'fs/promises';
 import { parseCatalogNumbers } from './catalogNumbers.js';
+import { normalizeColors } from './migrate-colors.js';
 import { requireMongoURI, runCatalogScript } from './catalogScript.js';
 import birdBasicModel from '#models/birdBasicModel.js';
 import { generateMD5Hash } from '#utils/common.js';
@@ -45,7 +46,7 @@ const insertBirds = async (fileNumbers) => {
           commonGroup: fc.common_grouping.toLowerCase(),
           rarity: Number.parseInt(fc.Rarity, 10),
           identification: fc.How_to_identify,
-          colors: fc.Primary_colors_of_the_bird,
+          colors: normalizeColors(fc.Primary_colors_of_the_bird),
           size: fc.Size_of_the_bird.split(',')[0].trim().toLowerCase(),
           sizeRange: fc.Size_of_the_bird.split(',')[1].trim().toLowerCase(),
           diet: makeArray(fc.Diet),

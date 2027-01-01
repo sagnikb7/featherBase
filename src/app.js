@@ -24,7 +24,18 @@ if (mode === 'server') {
 
   if (!process.env.NETLIFY) {
     // Static files: built frontend + public assets
-    app.use(express.static(path.join(ROOT, 'web/dist')));
+    app.use(express.static(path.join(ROOT, 'web/dist'), {
+      setHeaders: (res, filePath) => {
+        const isUnstableEntry = filePath.endsWith(`${path.sep}sw.js`)
+          || filePath.endsWith(`${path.sep}manifest.json`)
+          || filePath.endsWith(`${path.sep}index.html`);
+        if (isUnstableEntry) {
+          res.setHeader('Cache-Control', 'no-cache');
+        } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        }
+      },
+    }));
     app.use(express.static(path.join(ROOT, 'public')));
 
     // SPA fallback — serve index.html for unmatched frontend GET/HEAD routes
@@ -33,6 +44,7 @@ if (mode === 'server') {
         next();
         return;
       }
+      res.setHeader('Cache-Control', 'no-cache');
       res.sendFile(path.join(ROOT, 'web/dist/index.html'));
     });
   }

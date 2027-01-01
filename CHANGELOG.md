@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0
+
+- Upgraded species `#401–500` (batches `41–50`) to `fb-pipeline-v3.0`, bringing verified catalog coverage to `510 / 1,394` species.
+- Migrated `colors` from comma-separated strings to normalized lowercase arrays across MongoDB Atlas, local snapshots, Docker, pipeline schemas, and the frontend.
+- Added MongoDB indexes (`serialNumber`, collation on `family`/`commonGroup`/`order`), parallelized bird detail fetches, HTTP `Cache-Control` headers, and a cached in-memory catalog index with 5-tier relevance ranking and `taxonomyCounts` (`Order`, `Family`, `Group`) in **Classification & Reference**.
+- Added read-aloud narration with smart online/offline voice selection and an opt-in offline **HD Voice** Web Worker tier (zero initial bundle impact, Settings management card, and a 2-listen upgrade prompt).
+- Fixed desktop BOTD `3:2` framing, desktop/mobile image-tag pill placement, desktop masthead padding/tagline polish, fused mobile serial/share stamp button, collapsible 3-line mobile identification text, and organic field-guide section icons and washes.
+- Hardened PWA caching and CSP: precached self-hosted fonts, runtime-cached on-demand HD Voice assets, skipped caching `success: false` responses, bypassed stale HTTP cache on TTL refreshes, pruned legacy/old API caches, and set explicit static `Cache-Control` headers in Express.
+
 ## 0.5.0
 
 - Share an uncropped species card with a caption and direct species link. Save the image and copy the caption for WhatsApp chats or Status when the receiving app needs manual attachment.

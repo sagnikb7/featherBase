@@ -92,7 +92,11 @@ BIRD_OBJECT_SCHEMA = {
         "Common_grouping": {"type": "string", "minLength": 2},
         "Rarity": {"type": "integer", "enum": [1, 2, 3, 4, 5]},
         "How_to_identify": {"type": "string", "minLength": 15},
-        "Primary_colors_of_the_bird": {"type": "string", "minLength": 2},
+        "Primary_colors_of_the_bird": {
+            "type": "array",
+            "minItems": 1,
+            "items": {"type": "string", "minLength": 2},
+        },
         "Size_of_the_bird": {
             "type": "object",
             "additionalProperties": False,

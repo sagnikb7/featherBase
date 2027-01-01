@@ -2,6 +2,8 @@ const release = JSON.parse('__FEATHERBASE_RELEASE__')
 const SHELL_PREFIX = 'featherbase-shell-'
 const SHELL_CACHE = SHELL_PREFIX + release.id
 const API_CACHE = 'featherbase-api-v3'
+const HD_VOICE_RUNTIME_CACHE = 'featherbase-hd-voice-runtime'
+const ON_DEMAND_ASSET_RE = /^\/assets\/(?:kokoro|ort-wasm)/
 const TTL = 5 * 60 * 1000
 
 const shellFiles = release.files.map(file => `/${file}`)
@@ -44,10 +46,17 @@ globalThis.addEventListener('install', (event) => {
 globalThis.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys()
-    const oldShells = keys.filter(key => key.startsWith(SHELL_PREFIX) || /^featherbase-v\d+$/.test(key))
-      .filter(key => key !== SHELL_CACHE)
-    // Keep the previous release's hashed files for tabs still running its UI.
-    await Promise.all(oldShells.slice(0, -1).map(key => caches.delete(key)))
+    const legacyShells = keys.filter(key => /^featherbase-v\d+$/.test(key))
+    const oldApiCaches = keys.filter(key => /^featherbase-api-v\d+$/.test(key) && key !== API_CACHE)
+    const oldShells = keys
+      .filter(key => key.startsWith(SHELL_PREFIX) && key !== SHELL_CACHE)
+      .sort()
+    // Keep the immediately preceding shell release for open tabs still on its lazy chunks.
+    await Promise.all([
+      ...legacyShells.map(key => caches.delete(key)),
+      ...oldApiCaches.map(key => caches.delete(key)),
+      ...oldShells.slice(0, -1).map(key => caches.delete(key)),
+    ])
     await globalThis.clients.claim()
   })())
 })
@@ -68,9 +77,12 @@ function offlineApiResponse() {
   return Response.json({ success: false, error: 'Offline' }, { status: 503 })
 }
 
-async function apiResponse(request, cache) {
+async function apiResponse(request, cache, { bypassHttpCache = false } = {}) {
   try {
-    const response = await liveRequest(request)
+    const fetchReq = bypassHttpCache && typeof Request !== 'undefined' && request instanceof Request
+      ? new Request(request, { cache: 'no-cache' })
+      : request
+    const response = await liveRequest(fetchReq)
     if (cache && response.ok && response.headers.get('Content-Type')?.includes('application/json'))
       await saveApiResponse(cache, request, response).catch(() => {})
     return response
@@ -81,9 +93,18 @@ async function apiResponse(request, cache) {
 }
 
 async function saveApiResponse(cache, request, response) {
+  const clone = response.clone()
+  try {
+    const payload = await clone.clone().json()
+    if (payload && payload.success === false)
+      return
+  }
+  catch {
+    return
+  }
   const headers = new Headers(response.headers)
   headers.set('X-Cached-At', String(Date.now()))
-  const stamped = new Response(await response.clone().arrayBuffer(), {
+  const stamped = new Response(await clone.arrayBuffer(), {
     status: response.status,
     headers,
   })
@@ -123,7 +144,7 @@ function respondToCatalog(event, pathname) {
   const refresh = cachedState.then(({ cache: c, response, pendingImages }) => {
     const expired = !response || Date.now() - Number(response.headers.get('X-Cached-At') || 0) >= TTL
     if (pendingImages || expired)
-      return apiResponse(event.request, c)
+      return apiResponse(event.request, c, { bypassHttpCache: Boolean(response) })
   })
   event.waitUntil(refresh)
   event.respondWith(cachedState.then(({ response, pendingImages }) =>
@@ -149,6 +170,16 @@ async function navigate(request) {
 }
 
 async function shellAsset(request, url) {
+  if (ON_DEMAND_ASSET_RE.test(url.pathname)) {
+    const hdCache = await caches.open(HD_VOICE_RUNTIME_CACHE)
+    const cached = await hdCache.match(request)
+    if (cached)
+      return cached
+    const response = await fetch(request)
+    if (response.ok)
+      await hdCache.put(request, response.clone()).catch(() => {})
+    return response
+  }
   const cache = await caches.open(SHELL_CACHE)
   const current = await cache.match(request)
   if (current)

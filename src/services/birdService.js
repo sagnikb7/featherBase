@@ -132,20 +132,42 @@ const getCatalogIndex = async () => {
 
   const bySerial = new Map();
   const groupCounts = new Map();
+  const orderCounts = new Map();
+  const familyCounts = new Map();
 
   for (const item of items) {
     if (item.serialNumber != null) bySerial.set(item.serialNumber, item);
     if (item.commonGroup) {
       groupCounts.set(item.commonGroup, (groupCounts.get(item.commonGroup) || 0) + 1);
     }
+    if (item.orderLower) {
+      orderCounts.set(item.orderLower, (orderCounts.get(item.orderLower) || 0) + 1);
+    }
+    if (item.familyLower) {
+      familyCounts.set(item.familyLower, (familyCounts.get(item.familyLower) || 0) + 1);
+    }
   }
 
   const groups = Array.from(groupCounts, ([title, count]) => ({ title, count }))
     .sort((a, b) => b.count - a.count);
 
-  const index = { items, bySerial, groups };
+  const index = { items, bySerial, groups, orderCounts, familyCounts, groupCounts };
   cache.set('catalogIndex', index);
   return index;
+};
+
+const getTaxonomyCounts = async ({ order, family, commonGroup } = {}) => {
+  const index = await getCatalogIndex();
+  const orderCount = order ? index.orderCounts.get(order.toLowerCase()) ?? null : null;
+  const familyCount = family ? index.familyCounts.get(family.toLowerCase()) ?? null : null;
+  const groupEntry = commonGroup
+    ? index.groups.find((g) => g.title.toLowerCase() === commonGroup.toLowerCase())
+    : null;
+  return {
+    order: orderCount,
+    family: familyCount,
+    group: groupEntry?.count ?? null,
+  };
 };
 
 const getGroups = async () => {
@@ -233,5 +255,5 @@ const getAllBirds = async ({ page = 1, size = 10, search, family, group, order }
 
 export {
   getBirdById, getBirdNeighbors, getDailyBird, getAllBirds, getGroups,
-  buildSearchFilterFromLists, clearBirdCache,
+  getTaxonomyCounts, buildSearchFilterFromLists, clearBirdCache,
 };

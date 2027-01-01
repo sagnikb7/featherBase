@@ -11,7 +11,15 @@ const publicFiles = [
   'featherbase-apple.png',
   'featherbase-install-192.png',
   'featherbase-install-512.png',
+  'fonts/fonts.css',
+  'fonts/dm-mono-400.woff2',
+  'fonts/dm-mono-500.woff2',
+  'fonts/manrope-latin.woff2',
+  'fonts/newsreader-latin-italic.woff2',
+  'fonts/newsreader-latin.woff2',
 ]
+
+const ON_DEMAND_ASSET_RE = /^assets\/(?:kokoro|ort-wasm)/
 
 export function buildPwa(version: string): Plugin {
   return {
@@ -19,7 +27,9 @@ export function buildPwa(version: string): Plugin {
     apply: 'build',
     generateBundle(_, bundle) {
       const source = readFileSync(new URL('./sw.js', import.meta.url), 'utf8')
-      const assets = Object.keys(bundle).filter(file => file.startsWith('assets/')).sort()
+      const assets = Object.keys(bundle)
+        .filter(file => file.startsWith('assets/') && !ON_DEMAND_ASSET_RE.test(file))
+        .sort()
       const hash = createHash('sha256').update(source).update(assets.join('\n'))
       for (const file of ['index.html', ...publicFiles.map(name => `public/${name}`)])
         hash.update(readFileSync(new URL(`../${file}`, import.meta.url)))
