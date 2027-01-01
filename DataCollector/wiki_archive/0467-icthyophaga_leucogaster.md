@@ -1,0 +1,98 @@
+# White-bellied sea eagle (*Icthyophaga leucogaster*)
+
+- **Catalog Serial**: #0467
+- **Wikipedia Source**: https://en.wikipedia.org/wiki/White-bellied_sea_eagle
+- **Archived Date**: 2027-01-01
+- **eBird Slug**: `wbseag1`
+- **Taxonomy (eBird)**: Accipitriformes › Accipitridae (Hawks, Eagles, and Kites)
+- **Wikipedia Infobox IUCN**: `LC` (IUCN3.1)
+## Overview
+
+The **white-bellied sea eagle** (***Icthyophaga leucogaster***), also known as the **white-breasted sea eagle**, is a large diurnal bird of prey in the family Accipitridae. Originally described by Johann Friedrich Gmelin in 1788, it is closely related to Sanford's sea eagle of the Solomon Islands, and the two are considered a superspecies. A distinctive bird, the adult white-bellied sea eagle has a white head, breast, under-wing coverts and tail. The upper parts are grey and the black under-wing flight feathers contrast with the white coverts. The tail is short and wedge-shaped as in all Haliaeetinae species. Like many raptors, the female is larger than the male, and can measure up to 90 cm long with a wingspan of up to 2.2 m, and weigh 4.5 kg. Immature birds have brown plumage, which is gradually replaced by white until the age of five or six years. The call is a loud goose-like honking.
+
+Resident from India and Sri Lanka through Southeast Asia to Australia on coasts and major waterways, the white-bellied sea eagle breeds and hunts near water, and fish form around half of its diet. Opportunistic, it consumes carrion and a wide variety of animals. Although rated as *Least Concern* globally, it has declined in parts of southeast Asia such as Thailand, and southeastern Australia. It is ranked as *Threatened* in Victoria and *Vulnerable* in South Australia and Tasmania. Human disturbance to its habitat is the main threat, both from direct human activity near nests which impacts on breeding success, and from removal of suitable trees for nesting. The white-bellied sea eagle is revered by indigenous people in many parts of Australia, and is the subject of various folk tales throughout its range.
+
+## Taxonomy
+
+The white-bellied sea eagle was formally described by the German naturalist Johann Friedrich Gmelin in 1788 under the binomial name *Falco leucogaster*. Gmelin based his account on the "white-bellied eagle" that had been described in 1781 by John Latham from a specimen in the Leverian collection that had been obtained in February 1780 at Princes Island off the westernmost cape of Java during Captain Cook's last voyage. It is now one of six eagles placed in the genus *Icthyophaga* that was introduced in 1843 by the French naturalist Marie Jules César Savigny. Its specific name is derived from the Ancient Greek *leuko-* 'white', and *gaster* 'belly'. Its closest relative is the little-known Sanford's sea eagle of the Solomon Islands. These form a superspecies, and as is usual in other sea eagle superspecies, one (the white-bellied sea eagle) has a white head, as opposed to the other species' dark head. The bill and eyes are dark, and the talons are dark yellow as in all Southern Hemisphere sea eagles. Both these species have at least some dark colouration in their tails, though this may not always be clearly visible in the white-bellied sea eagle. The nucleotide sequences of the cytochrome b gene of the two sea eagles were among those analysed in a 1996 study. Although they differ greatly in appearance and ecology, their genetic divergence of 0.3% indicates that the ancestors of the two forms might have diverged as recently as 150,000 years ago. The study authors conclude that although the genetic divergence is more consistent with subspecies, the distinctness in appearance and behaviour warrants the two being retained as separate species. Mitochondrial sequence of the cytochrome b locus differs very slightly from that of Sanford's sea eagle suggesting a relatively recent divergence after New Guinea-based white-bellied sea eagles colonised the Solomon Islands.
+
+The white-bellied sea eagle's affinities beyond the Sanford's sea eagle are a little less clear; molecular data indicate that it is one of four species of tropical sea eagle (along with the African fish eagle and the Madagascar fish eagle), while allozyme data indicate it might have a closer relationship with the sea eagles of the northern hemisphere. A further molecular study published in 2005 showed the white-bellied and Sanford's sea eagles to be basal to the four fish eagles (the two mentioned above plus the two hitherto untested species of the genus *Icthyophaga*).
+
+As well as white-bellied sea eagle and white-breasted sea eagle, other recorded names include white-bellied fish-hawk, white-eagle, and grey-backed sea eagle.
+
+## Description
+
+The white-bellied sea eagle has a white head, rump and underparts, and dark or slate-grey back and wings. In flight, the black flight feathers on the wings are easily seen when the bird is viewed from below. The large, hooked bill is a leaden blue-grey with a darker tip, and the irides are dark brown. The cere is also lead grey. The legs and feet are yellow or grey, with long black talons (claws). Unlike those of eagles of the genus *Aquila*, the legs are not feathered. The sexes are similar. Males are 66–80 cm long and weigh 1.8–3 kg. Females are slightly larger, at 80–90 cm and 2.5–4.5 kg. The wingspan ranges from 1.78–2.2 m. A 2004 study on 37 birds from Australia and Papua New Guinea (3 °S to 50 °S) found that birds could be sexed reliably on size, and that birds from latitudes further south were larger than those from the north. There is no seasonal variation in plumage. The moulting pattern of the white-bellied sea eagle is poorly known. It appears to take longer than a year to complete, and can be interrupted and later resumed from the point of interruption.
+
+The wings are modified when gliding so that they rise from the body at an angle, but are closer to horizontal further along the wingspan. In silhouette, the comparatively long neck, head and beak stick out from the front almost as far as the tail does behind. For active flight, the white-bellied sea eagle alternates strong deep wing-beats with short periods of gliding.
+
+A young white-bellied sea eagle in its first year is predominantly brown, with pale cream-streaked plumage on their head, neck, nape and rump areas. The plumage becomes more infiltrated with white until it acquires the complete adult plumage by the fourth or fifth year. The species breeds from around six years of age onwards. The lifespan is thought to be around 30 years.
+
+The loud goose-like honking call is a familiar sound, particularly during the breeding season; pairs often honk in unison, and often carry on for some time when perched. The male's call is higher-pitched and more rapid than that of the female. Australian naturalist David Fleay observed that the call is among the loudest and furthest-carrying of all Australian bird calls, in stark contrast to the relatively quiet calls of the wedge-tailed eagle.
+
+Adult white-bellied sea eagles are unmistakable and unlikely to be confused with any other bird. Immature birds can be confused with wedge-tailed eagles. However, the plumage of the latter is darker, the tail longer, and the legs feathered. They might also be confused with the black-breasted buzzard (*Hamirostra melanosternon*), but this species is much smaller, has white patches on the wings, and has a more undulating flight.  In India, the Egyptian vulture has white plumage, but is smaller and has a whiter back and wings. The white tail of the white-bellied sea eagle in flight distinguishes it from other species of large eagles. In the Philippines, it can be confused with the Philippine eagle, which can be distinguished by its crest; immature white-bellied sea eagles resemble immature grey-headed fish eagles, but can be identified by their more wholly dark brown underparts and flight feathers, and wedge-shaped tail.
+
+## Distribution and habitat
+
+The white-bellied sea eagle is found regularly from Mumbai (sometimes north to Gujarat, and in the past in the Lakshadweep Islands) eastwards in India, Bangladesh, and Sri Lanka in southern Asia, through all of coastal Southeast Asia including Burma, Thailand, Malaysia, Indonesia, Indochina, the main and offshore islands of the Philippines, and southern China including Hong Kong, Hainan and Fuzhou, eastwards through New Guinea and the Bismarck Archipelago, and Australia. In the northern Solomons it is restricted to Nissan Island, and replaced elsewhere by Sanford's sea eagle. In Victoria, where it is otherwise scarce, it is locally more common at Corner Inlet and Gippsland Lakes. Similarly in South Australia, it is most abundant along the north coast of Kangaroo Island. The range extends to the islands of Bass Strait and Tasmania, and it is thought able to move between the islands and the mainland. There is one unconfirmed record from Lord Howe Island and several from New Zealand.
+
+They are a common sight in coastal areas, but may also be seen well inland (It is reportedly seen at the Panna Tiger Reserve in central India, nearly 1000 km away from the sea shore) The white-bellied sea eagle is generally sedentary and territorial, although it may travel long distances. They have been reported travelling upriver to hunt for flying foxes (*Pteropus*). Populations in inland Australia move around as inland bodies of water appear and then dry up. In one instance, a pair came to breed at Lake Albacutya in northwestern Victoria after the lake had been empty for 30 years. The species is easily disturbed by humans, especially when nesting, and may desert nesting sites as a result. It is found in greater numbers in areas with little or no human impact or interference.
+
+## Behaviour
+
+The white-bellied sea eagle is generally territorial; some birds form permanent pairs that inhabit territories throughout the year, while others are nomadic. The species is monogamous, with pairs remaining together until one bird dies, after which the surviving bird quickly seeks a new mate. This can lead to some nest sites being continuously occupied for many years (one site in Mallacoota was occupied for over fifty years). Immature birds are generally dispersive, with many moving over 50 km away from the area they were raised. One juvenile raised in Cowell, South Australia was reported 3000 km away at Fraser Island in Queensland. A study of the species in Jervis Bay showed increases in the numbers of immature and subadult birds in autumn, although it was unclear whether these were locally fledged or (as was considered more likely) an influx of young birds born and raised elsewhere in Australia. Birds are often seen perched high in a tree, or soaring over waterways and adjacent land. They are most commonly encountered singly or in pairs. Small groups of white-bellied sea eagles sometimes gather if there is a plentiful source of food such as a carcass or fish offal on a ship. Much of the white-bellied sea eagle's behaviour, particularly breeding, remains poorly known.
+
+### Breeding
+
+The breeding season varies according to location—it has been recorded in the dry season in the Trans-Fly region and Central Province of Papua New Guinea, and from June to August in Australia. They are mainly solitary breeders with a few exceptions and are known to form a lifelong pair bond. A pair of white-bellied sea eagles performs skillful displays of flying before copulation: diving, gliding, and chasing each other while calling loudly. They may mirror each other, flying 2–3 m apart and copying each other swooping and swerving. A talon-grappling display has been recorded where the pair will fly high before one flips upside down and tries to grapple the other's talons with its own. If successful, the two then plunge cartwheeling before separating as they approach the ground. This behaviour has also been recorded as an aggressive display against a wedge-tailed eagle.
+
+The white-bellied sea eagle usually chooses tall trees or man-made pylons to nest in. Often, locations are sought where there is a tall dead tree or high branch with good visibility which can be used as a perch to survey the surrounding area, which is generally a low-lying locale near water with some forest cover. The perch becomes covered in faeces and pellets and animal remains litter the immediate surrounding area. The nest is a large deep bowl constructed of sticks and branches, and lined with such materials as grass or seaweed. Yearly renovations result in nests getting gradually bigger. Nests are generally sited in the forks of large trees overlooking bodies of water. Old nests of wedge-tailed eagles or whistling kites have been renovated and used. Cliffs are also suitable nesting sites, and on islands nests are sometimes built directly on the ground. A breeding pair, with the male being more active, spends three to six weeks building or renovating the nest before laying eggs. Normally a clutch of two dull, white, oval eggs are laid. Measuring 73×55 mm, they are incubated over six weeks before hatching. The young are semi-altricial, and covered in white down when they emerge from the egg. Initially, the male brings food and the female feeds the chicks, but both parents feed the chicks as they grow larger. Although two eggs are laid, it is unusual for two young to be reared successfully to fledging (leaving the nest). One egg may be infertile, or the second chick may die in the nest. If the first clutch is lost, the parents may attempt a second brood. Nestlings have been recorded fledging when 70 to 80 days old, and remaining around the parents' territory for up to six months or until the following breeding season.
+
+### Feeding
+
+The white-bellied sea eagle is an opportunistic carnivore and consumes a wide variety of animal prey, including carrion. It often catches a fish by flying low over the water and grasping it in its talons. It prepares for the strike by holding its feet far forward (almost under its chin) and then strikes backward while simultaneously beating its wings to lift upwards. Generally only one foot is used to seize prey. The white-bellied sea eagle may also dive at a 45-degree angle from its perch and briefly submerge to catch fish near the water surface. While hunting over water on sunny days, it often flies directly into the sun or at right angles to it, seemingly to avoid casting shadows over the water and hence alerting potential prey.
+
+Main fish prey is usually catfish and barramundi. and the eagles frequently hunt both small and large specimens, which can exceed 50 cm. Other important fish prey includes needlefish and wrasses. Along with osprey, white-bellied sea-eagles sometimes take fish that are toxic, including some porcupinefish and Tetraodontidae fish. In one case, the fish eagle attempted to prey on an adult Asian water monitor (*Varanus salvator*). The eagle attacked the 1.5m long lizard and delivered a fatal injury, though it couldn't carry it due to the lizard's weight.
+
+They frequently take waterfowl and seabirds, such as little penguins, Eurasian coots, and shearwaters. It is a skilled hunter and will attack seabirds up to the size of a gull, cormorant, gannet, and waterfowl up to the size of magpie goose (*Anseranas semipalmata*). In the Bismarck Archipelago, it has been reported feeding on domestic dogs, cats, and two species of possum, the northern common cuscus and common spotted cuscus.
+
+White-bellied sea eagles feed alone, in pairs, or in family groups. A pair may cooperate to hunt. Prey can be eaten while the bird is flying or when it lands on a raised platform such as its nest. The white-bellied sea eagle skins the victim as it eats it. It is exceptionally efficient at digesting its food and disgorges only tiny pellets of fragmented bone, fur, and feathers.
+
+A 2006 study of inland bodies of water around Canberra where wedge-tailed eagles and white-bellied sea eagles share territories showed little overlap in the range of prey taken. Wedge-tailed eagles took rabbits, various macropods, terrestrial birds such as cockatoos and parrots, and various passerines including magpies and starlings. White-bellied sea eagles caught fish, water-dwelling reptiles such as the eastern long-necked turtle and Australian water dragon, and waterbirds such as ducks, grebes and coots. Both species preyed on the maned duck. Rabbits constituted only a small fraction of the white-bellied sea eagle's diet. Despite nesting near each other, the two species seldom interacted, as the wedge-tailed eagles hunted away from water and the white-bellied sea eagles foraged along the lake shores. However, conflict with wedge-tailed eagles over nesting sites in remnant trees has been recorded in Tasmania.
+
+## Conservation status
+
+The white-bellied sea eagle is listed as being of *Least Concern* by the IUCN. There are an estimated 10 thousand to 100 thousand individuals, although there seems to be a decline in numbers. They have become rare in Thailand and some other parts of southeast Asia. They are relatively abundant in Hong Kong, where the population increased from 39 to 57 birds between 2002 and 2009. In the Eyre Peninsula in South Australia, nests have been vacated as human activities have encroached on the eagles' territories. Elsewhere, the clearing of trees suitable for nesting has seen it largely disappear locally, such as the removal of stands of *Casuarina equisetifolia* in Visakhapatnam district in Andhra Pradesh in India. In India, nest densities of about one per 4.32 km of coastline have been noted in Sindhudurg and one per 3.57 km (45 nests along 161 km) in Ratnagiri district of Maharashtra. They also nest on Netrani Island, where about a 100 birds were noted in 1875 (then known as Pigeon Island) by Allan Octavian Hume who noted that this was perhaps the largest breeding colony of the species. In 2000, the disturbance to the island from torpedo-firing exercises conducted by the Indian navy was noted as a threat. Nearly 100 nests have been noted in 2004 on this island.
+
+DDT was a widely used pesticide in agriculture that was found to have significant adverse effects on wildlife, particularly egg thinning and subsequent breakage in birds of prey. A review of DDT's impact on Australian raptors between 1947 and 1993 found that the average egg-shell thickness had decreased by 6%. This average level of thinning was not thought likely to result in significantly more breakage overall, however individual clutches that had been even thinner might have broken. The white-bellied sea eagle was one of the more affected species, probably due to its feeding in areas heavily treated with pesticide such as swamps. DDT use peaked in 1973, but was no longer approved after 1987 and its use had effectively ceased by 1989.
+
+### Australia
+
+The white-bellied sea eagle is listed under the *marine* and *migratory* categories which give it protected status under Australia's federal Environment Protection and Biodiversity Conservation Act 1999. As a mainly coastal species, it is vulnerable to habitat destruction in Australia's increasingly populated and urbanised coastal areas, particularly in the south and east of the country, where it appears to have declined in numbers. However, there may have been an increase in population inland, secondary to the creation of reservoirs, dams and weirs, and the spread of the introduced common carp (*Cyprinus carpio*). However, it is rare along the Murray River where it was once common.
+
+## General references
+
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
