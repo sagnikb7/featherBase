@@ -1,16 +1,22 @@
 # FeatherBase
 
-FeatherBase is a field guide to the birds of the Indian subcontinent. Browse the species catalog, compare photos and field marks, and see where to look for each bird. Discover a bird each day and share it as a species card. The Vue 3 app is backed by an Express 5 API and MongoDB.
+**Know every bird. Even offline.**
 
-[Open FeatherBase](https://featherbase.netlify.app)
+FeatherBase is an offline-first field guide to the birds of the Indian subcontinent — browse verified species records, compare photos and field marks, explore habitats, and share collector-style species cards. Built with Vue 3, Express 5, and MongoDB.
 
-[![Hosted on Netlify](https://img.shields.io/badge/Hosted%20on-Netlify-16735F?logo=netlify&logoColor=white)](https://featherbase.netlify.app)
+[Open FeatherBase](https://featherbase.netlify.app) · [![Hosted on Netlify](https://img.shields.io/badge/Hosted%20on-Netlify-16735F?logo=netlify&logoColor=white)](https://featherbase.netlify.app)
 
-## Preview
+![FeatherBase dark-theme mobile showcase: Field Index, Species guide with plumage swatches, and Settings](docs/screenshots/mobile-preview.png)
 
-![FeatherBase on mobile showing Bird of the Day and the Field Index, kingfisher search results, the White-winged Duck species guide, and Settings](docs/screenshots/mobile-preview.png)
+Captured in **Dark mode** (`390 × 844` @ 2x) with local bird records. View full-size screens: [Field Index](docs/screenshots/mobile-field-index.png) · [Species guide](docs/screenshots/mobile-species.png) · [Settings](docs/screenshots/mobile-settings.png).
 
-Captured for v0.4.0 at 390 × 844 in Light mode with local bird records. View the full-size [Field Index](docs/screenshots/mobile-field-index.png), [search](docs/screenshots/mobile-search.png), [species guide](docs/screenshots/mobile-species.png), or [Settings](docs/screenshots/mobile-settings.png).
+## Highlights
+
+- **650 verified Indian species (`fb-pipeline-v3.0`)** with **2,575 optimized photographs** across **647** photographed species (`#1–650`).
+- **Field-ready identification UI** — borderless plumage color swatch dots, grouped diet food icons (20 Phosphor icon groups), 5-step size scale, and plain-English tooltips for **Range size**, **Movement**, and **Presence in India**.
+- **Collector share cards** — theme-independent archival PNG cards with rarity-tiered double frames and open editorial stats, ready for WhatsApp or native share.
+- **Fast search & discovery** — search by common name, scientific name, catalog serial (`#412`), order, family, or common group, plus a daily **Bird of the Day**.
+- **Offline-first PWA** — installable on iOS/Android/desktop with smart API/shell caching, self-hosted fonts, and full offline Docker self-hosting.
 
 ## Install FeatherBase
 
@@ -60,7 +66,7 @@ FeatherBase can run **100% offline** in Docker Compose with local MongoDB, self-
 
 - Docker / OrbStack with Compose v2
 - `data/local-dump/latest/{birds,meta}.json` (run `pnpm db:sync-local` to refresh from Atlas)
-- Sibling repo `../birdImages/assets/images/optimised_birds/` (`2,417` optimized JPEGs, ~`164 MB`) — or override via `BIRD_IMAGES_DIR`
+- Sibling repo `../birdImages/assets/images/optimised_birds/` (`2,575` optimized JPEGs) — or override via `BIRD_IMAGES_DIR`
 
 ### Start, stop, and re-seed
 
