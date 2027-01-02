@@ -114,7 +114,7 @@ const dailyPhoto = computed(() => {
   if (!bird)
     return ''
   if (import.meta.env.VITE_IMG_DELIVERY_MODE === 'avicommons')
-    return birdImageUrl({ file: null, tags: [] }, bird.serialNumber)
+    return birdImageUrl({ file: null }, bird.serialNumber)
   return bird.meta?.images?.map(img => birdImageUrl(img, bird.serialNumber)).find(Boolean) ?? ''
 })
 

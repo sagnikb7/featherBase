@@ -107,7 +107,7 @@ function getPreparedDailyCard() {
       throw new Error('Daily bird unavailable')
 
     const photo = import.meta.env.VITE_IMG_DELIVERY_MODE === 'avicommons'
-      ? birdImageUrl({ file: null, tags: [] }, bird.serialNumber)
+      ? birdImageUrl({ file: null }, bird.serialNumber)
       : (bird.meta?.images?.map(img => birdImageUrl(img, bird.serialNumber)).find(Boolean) ?? '')
     return prepareBirdCard(bird, photo, true)
   })
