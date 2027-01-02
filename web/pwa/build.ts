@@ -30,12 +30,12 @@ export function buildPwa(version: string): Plugin {
     configResolved({ env }) {
       dataFiles = ['catalog.json', 'birds.json'].map(file => resolveAssetUrls(env).data + file)
     },
-    // Starts the download before the app's own code has loaded.
-    transformIndexHtml: () => dataFiles.map(href => ({
+    // Every page needs the catalog, so start downloading it before the app's own code has loaded.
+    transformIndexHtml: () => [{
       tag: 'link',
-      attrs: { rel: 'preload', as: 'fetch', crossorigin: true, href },
+      attrs: { rel: 'preload', as: 'fetch', crossorigin: true, href: dataFiles[0] },
       injectTo: 'head' as const,
-    })),
+    }],
     generateBundle(_, bundle) {
       const source = readFileSync(new URL('./sw.js', import.meta.url), 'utf8')
       const assets = Object.keys(bundle)

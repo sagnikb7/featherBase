@@ -5,6 +5,9 @@
 - **The frontend no longer needs a backend.** It loads `data/catalog.json` and `data/birds.json` from the images repository and runs search, filters, Discover, Bird of the Day, and species pages in the browser, using the same code as the API (`src/services/catalog.js`). The API and Netlify function are unchanged but no longer used by the site.
 - Search results follow every keystroke, without the 300 ms delay or a server round trip.
 - App pages open from the release saved by the service worker, and both data files are saved on install, so every species works offline. New releases install in the background and then offer to reload.
+- First visits stay light: a species page or Bird of the Day downloads only that bird (`data/birds/<serial>.json`), and the service worker installs 3 seconds after the page has loaded.
+- The group chips on the home page are there from the start, so the page no longer jumps on laptops and desktops.
+- Netlify serves hashed assets as immutable and fonts with a one-week cache.
 - Local Docker and `pnpm dev` read bird data and photos from the sibling `../birdImages` clone and never contact the CDN. Added `BIRD_DATA_DIR` and `VITE_ASSETS_BASE_URL`; removed `VITE_API_BASE_URL`, which the frontend no longer uses.
 - Removed the image proxy fallback from the frontend. Share cards read photos directly from the CDN.
 

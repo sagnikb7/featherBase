@@ -8,8 +8,14 @@ interface CatalogRecord {
 
 let records: CatalogRecord[] = []
 
-/** Answers requests for both published data files. The app keeps them for the whole page load. */
-export const assetsFetch = vi.fn(async (_url: string) => Response.json(records))
+/** Answers requests for the published data files. The app keeps the big ones for the whole page load. */
+export const assetsFetch = vi.fn(async (url: string) => {
+  const [, serial] = url.match(/\/birds\/(\d+)\.json$/) ?? []
+  if (!serial)
+    return Response.json(records)
+  const bird = records.find(record => record.serialNumber === Number(serial))
+  return bird ? Response.json(bird) : new Response(null, { status: 404 })
+})
 
 export function serveCatalog(birds: CatalogRecord[]) {
   records = birds

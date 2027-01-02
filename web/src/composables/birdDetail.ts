@@ -1,6 +1,6 @@
 import { countTaxonomy } from '../../../src/services/catalog.js'
 import { getTaxonomyMeta } from '../../../src/services/taxonomyGlossary.js'
-import { loadBirds, loadCatalog } from './catalog'
+import { loadBird, loadCatalog } from './catalog'
 import type { Bird } from '~/types/common'
 
 export type BirdDirection = -1 | 1
@@ -24,8 +24,7 @@ export function takePreparedBird(serial: number) {
 }
 
 export async function fetchBirdDetail(serial: number): Promise<Bird | null> {
-  const [birds, catalog] = await Promise.all([loadBirds(), loadCatalog()])
-  const bird = birds.get(serial)
+  const [bird, catalog] = await Promise.all([loadBird(serial), loadCatalog()])
   if (!bird)
     return null
   return {
