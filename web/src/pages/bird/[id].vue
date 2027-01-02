@@ -436,7 +436,6 @@ void getBirdData(routeBirdId.value)
 
       <div class="bird-detail-intro">
         <div class="bird-identity">
-          <SerialBadge v-if="!isPhone" class="bird-identity-serial" :serial="currentBird.serialNumber" />
           <div class="bird-identity-names">
             <h1 class="bird-name">
               {{ currentBird.name }}
@@ -453,7 +452,7 @@ void getBirdData(routeBirdId.value)
             title="Share bird card"
             @click="share"
           >
-            <span v-if="isPhone" class="bird-share-cta-serial" aria-hidden="true">{{ formatSerial(currentBird.serialNumber) }}</span>
+            <span class="bird-share-cta-serial" aria-hidden="true">{{ formatSerial(currentBird.serialNumber) }}</span>
             <span v-if="sharing" class="app-spinner bird-share-cta-icon" aria-hidden="true" />
             <span v-else i-ph-export-bold class="bird-share-cta-icon" aria-hidden="true" />
           </button>

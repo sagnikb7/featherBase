@@ -9,6 +9,10 @@ export function birdImageUrl(image: Image): string {
   return image.cdn ?? ''
 }
 
+export function birdThumbUrl(serialNumber: number): string {
+  return serialNumber > 0 ? `/images/thumbs/${serialNumber}.webp` : ''
+}
+
 export function birdImageProxyUrl(src?: string | null): string {
   if (!src || !src.startsWith(CATALOG_CDN_PREFIX))
     return ''

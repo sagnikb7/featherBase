@@ -98,6 +98,8 @@ Steady-state measurements (5 runs each after 1 warm-up request, measured on macO
 | `/v1.0/birds/1` (detail + meta) | 3,557 B | **8.6 ms** *(5.8–15.2 ms)* | 2,072.9 ms *(119–7,246 ms)* | **~241×** |
 | `/v1.0/birds/groups` | 2,160 B | **9.6 ms** *(4.7–17.1 ms)* | 108.3 ms *(94–129 ms)* | **~11×** |
 | Bird photo JPEG (`#1`) | 22,387 B | **5.4 ms** *(3.0–8.7 ms)* | 96.5 ms *(82–128 ms)* | **~18×** |
+| Bird list WebP thumb (`#1`) | **846 B** *(1.22 MB / 647)* | **4.5 ms** *(3.3–6.9 ms)* | *pending deploy* | **~26.5× smaller** |
+| Bird list WebP thumb (`#197`) | **1,306 B** | **3.1 ms** *(2.5–3.6 ms)* | *pending deploy* | — |
 
 *Note: On Netlify, the `/v1.0/birds/1` spike (`7,246 ms` max) reflects a serverless cold start / redeploy right after push; warm hits returned in `~119 ms`. Local Docker serves straight from Express + local MongoDB with zero cold-start penalty.*
 
@@ -124,6 +126,7 @@ Use `pnpm check` from the root for the same checks used by [CI](.github/workflow
 | `pnpm typecheck` | Check Vue and TypeScript types |
 | `pnpm coverage:backend` | Report backend test coverage |
 | `pnpm build:frontend` | Build the Vue app using installed dependencies |
+| `pnpm thumbs:generate` | Generate `144px` WebP list thumbnails (`web/public/images/thumbs/<serial>.webp`, requires `cwebp`) from `../birdImages`; supports `--serials`, `--force`, and `--dry-run`. `BirdListRow.vue` serves these first and falls back to the full-size CDN image if missing |
 
 Use `pnpm quality` for the full advisory Fallow scan. `pnpm quality:diff --base HEAD` reviews uncommitted changes. For a change that is already committed, pass its starting Git ref instead. Verify flags involving Vue auto-imports, virtual modules, or Mongoose repository methods against the source before removing code.
 

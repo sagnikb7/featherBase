@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { birdImageProxyUrl, birdImageUrl } from '../src/composables/birdImageUrl'
+import { birdImageProxyUrl, birdImageUrl, birdThumbUrl } from '../src/composables/birdImageUrl'
 
 const photo = { file: 'osprey.jpg', cdn: 'https://example.com/osprey.jpg', tags: [] }
 const catalogCdn = 'https://sagnikb7.github.io/featherbase-images/assets/images/optimised_birds/Gygis_candida-adult-1798676078964-1045.jpg'
@@ -27,5 +27,12 @@ describe('bird photo URL', () => {
     expect(birdImageProxyUrl('https://example.com/osprey.jpg')).toBe('')
     expect(birdImageProxyUrl('/images/birds/osprey.jpg')).toBe('')
     expect(birdImageProxyUrl('')).toBe('')
+  })
+
+  it('builds a same-origin WebP thumbnail URL for valid serial numbers', () => {
+    expect(birdThumbUrl(197)).toBe('/images/thumbs/197.webp')
+    expect(birdThumbUrl(1)).toBe('/images/thumbs/1.webp')
+    expect(birdThumbUrl(0)).toBe('')
+    expect(birdThumbUrl(-5)).toBe('')
   })
 })

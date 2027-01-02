@@ -50,6 +50,7 @@ What this script does automatically:
    - `-v ../birdImages/assets/images/optimised_birds:/birdImages/assets/images/optimised_birds:ro` (enables local file-existence skip check inside the container)
 3. Runs native macOS `imagebench-cli compress` (`mozjpeg 4.1.5` `--preset web --metadata remove-all`) from `birdsImgCollector/images` into `birdImages/assets/images/optimised_birds`, verifies every staged JPEG landed in `birdImages`, and removes the staged raw JPEGs from `birdsImgCollector/images/`.
 4. Refreshes `DataCollector/india_birds_master.csv` (`node src/scripts/build-species-list.js`) and syncs MongoDB Atlas to both `data/local-dump/latest/` and local MongoDB (`node --env-file-if-exists=.env src/scripts/sync-db-local.js`).
+5. Generates tiny same-origin WebP list thumbnails (`144px` wide) into `web/public/images/thumbs/<serialNumber>.webp` via `node src/scripts/generate-thumbs.js --serials "<serials>"` (when `cwebp` is installed). `BirdListRow.vue` loads these first and automatically falls back to the full-size CDN image if missing.
 
 ### Step 3 — Post-Run Verification, Report Update & Git Push
 
@@ -65,4 +66,4 @@ What this script does automatically:
 3. **Commit & Push (with user approval) — Push `birdImages` First**:
    - **Important timing order**: `birdsImgCollector` writes `meta.images` to live MongoDB immediately during Step 2, whereas GitHub Pages (`sagnikb7.github.io/featherbase-images`) only serves the JPEGs ~60–120s *after* `birdImages` is pushed (and Fastly caches `404`s for `max-age=600`). Push `birdImages` immediately once approved so CDN propagation finishes right away.
    - In `/Users/sagnikbetal/Desktop/myProjects/birdImages`: stage `assets/images/optimised_birds`, commit, and push to `origin/main` so GitHub Pages CDN publishes the new photos.
-   - In `featherBase`: run `pnpm check && pnpm quality:gate`, then stage `DataCollector/india_birds_master.csv`, `DataCollector/PIPELINE_LEDGER.md`, and `docs/pipeline-explainer.html`, commit, and push.
+   - In `featherBase`: run `pnpm check && pnpm quality:gate`, then stage `DataCollector/india_birds_master.csv`, `DataCollector/PIPELINE_LEDGER.md`, `docs/pipeline-explainer.html`, and any new/updated `web/public/images/thumbs/*.webp`, commit, and push.

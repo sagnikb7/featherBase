@@ -189,23 +189,14 @@
   --identity-control-height: 52px;
 
   display: grid;
-  grid-template-columns: minmax(var(--space-12), max-content) minmax(0, 1fr) var(
-      --space-12
-    );
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
   gap: var(--space-3);
   margin-bottom: var(--space-4);
 }
 
-.bird-identity-serial,
 .bird-share-cta {
   min-block-size: var(--identity-control-height);
-}
-
-.bird-identity-serial {
-  border-radius: var(--radius-md);
-  font-size: var(--text-sm);
-  font-weight: 600;
 }
 
 .bird-identity-names {
@@ -300,18 +291,22 @@
 
 /* ── Share CTA button ── */
 .bird-share-cta {
-  display: grid;
-  place-items: center;
-  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-inline: 11px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 16%, transparent);
   border-radius: var(--radius-md);
   background: var(--color-accent-light);
   color: var(--color-accent);
   cursor: pointer;
-  transition: background var(--transition-fast);
+  transition: background var(--transition-fast), border-color var(--transition-fast);
 }
 
 .bird-share-cta:hover:not(:disabled) {
   background: var(--color-bg-muted);
+  border-color: color-mix(in srgb, var(--color-accent) 28%, transparent);
 }
 
 .bird-share-cta:disabled {
@@ -319,8 +314,20 @@
   cursor: default;
 }
 
+.bird-share-cta-serial {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  padding-right: 7px;
+  border-right: 1px solid
+    color-mix(in srgb, var(--color-accent) 18%, transparent);
+  line-height: 1;
+}
+
 .bird-share-cta-icon {
-  font-size: var(--text-xl);
+  font-size: var(--text-base);
 }
 
 /* ── Status badges ── */

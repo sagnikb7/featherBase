@@ -270,6 +270,32 @@
       flex-wrap: wrap;
     }
 
+    .return-app-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      min-height: 36px;
+      border-radius: var(--radius-md);
+      border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .return-app-btn:hover {
+      background-color: var(--surface-muted);
+      border-color: var(--accent);
+    }
+
+    .return-app-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
     .local-pill {
       font-family: var(--font-mono);
       font-size: 0.76rem;
@@ -1116,6 +1142,10 @@
         </div>
 
         <div class="masthead-controls">
+          <a href="/" class="return-app-btn">
+            <span aria-hidden="true">&larr;</span>
+            Return to app
+          </a>
           <span class="local-pill" title="Served strictly on localhost (/pipeline) — blocked with 404 on every non-localhost domain">Localhost only · /pipeline</span>
           <div class="segmented" role="group" aria-label="Appearance theme">
             <button type="button" class="seg-btn" id="theme-light" aria-pressed="true" onclick="setTheme('light')">Paper</button>

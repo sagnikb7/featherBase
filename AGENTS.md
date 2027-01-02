@@ -31,4 +31,5 @@ When the user asks to release, push a release, or deploy the app, the agent owns
 - Use `.env.template` to document configuration. Keep credentials and live data out of prompts, output, fixtures, and commits.
 - Use fixtures for normal coding and verification. Only connect to a live database or run write operations such as `verify-birds`, imports, and migrations when explicitly requested. Keep taxonomy, conservation status, and other disputed claims tied to source evidence.
 - Let the Vite plugins regenerate `web/auto-imports.d.ts`, `web/components.d.ts`, and `web/typed-router.d.ts`.
+- Bird list card thumbnails live in `web/public/images/thumbs/<serialNumber>.webp` (generated from `../birdImages` via `pnpm thumbs:generate`, requires `cwebp`). Whenever new species images are scraped or replaced, regenerate their thumbnails so Netlify serves the small version (with automatic full-size CDN fallback).
 - Get explicit approval before pushing.

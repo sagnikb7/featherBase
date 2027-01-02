@@ -67,11 +67,8 @@ watch(y, (position) => {
     @click.self="closeMenu"
   >
     <RouterLink to="/" class="desktop-brand" @click="closeMenu">
-      <img src="/featherbase-mark.png" width="44" height="44" alt="">
-      <span class="desktop-brand-text">
-        <span class="desktop-brand-name">featherBase</span>
-        <span class="desktop-brand-tagline">Birds of the Indian Subcontinent</span>
-      </span>
+      <img src="/featherbase-mark.png" width="36" height="36" alt="">
+      <span class="desktop-brand-name">featherBase</span>
     </RouterLink>
 
     <button

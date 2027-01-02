@@ -6,6 +6,7 @@
 // biome-ignore lint: disable
 export {}
 declare global {
+  const BOTD_REFRESH_INTERVAL_MS: typeof import('./src/composables/botd')['BOTD_REFRESH_INTERVAL_MS']
   const EffectScope: typeof import('vue')['EffectScope']
   const HD_VOICE_ID: typeof import('./src/composables/hdVoice')['HD_VOICE_ID']
   const HD_VOICE_LABEL: typeof import('./src/composables/hdVoice')['HD_VOICE_LABEL']
@@ -20,6 +21,7 @@ declare global {
   const birdImageProxyUrl: typeof import('./src/composables/birdImageUrl')['birdImageProxyUrl']
   const birdImageUrl: typeof import('./src/composables/birdImageUrl')['birdImageUrl']
   const birdLocationLinks: typeof import('./src/composables/birdDetail')['birdLocationLinks']
+  const birdThumbUrl: typeof import('./src/composables/birdImageUrl')['birdThumbUrl']
   const buildSimilarSpeciesItems: typeof import('./src/composables/v3Bird')['buildSimilarSpeciesItems']
   const buildV3MonographModel: typeof import('./src/composables/v3Bird')['buildV3MonographModel']
   const canonicalBirdName: typeof import('./src/composables/v3Bird')['canonicalBirdName']
@@ -58,6 +60,7 @@ declare global {
   const formatNarrationText: typeof import('./src/composables/speech')['formatNarrationText']
   const formatSerial: typeof import('./src/composables/format')['formatSerial']
   const generateCard: typeof import('./src/composables/shareCard')['generateCard']
+  const getCachedDailyBird: typeof import('./src/composables/botd')['getCachedDailyBird']
   const getCurrentInstance: typeof import('vue')['getCurrentInstance']
   const getCurrentScope: typeof import('vue')['getCurrentScope']
   const getIucnStatusLabel: typeof import('./src/composables/iucn')['getIucnStatusLabel']
@@ -364,6 +367,7 @@ import { UnwrapRef } from 'vue'
 declare module 'vue' {
   interface GlobalComponents {}
   interface ComponentCustomProperties {
+    readonly BOTD_REFRESH_INTERVAL_MS: UnwrapRef<typeof import('./src/composables/botd')['BOTD_REFRESH_INTERVAL_MS']>
     readonly EffectScope: UnwrapRef<typeof import('vue')['EffectScope']>
     readonly HD_VOICE_ID: UnwrapRef<typeof import('./src/composables/hdVoice')['HD_VOICE_ID']>
     readonly HD_VOICE_LABEL: UnwrapRef<typeof import('./src/composables/hdVoice')['HD_VOICE_LABEL']>
@@ -378,6 +382,7 @@ declare module 'vue' {
     readonly birdImageProxyUrl: UnwrapRef<typeof import('./src/composables/birdImageUrl')['birdImageProxyUrl']>
     readonly birdImageUrl: UnwrapRef<typeof import('./src/composables/birdImageUrl')['birdImageUrl']>
     readonly birdLocationLinks: UnwrapRef<typeof import('./src/composables/birdDetail')['birdLocationLinks']>
+    readonly birdThumbUrl: UnwrapRef<typeof import('./src/composables/birdImageUrl')['birdThumbUrl']>
     readonly buildSimilarSpeciesItems: UnwrapRef<typeof import('./src/composables/v3Bird')['buildSimilarSpeciesItems']>
     readonly buildV3MonographModel: UnwrapRef<typeof import('./src/composables/v3Bird')['buildV3MonographModel']>
     readonly canonicalBirdName: UnwrapRef<typeof import('./src/composables/v3Bird')['canonicalBirdName']>
@@ -416,6 +421,7 @@ declare module 'vue' {
     readonly formatNarrationText: UnwrapRef<typeof import('./src/composables/speech')['formatNarrationText']>
     readonly formatSerial: UnwrapRef<typeof import('./src/composables/format')['formatSerial']>
     readonly generateCard: UnwrapRef<typeof import('./src/composables/shareCard')['generateCard']>
+    readonly getCachedDailyBird: UnwrapRef<typeof import('./src/composables/botd')['getCachedDailyBird']>
     readonly getCurrentInstance: UnwrapRef<typeof import('vue')['getCurrentInstance']>
     readonly getCurrentScope: UnwrapRef<typeof import('vue')['getCurrentScope']>
     readonly getIucnStatusLabel: UnwrapRef<typeof import('./src/composables/iucn')['getIucnStatusLabel']>
