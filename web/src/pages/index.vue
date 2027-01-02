@@ -505,7 +505,7 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <div v-if="groups.length || dailyDiscover" class="group-chips">
+        <div class="group-chips">
           <button
             class="group-chip"
             :class="{ active: isDiscoverMode }"

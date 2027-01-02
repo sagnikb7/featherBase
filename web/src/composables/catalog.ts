@@ -29,8 +29,10 @@ const ALLOWED_VALUES: Record<string, string[]> = {
 
 type CatalogRecord = Pick<Bird, 'serialNumber'> & { image?: string, imageStatus?: string }
 
+const dataUrl = (file: string) => resolveAssetUrls(import.meta.env).data + file
+
 async function fetchData(file: string) {
-  const response = await fetch(resolveAssetUrls(import.meta.env).data + file)
+  const response = await fetch(dataUrl(file))
   if (!response.ok)
     throw new Error('Could not load the bird data')
   return response.json()
@@ -57,11 +59,29 @@ export const loadCatalog = once(async () => {
   })))
 })
 
-/** Everything shown on a bird's page, by serial number. */
+/** Everything shown on the page of every bird, by serial number. */
 export const loadBirds = once(async () => {
   const birds: Bird[] = await fetchData('birds.json')
   return new Map(birds.map(bird => [bird.serialNumber, bird]))
 })
+
+/**
+ * Everything shown on one bird's page. The service worker saves the file with all birds after the
+ * first page has loaded; until then this downloads only the bird that is needed.
+ */
+export async function loadBird(serial: number): Promise<Bird | undefined> {
+  const allSaved = await globalThis.caches?.match(dataUrl('birds.json')).catch(() => undefined)
+  if (!allSaved) {
+    try {
+      return await fetchData(`birds/${serial}.json`)
+    }
+    catch {
+      if (!(await loadCatalog()).bySerial.has(serial))
+        return undefined
+    }
+  }
+  return (await loadBirds()).get(serial)
+}
 
 export async function queryBirds({ page, size, search, ...filters }: BirdQuery): Promise<BirdPage> {
   const query: Record<string, string | undefined> = {}

@@ -52,6 +52,33 @@ describe('searching in the browser', () => {
   })
 })
 
+describe('loading one bird', () => {
+  const requested = () => assetsFetch.mock.calls.map(([url]) => url.split('/data/')[1])
+  const saveAllBirds = (saved: boolean) =>
+    vi.stubGlobal('caches', { match: async () => saved ? new Response() : undefined })
+
+  it('downloads only that bird until all birds are saved on the device', async () => {
+    saveAllBirds(false)
+    expect((await catalog.loadBird(2))?.name).toBe('Grey Francolin')
+    expect(requested()).toEqual(['birds/2.json'])
+
+    saveAllBirds(true)
+    expect((await catalog.loadBird(5))?.name).toBe('Owlet Moth-eater')
+    expect(requested()).toEqual(['birds/2.json', 'birds.json'])
+  })
+
+  it('uses the file with all birds when the single one is missing', async () => {
+    assetsFetch.mockResolvedValueOnce(new Response(null, { status: 404 }))
+    expect((await catalog.loadBird(2))?.name).toBe('Grey Francolin')
+    expect(requested()).toContain('birds.json')
+  })
+
+  it('does not download all birds for a serial that does not exist', async () => {
+    expect(await catalog.loadBird(99)).toBeUndefined()
+    expect(requested()).not.toContain('birds.json')
+  })
+})
+
 it('reads the data from a configured address or from this site in offline mode', async () => {
   const { resolveAssetUrls } = await import('../src/utils/assetUrls')
   expect(resolveAssetUrls({ VITE_ASSETS_BASE_URL: 'https://cdn.example/' }).data).toBe('https://cdn.example/data/')

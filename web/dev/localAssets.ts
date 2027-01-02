@@ -32,10 +32,9 @@ export function localAssets(): Plugin {
         if (!prefix || !folder)
           return next()
 
-        // basename keeps requests inside the folder.
-        const file = path.join(folder, path.basename(pathname))
+        const file = path.join(folder, pathname.slice(prefix.length))
         const type = CONTENT_TYPES[path.extname(file)]
-        if (!type || !fs.existsSync(file)) {
+        if (!type || path.relative(folder, file).startsWith('..') || !fs.existsSync(file)) {
           res.statusCode = 404
           return res.end('Not found')
         }

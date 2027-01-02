@@ -1,5 +1,5 @@
 import { dailyCandidates } from '../../../src/services/catalog.js'
-import { loadBirds, loadCatalog } from './catalog'
+import { loadBird, loadCatalog } from './catalog'
 import type { Bird } from '~/types/common'
 
 const STORAGE_KEY = 'featherbase-daily-bird'
@@ -44,10 +44,10 @@ export function getCachedDailyBird(): { bird: Bird, isFresh: boolean } | null {
 
 export async function fetchDailyBird(): Promise<Bird | null> {
   const day = todayKey()
-  const [catalog, birds] = await Promise.all([loadCatalog(), loadBirds()])
+  const catalog = await loadCatalog()
   const candidates = dailyCandidates(day, catalog.items.map(bird => bird.serialNumber))
   const serial = candidates.find(candidate => catalog.bySerial.get(candidate).imageStatus !== 'no_images_available') ?? candidates[0]
-  const data = birds.get(serial)
+  const data = serial && await loadBird(serial)
   if (!data)
     return null
 

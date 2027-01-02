@@ -88,6 +88,7 @@ declare global {
   const isReadonly: typeof import('vue')['isReadonly']
   const isRef: typeof import('vue')['isRef']
   const isV3PipelineBird: typeof import('./src/composables/v3Bird')['isV3PipelineBird']
+  const loadBird: typeof import('./src/composables/catalog')['loadBird']
   const loadBirds: typeof import('./src/composables/catalog')['loadBirds']
   const loadCatalog: typeof import('./src/composables/catalog')['loadCatalog']
   const makeDestructurable: typeof import('@vueuse/core')['makeDestructurable']
@@ -456,6 +457,7 @@ declare module 'vue' {
     readonly isReadonly: UnwrapRef<typeof import('vue')['isReadonly']>
     readonly isRef: UnwrapRef<typeof import('vue')['isRef']>
     readonly isV3PipelineBird: UnwrapRef<typeof import('./src/composables/v3Bird')['isV3PipelineBird']>
+    readonly loadBird: UnwrapRef<typeof import('./src/composables/catalog')['loadBird']>
     readonly loadBirds: UnwrapRef<typeof import('./src/composables/catalog')['loadBirds']>
     readonly loadCatalog: UnwrapRef<typeof import('./src/composables/catalog')['loadCatalog']>
     readonly makeDestructurable: UnwrapRef<typeof import('@vueuse/core')['makeDestructurable']>
