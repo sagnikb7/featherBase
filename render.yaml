@@ -17,7 +17,7 @@ services:
         value: production
       - key: MONGO_DB
         sync: false
-      - key: VITE_IMG_DELIVERY_MODE
-        value: online
+      - key: VITE_IMAGE_SOURCE
+        value: github
       - key: SERVICE_NAME
         value: feather-base

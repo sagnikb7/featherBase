@@ -6,6 +6,7 @@ import DiscoverHome from '~/components/DiscoverHome.vue'
 import DiscoverPaletteShelf from '~/components/DiscoverPaletteShelf.vue'
 import SerialBadge from '~/components/SerialBadge.vue'
 import { fetchDailyBird } from '~/composables'
+import { isAviCommonsMode } from '~/composables/avicommons'
 import { birdImageUrl } from '~/composables/birdImageUrl'
 import { getCachedDailyBird } from '~/composables/botd'
 import { loadCatalog, queryBirds } from '~/composables/catalog'
@@ -113,7 +114,7 @@ const dailyPhoto = computed(() => {
   const bird = birdOfTheDay.value
   if (!bird)
     return ''
-  if (import.meta.env.VITE_IMG_DELIVERY_MODE === 'avicommons')
+  if (isAviCommonsMode())
     return birdImageUrl({ file: null }, bird.serialNumber)
   return bird.meta?.images?.map(img => birdImageUrl(img, bird.serialNumber)).find(Boolean) ?? ''
 })

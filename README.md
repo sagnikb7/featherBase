@@ -133,7 +133,7 @@ All automated test suites run deterministically using fixtures and fixed UTC clo
 | `pnpm typecheck` | Vue + TypeScript strict check (`vue-tsc --noEmit`) |
 | `pnpm quality:gate` | Fallow architecture cycle check and zero-new-duplication gate |
 | `pnpm quality:diff --base main` | Fallow delta audit against `main` |
-| `pnpm thumbs:generate` | Generate `144px` WebP list thumbnails (`web/public/images/thumbs/<serial>.webp`, requires `cwebp`) |
+| `pnpm thumbs:generate` | Generate `144px` WebP list thumbnails (`../birdImages/assets/images/thumbs/<serial>.webp`, requires `cwebp`) |
 
 ---
 
@@ -151,9 +151,10 @@ All automated test suites run deterministically using fixtures and fixed UTC clo
 | `DISABLE_HTTPS_UPGRADE` | Docker / Root `.env` | `false` (`true` in Docker) | Disables CSP `upgrade-insecure-requests` for plain-HTTP local/LAN Docker serving |
 | `ENABLE_PIPELINE_DOC` | Docker / Root `.env` | `false` (`true` in Docker) | Enables loopback-only `/pipeline` dashboard |
 | `BIRD_IMAGES_DIR` | Shell / Root `.env` | `../birdImages/assets/images/optimised_birds` | Host directory bind-mounted to `/app/public/images/birds:ro` in Docker |
-| `VITE_IMG_DELIVERY_MODE` | `web/.env.local` / Build arg | `online` (`offline` in Docker) | **Baked at Vite build time.** `online` uses GitHub Pages CDN; `offline` serves `/images/birds/<file>` from Express |
+| `BIRD_THUMBS_DIR` | Shell / Root `.env` | `../birdImages/assets/images/thumbs` | Host directory bind-mounted to `/app/public/images/thumbs:ro` in Docker |
+| `VITE_IMAGE_SOURCE` | `web/.env.local` / Build arg | `github` (`local` in dev & Docker, `avicommons` on Netlify) | **Single media source switch** (`web/src/config/imageSources.json`): `local`, `github`, or `avicommons` |
 | `VITE_ENABLE_HD_VOICE` | `web/.env.local` / Build arg | `false` | **Baked at Vite build time.** Toggles experimental on-device Kokoro-82M voice synthesis |
-| `VITE_ASSETS_BASE_URL` | `web/.env.local` / Build env | *(empty: GitHub Pages)* | **Baked at Vite build time.** Where the images repository is published, with its `data/` and `assets/` folders. Add the origin to `connectSrc` and `imgSrc` in `src/middlewares/basic.js` when serving from Express |
+| `VITE_ASSETS_BASE_URL` | `web/.env.local` / Build env | *(empty: GitHub Pages)* | Optional host override when the images repository is published somewhere other than GitHub Pages |
 | `BIRD_DATA_DIR` | Shell / Root `.env` | `../birdImages/data` | Host directory with `catalog.json` and `birds.json`, used by Docker and `pnpm dev` |
 | `CORS_ORIGIN` | Root `.env` / Host | *(empty: disabled)* | Frontend origin allowed to call the API cross-origin, e.g. `https://birds.example.com`. |
 

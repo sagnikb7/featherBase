@@ -108,15 +108,14 @@ To guarantee zero overwrites or broken `/bird/:serial` URLs:
 - **`meta` ([`src/models/metaModel.js`](../src/models/metaModel.js))**:
   - Keyed by `serialNumber`, storing `ebirdSlug`, `imageStatus` (`"complete"` | `"no_images_available"` | `"pending"`), `imageStatusReason`, and `images: [{ file, url, tags }]`. Extinct or unphotographed taxa with zero photos on eBird (e.g., Pink-headed Duck `#33`, Manipur Bush Quail `#64`, Himalayan Quail `#65`) are recorded as `imageStatus: "no_images_available"` so future runs skip them in `0ms` without retrying or timing out.
 
-### How Images Are Stored & Served (`VITE_IMG_DELIVERY_MODE` + GitHub Pages)
-1. **GitHub Pages CDN (`birdImages` → `sagnikb7/featherbase-images`)**:
-   - Compressed JPEGs live in `birdImages/assets/images/optimised_birds/<file>.jpg` and are served publicly via GitHub Pages at `https://sagnikb7.github.io/featherbase-images/assets/images/optimised_birds/<file>.jpg` (`CONSTANTS.cdn.IMAGES_BASE` in [`src/constants/common.js`](../src/constants/common.js)).
-2. **API Join ([`src/services/birdService.js`](../src/services/birdService.js))**:
-   - `getBirdById` joins `birds` and `meta` by `serialNumber`, returning `meta: { ebirdSlug, images: [{ file, cdn, tags }] }`.
-   - `GET /v1.0/birds/image-proxy?url=...` ([`src/utils/catalogImage.js`](../src/utils/catalogImage.js)) proxies only HTTPS URLs inside `IMAGES_BASE` with same-origin headers so HTML5 Canvas can render shareable trading cards without CORS tainting.
-3. **Frontend `VITE_IMG_DELIVERY_MODE` ([`web/src/composables/birdImageUrl.ts`](../web/src/composables/birdImageUrl.ts))**:
-   - `online` *(default in production)*: `<BirdImage>` loads `image.cdn` directly from `sagnikb7.github.io`.
-   - `offline` *(local dev without internet)*: `<BirdImage>` requests `/images/birds/${image.file}`, which Vite ([`web/dev/localAssets.ts`](../web/dev/localAssets.ts)) serves from the sibling `birdImages` clone.
+### How Images Are Stored & Served (`web/src/config/imageSources.json` + `VITE_IMAGE_SOURCE`)
+`featherBase` is a code-only repository and never hosts bird photos or thumbnails. All compressed JPEGs (`assets/images/optimised_birds/`) and `144px` WebP list thumbnails (`assets/images/thumbs/`) live in the sibling `birdImages` repo (`sagnikb7/featherbase-images`).
+1. **Single source config ([`web/src/config/imageSources.json`](../web/src/config/imageSources.json))**:
+   - `local` *(default in dev & Docker)*: Serves `/data/`, `/images/birds/`, and `/images/thumbs/` from sibling `../birdImages`.
+   - `github`: Serves data, photos, and WebP thumbnails from `https://sagnikb7.github.io/featherbase-images/`.
+   - `avicommons` *(Netlify default)*: Serves `480` detail and `160` thumbnail JPEGs from `https://static.avicommons.org/` (data still from `featherbase-images`), with `/v1.0/birds/image-proxy` fallback for Canvas share cards.
+2. **Switch with one env var (`VITE_IMAGE_SOURCE`)**:
+   - Set `VITE_IMAGE_SOURCE=local|github|avicommons` in `netlify.toml`, `render.yaml`, `docker-compose.yml`, or `web/.env.local` (read via [`web/src/utils/assetUrls.ts`](../web/src/utils/assetUrls.ts) and [`web/src/composables/birdImageUrl.ts`](../web/src/composables/birdImageUrl.ts)).
 
 ---
 

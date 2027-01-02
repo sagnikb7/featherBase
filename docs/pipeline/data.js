@@ -191,7 +191,7 @@ const STAGE_DATA = {
     title: 'birdImages GitHub Pages CDN & delivery modes',
     cmd: 'Served via sagnikb7.github.io/featherbase-images',
     files: 'birdImages/assets/images/optimised_birds/*.jpg',
-    engine: 'VITE_IMG_DELIVERY_MODE (online | offline)',
+    engine: 'VITE_IMAGE_SOURCE (local | github | avicommons)',
     guard: 'Online mode serves CDN (+ /v1.0/birds/image-proxy for Canvas share cards); offline mode proxies local /images/birds/.'
   }
 };
@@ -278,7 +278,7 @@ const SKILL_BLUEPRINTS = {
       { badge: 'Step 3/6', env: 'macOS · arm64', title: 'mozjpeg web compression & cleanup', body: 'Runs ImageBench CLI (--preset web --metadata remove-all), verifies every staged filename exists in birdImages, then deletes raw staged JPGs.', io: 'Moves: images/*.jpg → birdImages/.../optimised_birds/*.jpg' },
       { badge: 'Step 4/6', env: 'macOS · Node', title: 'Master CSV inventory refresh', body: 'Reconciles birdImages directory filenames back into DataCollector/india_birds_master.csv so has_images=true and image_count=4 are persisted.', io: 'Updates: DataCollector/india_birds_master.csv' },
       { badge: 'Step 5/6', env: 'Atlas → Local', title: 'Dual local snapshot & MongoDB sync', body: 'Pulls updated birds + meta from Atlas into gitignored data/local-dump/latest/ AND upserts your local mongodb://localhost:27017/featherBase instance.', io: 'Updates: data/local-dump/latest/* + local MongoDB' },
-      { badge: 'Step 6/6', env: 'cwebp · Local', title: 'WebP list thumbnails + push birdImages', body: 'Generates 144px WebP thumbnails via generate-thumbs.js (when cwebp is installed), then push birdImages first so sagnikb7.github.io deploys (~90s).', io: 'Writes: web/public/images/thumbs/<serial>.webp' }
+      { badge: 'Step 6/6', env: 'cwebp · Local', title: 'WebP list thumbnails + push birdImages', body: 'Generates 144px WebP thumbnails into ../birdImages/assets/images/thumbs/ via generate-thumbs.js (when cwebp is installed), then push birdImages first so sagnikb7.github.io deploys (~90s).', io: 'Writes: ../birdImages/assets/images/thumbs/<serial>.webp' }
     ]
   },
   data: {
@@ -538,7 +538,7 @@ const SCRIPT_CATALOG = [
     cmd: 'pnpm thumbs:generate',
     path: 'src/scripts/generate-thumbs.js',
     tokens: '0 LLM tokens',
-    boundary: 'Local birdImages → web/public/images/thumbs',
+    boundary: 'Local birdImages → ../birdImages/assets/images/thumbs',
     desc: 'Generates 144px wide WebP list thumbnails via cwebp (797 generated so far) from ../birdImages/assets/images/optimised_birds/ for fast same-origin BirdListRow loading.'
   },
   {

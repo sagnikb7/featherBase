@@ -1,0 +1,27 @@
+{
+  "defaultSource": "github",
+  "sources": {
+    "local": {
+      "label": "Local sibling ../birdImages (dev & Docker)",
+      "dataBaseUrl": "/data/",
+      "photosBaseUrl": "/images/birds/",
+      "thumbsBaseUrl": "/images/thumbs/",
+      "thumbExt": ".webp"
+    },
+    "github": {
+      "label": "GitHub Pages CDN (sagnikb7/featherbase-images)",
+      "dataBaseUrl": "https://sagnikb7.github.io/featherbase-images/data/",
+      "photosBaseUrl": "https://sagnikb7.github.io/featherbase-images/assets/images/optimised_birds/",
+      "thumbsBaseUrl": "https://sagnikb7.github.io/featherbase-images/assets/images/thumbs/",
+      "thumbExt": ".webp"
+    },
+    "avicommons": {
+      "label": "AviCommons CDN (Netlify default)",
+      "dataBaseUrl": "https://sagnikb7.github.io/featherbase-images/data/",
+      "photosBaseUrl": "https://static.avicommons.org/",
+      "thumbsBaseUrl": "https://static.avicommons.org/",
+      "photoSize": 480,
+      "thumbSize": 160
+    }
+  }
+}

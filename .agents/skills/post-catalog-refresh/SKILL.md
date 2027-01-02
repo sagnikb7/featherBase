@@ -179,7 +179,7 @@ for (const b of birds) {
   }
 }
 const missingThumbs = meta
-  .filter(m => m.imageStatus === "complete" && !fs.existsSync(`web/public/images/thumbs/${m.serialNumber}.webp`))
+  .filter(m => m.imageStatus === "complete" && !fs.existsSync(`../birdImages/assets/images/thumbs/${m.serialNumber}.webp`))
   .map(m => m.serialNumber);
 const unavailable = meta.filter(m => m.imageStatus === "no_images_available").map(m => m.serialNumber);
 console.log("Weight coverage:", pct(hasWeight));

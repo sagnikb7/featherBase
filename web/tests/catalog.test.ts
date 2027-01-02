@@ -79,9 +79,27 @@ describe('loading one bird', () => {
   })
 })
 
-it('reads the data from a configured address or from this site in offline mode', async () => {
+it('resolves data, photo, and thumbnail URLs from imageSources.json via VITE_IMAGE_SOURCE', async () => {
   const { resolveAssetUrls } = await import('../src/utils/assetUrls')
-  expect(resolveAssetUrls({ VITE_ASSETS_BASE_URL: 'https://cdn.example/' }).data).toBe('https://cdn.example/data/')
-  expect(resolveAssetUrls({ VITE_IMG_DELIVERY_MODE: 'offline', VITE_ASSETS_BASE_URL: 'https://cdn.example' }))
-    .toEqual({ data: '/data/', photos: '/images/birds/' })
+  expect(resolveAssetUrls({ VITE_IMAGE_SOURCE: 'github', VITE_ASSETS_BASE_URL: 'https://cdn.example/' }))
+    .toEqual({
+      source: 'github',
+      data: 'https://cdn.example/data/',
+      photos: 'https://cdn.example/assets/images/optimised_birds/',
+      thumbs: 'https://cdn.example/assets/images/thumbs/',
+    })
+  expect(resolveAssetUrls({ VITE_IMAGE_SOURCE: 'local', VITE_ASSETS_BASE_URL: 'https://cdn.example' }))
+    .toEqual({
+      source: 'local',
+      data: '/data/',
+      photos: '/images/birds/',
+      thumbs: '/images/thumbs/',
+    })
+  expect(resolveAssetUrls({ VITE_IMAGE_SOURCE: 'avicommons' }))
+    .toEqual({
+      source: 'avicommons',
+      data: 'https://sagnikb7.github.io/featherbase-images/data/',
+      photos: 'https://static.avicommons.org/',
+      thumbs: 'https://static.avicommons.org/',
+    })
 })

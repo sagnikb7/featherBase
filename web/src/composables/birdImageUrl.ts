@@ -13,7 +13,7 @@ export function birdThumbUrl(serialNumber: number): string {
   if (isAviCommonsMode())
     return getAviCommonsImageUrl(serialNumber, 160)
 
-  return serialNumber > 0 ? `/images/thumbs/${serialNumber}.webp` : ''
+  return serialNumber > 0 ? `${resolveAssetUrls(import.meta.env).thumbs}${serialNumber}.webp` : ''
 }
 
 export function birdThumbnailPhotoUrl(thumb?: BirdThumbnail | null, serialNumber?: number): string {

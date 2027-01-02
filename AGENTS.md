@@ -47,5 +47,5 @@ When the user asks to release, push a release, or deploy:
 - Use fixtures for routine coding and testing. Connect to live MongoDB or run write/sync jobs (`pnpm db:sync-local`, `pnpm db:dump`, `verify-birds`, batch upserts) only when explicitly requested.
 - In Docker (`docker-compose.yml`), `AUTO_SYNC_LOCAL_DUMP=true` automatically reconciles the `mongo` container from `data/local-dump/latest/manifest.json` on startup whenever a newer local dump exists.
 - Let Vite plugins regenerate `web/auto-imports.d.ts`, `web/components.d.ts`, and `web/typed-router.d.ts`.
-- List thumbnails live in `web/public/images/thumbs/<serialNumber>.webp` (generated via `pnpm thumbs:generate` from `../birdImages` using `cwebp`). Regenerate thumbnails whenever species photos are added or replaced.
+- **Code-only repo rule:** `featherBase` exclusively hosts code and never stores bird photos or list thumbnails. Both compressed JPEGs (`../birdImages/assets/images/optimised_birds/`) and `144px` WebP thumbnails (`../birdImages/assets/images/thumbs/<serialNumber>.webp`, generated via `pnpm thumbs:generate` using `cwebp`) live in the sibling `birdImages` repo. Image/data sources are configured solely via `web/src/config/imageSources.json` and `VITE_IMAGE_SOURCE` (`local` | `github` | `avicommons`).
 - Always get explicit user approval before running `git push`.

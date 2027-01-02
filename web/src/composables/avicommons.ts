@@ -1,4 +1,6 @@
+import imageSourcesConfig from '../config/imageSources.json'
 import aviCommonsData from '../data/avicommons-lean.json'
+import { resolveImageSource } from '../utils/assetUrls'
 
 export type AviCommonsSize = 160 | 240 | 320 | 480 | 900
 
@@ -14,12 +16,12 @@ export interface AviCommonsAttribution {
   license: string
 }
 
-const AVICOMMONS_ORIGIN = 'https://static.avicommons.org'
+const AVICOMMONS_ORIGIN = imageSourcesConfig.sources.avicommons.photosBaseUrl.replace(/\/+$/, '')
 const AVICOMMONS_PATH_RE = /^\/[a-z0-9]+-\d+-(?:160|240|320|480|900)\.jpg$/i
 const LEAN_INDEX: Record<string, string[]> = aviCommonsData
 
 export function isAviCommonsMode(): boolean {
-  return import.meta.env.VITE_IMG_DELIVERY_MODE === 'avicommons'
+  return resolveImageSource(import.meta.env) === 'avicommons'
 }
 
 export function isAviCommonsUrl(src?: string | null): boolean {

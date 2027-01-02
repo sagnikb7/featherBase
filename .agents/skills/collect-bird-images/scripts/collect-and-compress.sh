@@ -168,12 +168,12 @@ printf '==> [5/5] Syncing MongoDB Atlas -> local dump & local MongoDB\n'
 node --env-file-if-exists=.env src/scripts/sync-db-local.js
 
 if command -v cwebp >/dev/null 2>&1; then
-  printf '==> Generating list thumbnails for serials (%s)\n' "$TARGET_SERIALS"
+  printf '==> Generating list thumbnails into birdImages/assets/images/thumbs for serials (%s)\n' "$TARGET_SERIALS"
   node src/scripts/generate-thumbs.js --serials "$TARGET_SERIALS"
 else
-  printf 'Warning: cwebp not found; skipping web/public/images/thumbs/ generation.\n' >&2
+  printf 'Warning: cwebp not found; skipping birdImages/assets/images/thumbs/ generation.\n' >&2
 fi
 
-NEW_IMG_COUNT="$(git -C "$BIRD_IMAGES_REPO" status --porcelain assets/images/optimised_birds | wc -l | tr -d ' ')"
-printf '\nDone! Untracked/modified images ready in birdImages: %s\n' "$NEW_IMG_COUNT"
-printf 'Next: update DataCollector/PIPELINE_LEDGER.md & docs/pipeline-explainer.html, then commit birdImages and featherBase (including web/public/images/thumbs/).\n'
+NEW_IMG_COUNT="$(git -C "$BIRD_IMAGES_REPO" status --porcelain assets/images | wc -l | tr -d ' ')"
+printf '\nDone! Untracked/modified images & thumbnails ready in birdImages: %s\n' "$NEW_IMG_COUNT"
+printf 'Next: update DataCollector/PIPELINE_LEDGER.md & docs/pipeline/data.js, then commit media in birdImages (featherBase is code-only and never hosts bird photos/thumbnails).\n'

@@ -2,6 +2,7 @@
 import type { Theme } from '~/composables'
 import BirdCardShareOptions from '~/components/BirdCardShareOptions.vue'
 import { fetchDailyBird, fireUnlockConfetti, unlockMidnight, usePwaInstall } from '~/composables'
+import { isAviCommonsMode } from '~/composables/avicommons'
 import { birdImageUrl } from '~/composables/birdImageUrl'
 import { useHdVoice } from '~/composables/hdVoice'
 import { setTheme, settings } from '~/composables/settings'
@@ -13,6 +14,9 @@ const { showInstallCard, hasNativePrompt, isIOS, isMacSafari, installApp } = use
 const hdVoice = useHdVoice()
 const appVersion: string = import.meta.env.VITE_APP_VERSION
 const copyrightYear = new Date().getFullYear()
+const dataSourcesLabel = isAviCommonsMode()
+  ? 'AviCommons, Wikipedia & LLMs'
+  : 'Wikipedia & LLMs'
 
 const themeOptions: { value: Theme, label: string, description: string, icon: string }[] = [
   { value: 'light', label: 'Light', description: 'Always use light mode', icon: 'i-ph-sun-duotone' },
@@ -106,7 +110,7 @@ function getPreparedDailyCard() {
     if (!bird)
       throw new Error('Daily bird unavailable')
 
-    const photo = import.meta.env.VITE_IMG_DELIVERY_MODE === 'avicommons'
+    const photo = isAviCommonsMode()
       ? birdImageUrl({ file: null }, bird.serialNumber)
       : (bird.meta?.images?.map(img => birdImageUrl(img, bird.serialNumber)).find(Boolean) ?? '')
     return prepareBirdCard(bird, photo, true)
@@ -396,7 +400,7 @@ async function spreadTheWord() {
             </div>
             <div class="settings-row">
               <span class="settings-row-label">Data sources</span>
-              <span class="settings-row-value">eBird, Wikipedia &amp; LLMs</span>
+              <span class="settings-row-value">{{ dataSourcesLabel }}</span>
             </div>
             <a
               href="https://github.com/sagnikb7/featherBase"

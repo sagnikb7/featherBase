@@ -7,22 +7,27 @@ const SIBLING_REPO = path.resolve(__dirname, '../../../birdImages')
 const FOLDERS = {
   '/data/': process.env.BIRD_DATA_DIR || path.join(SIBLING_REPO, 'data'),
   '/images/birds/': process.env.BIRD_IMAGES_DIR || path.join(SIBLING_REPO, 'assets/images/optimised_birds'),
+  '/images/thumbs/': process.env.BIRD_THUMBS_DIR || path.join(SIBLING_REPO, 'assets/images/thumbs'),
 }
-const CONTENT_TYPES: Record<string, string> = { '.json': 'application/json', '.jpg': 'image/jpeg' }
+const CONTENT_TYPES: Record<string, string> = {
+  '.json': 'application/json',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
+}
 
 /**
- * Serves bird data and photos from the sibling clone of the images repository during `pnpm dev`,
- * so local work never touches the CDN. Set VITE_IMG_DELIVERY_MODE=online to use the published files.
+ * Serves bird data, photos, and thumbnails from the sibling birdImages clone during `pnpm dev`,
+ * so local work never touches the CDN. Set VITE_IMAGE_SOURCE=github or avicommons to test remote sources.
  */
 export function localAssets(): Plugin {
   return {
     name: 'featherbase-local-assets',
     apply: 'serve',
     config() {
-      process.env.VITE_IMG_DELIVERY_MODE ||= 'offline'
+      process.env.VITE_IMAGE_SOURCE ||= 'local'
     },
     configureServer(server) {
-      if (process.env.VITE_IMG_DELIVERY_MODE === 'offline' && !fs.existsSync(path.join(FOLDERS['/data/'], 'catalog.json'))) {
+      if (process.env.VITE_IMAGE_SOURCE === 'local' && !fs.existsSync(path.join(FOLDERS['/data/'], 'catalog.json'))) {
         server.config.logger.warn(`No bird data in ${FOLDERS['/data/']}. Clone the images repository next to this one:\n`
           + '  git clone https://github.com/sagnikb7/featherbase-images.git ../birdImages')
       }

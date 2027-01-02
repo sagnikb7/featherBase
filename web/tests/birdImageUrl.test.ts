@@ -9,20 +9,25 @@ afterEach(() => {
 })
 
 describe('bird photo URL', () => {
-  it('uses the published photo in online mode', () => {
-    vi.stubEnv('VITE_IMG_DELIVERY_MODE', 'online')
+  it('uses GitHub Pages CDN photos and thumbs when VITE_IMAGE_SOURCE=github', () => {
+    vi.stubEnv('VITE_IMAGE_SOURCE', 'github')
     expect(birdImageUrl(photo)).toBe('https://sagnikb7.github.io/featherbase-images/assets/images/optimised_birds/osprey.jpg')
     expect(birdImageUrl({ ...photo, file: null })).toBe('')
+    expect(birdThumbUrl(197)).toBe('https://sagnikb7.github.io/featherbase-images/assets/images/thumbs/197.webp')
   })
 
-  it('uses a local image file in offline mode and handles a missing file', () => {
-    vi.stubEnv('VITE_IMG_DELIVERY_MODE', 'offline')
+  it('uses local birdImages photos and thumbs when VITE_IMAGE_SOURCE=local', () => {
+    vi.stubEnv('VITE_IMAGE_SOURCE', 'local')
     expect(birdImageUrl(photo)).toBe('/images/birds/osprey.jpg')
     expect(birdImageUrl({ ...photo, file: null })).toBe('')
+    expect(birdThumbUrl(197)).toBe('/images/thumbs/197.webp')
+    expect(birdThumbUrl(1)).toBe('/images/thumbs/1.webp')
+    expect(birdThumbUrl(0)).toBe('')
+    expect(birdThumbUrl(-5)).toBe('')
   })
 
   it('uses AviCommons 480 for details/features and 160 for thumbnails with no CDN fallback', () => {
-    vi.stubEnv('VITE_IMG_DELIVERY_MODE', 'avicommons')
+    vi.stubEnv('VITE_IMAGE_SOURCE', 'avicommons')
     expect(birdImageUrl(photo, 1)).toBe('https://static.avicommons.org/fuwduc-339539195-480.jpg')
     expect(birdThumbnailPhotoUrl({ file: 'osprey.jpg' }, 1)).toBe('https://static.avicommons.org/fuwduc-339539195-480.jpg')
     expect(birdThumbUrl(1)).toBe('https://static.avicommons.org/fuwduc-339539195-160.jpg')
@@ -32,13 +37,6 @@ describe('bird photo URL', () => {
     expect(birdThumbUrl(33)).toBe('')
     // #248 Lesser Sand Plover uses the explicit lessap2 override
     expect(getAviCommonsImageUrl(248, 480)).toMatch(/^https:\/\/static\.avicommons\.org\/lessap2-\d+-480\.jpg$/)
-  })
-
-  it('builds a same-origin WebP thumbnail URL for valid serial numbers', () => {
-    expect(birdThumbUrl(197)).toBe('/images/thumbs/197.webp')
-    expect(birdThumbUrl(1)).toBe('/images/thumbs/1.webp')
-    expect(birdThumbUrl(0)).toBe('')
-    expect(birdThumbUrl(-5)).toBe('')
   })
 
   it('normalizes AviCommons license labels and extracts attribution metadata', () => {

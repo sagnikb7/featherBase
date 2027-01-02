@@ -1,13 +1,56 @@
-const PUBLISHED_ASSETS = 'https://sagnikb7.github.io/featherbase-images'
+import imageSourcesConfig from '../config/imageSources.json'
+
+export type ImageSourceId = keyof typeof imageSourcesConfig.sources
+
+export interface ResolvedAssetUrls {
+  source: ImageSourceId
+  data: string
+  photos: string
+  thumbs: string
+}
+
+const DEFAULT_SOURCE: ImageSourceId = imageSourcesConfig.defaultSource as ImageSourceId
+
+export function resolveImageSource(env: Record<string, string | undefined>): ImageSourceId {
+  const raw = env.VITE_IMAGE_SOURCE?.trim().toLowerCase()
+  if (raw === 'local' || raw === 'github' || raw === 'avicommons')
+    return raw
+  return DEFAULT_SOURCE
+}
 
 /**
- * Where bird data and photos come from: this site itself in offline mode, otherwise the published
- * images repository or the copy of it at VITE_ASSETS_BASE_URL. Also used by the build, so the
- * settings are passed in.
+ * Single source of truth for where bird data, full photos, and list thumbnails load from.
+ * Controlled solely by VITE_IMAGE_SOURCE ("local" | "github" | "avicommons") with definitions
+ * in web/src/config/imageSources.json. VITE_ASSETS_BASE_URL optionally overrides the base host
+ * for self-hosted mirrors when using "github" or "avicommons" data.
  */
-export function resolveAssetUrls(env: Record<string, string | undefined>) {
-  if (env.VITE_IMG_DELIVERY_MODE === 'offline')
-    return { data: '/data/', photos: '/images/birds/' }
-  const base = (env.VITE_ASSETS_BASE_URL || PUBLISHED_ASSETS).replace(/\/+$/, '')
-  return { data: `${base}/data/`, photos: `${base}/assets/images/optimised_birds/` }
+export function resolveAssetUrls(env: Record<string, string | undefined>): ResolvedAssetUrls {
+  const source = resolveImageSource(env)
+  const cfg = imageSourcesConfig.sources[source]
+
+  if (source === 'local') {
+    return {
+      source,
+      data: cfg.dataBaseUrl,
+      photos: cfg.photosBaseUrl,
+      thumbs: cfg.thumbsBaseUrl,
+    }
+  }
+
+  const customBase = env.VITE_ASSETS_BASE_URL?.trim().replace(/\/+$/, '')
+  if (customBase) {
+    return {
+      source,
+      data: `${customBase}/data/`,
+      photos: source === 'github' ? `${customBase}/assets/images/optimised_birds/` : cfg.photosBaseUrl,
+      thumbs: source === 'github' ? `${customBase}/assets/images/thumbs/` : cfg.thumbsBaseUrl,
+    }
+  }
+
+  return {
+    source,
+    data: cfg.dataBaseUrl,
+    photos: cfg.photosBaseUrl,
+    thumbs: cfg.thumbsBaseUrl,
+  }
 }

@@ -124,7 +124,7 @@
 ## 3. Next Queued Batches (Awaiting User Approval)
 
 - **Track A — Next New Species Batch (`data/birdsV2/81.json`, `#801–810`, 10 species)**:
-  Run `pnpm pipeline:status --serials "801-810"` to inspect and confirm before execution. *(Note: `#1–800` are complete in MongoDB, local dump, `birdImages`, and `web/public/images/thumbs/`.)*
+  Run `pnpm pipeline:status --serials "801-810"` to inspect and confirm before execution. *(Note: `#1–800` are complete in MongoDB, local dump, and `birdImages` including `assets/images/thumbs/`.)*
 - **Track B — Legacy Enrichment / Re-verification**:
   Complete! All `#1–610` are now `fb-pipeline-v3.0` verified in MongoDB with resolved images.
 

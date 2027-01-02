@@ -4,7 +4,7 @@ import path from 'node:path';
 
 const DEFAULT_META_PATH = path.resolve(process.cwd(), 'data/local-dump/latest/meta.json');
 const DEFAULT_IMAGES_DIR = path.resolve(process.cwd(), '../birdImages/assets/images/optimised_birds');
-const DEFAULT_OUT_DIR = path.resolve(process.cwd(), 'web/public/images/thumbs');
+const DEFAULT_OUT_DIR = path.resolve(process.cwd(), '../birdImages/assets/images/thumbs');
 
 function parseSerialSet(spec) {
   const set = new Set();

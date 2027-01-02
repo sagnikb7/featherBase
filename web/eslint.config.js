@@ -4,6 +4,6 @@ export default antfu(
   {
     unocss: true,
     formatters: true,
-    ignores: ['src/data/avicommons-lean.json'],
+    ignores: ['src/data/avicommons-lean.json', 'src/config/imageSources.json'],
   },
 )

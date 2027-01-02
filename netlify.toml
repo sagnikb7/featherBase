@@ -9,7 +9,7 @@
 
 [build.environment]
   NODE_VERSION = "22"
-  VITE_IMG_DELIVERY_MODE = "avicommons"
+  VITE_IMAGE_SOURCE = "avicommons"
 
 [[headers]]
   for = "/*"
@@ -36,11 +36,6 @@
 
 [[headers]]
   for = "/fonts/*"
-  [headers.values]
-    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
-
-[[headers]]
-  for = "/images/thumbs/*"
   [headers.values]
     Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
 

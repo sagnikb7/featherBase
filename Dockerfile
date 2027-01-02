@@ -4,10 +4,10 @@ FROM node:22-bookworm-slim AS base
 WORKDIR /app
 RUN corepack enable && corepack prepare pnpm@10.34.5 --activate
 
-# Stage 1: Build Vue frontend with offline image delivery baked in
+# Stage 1: Build Vue frontend with image source baked in (local | github | avicommons)
 FROM base AS web-build
-ARG VITE_IMG_DELIVERY_MODE=offline
-ENV VITE_IMG_DELIVERY_MODE=${VITE_IMG_DELIVERY_MODE}
+ARG VITE_IMAGE_SOURCE=local
+ENV VITE_IMAGE_SOURCE=${VITE_IMAGE_SOURCE}
 COPY web/package.json web/pnpm-lock.yaml ./web/
 RUN pnpm --dir web install --frozen-lockfile
 COPY package.json ./
@@ -34,7 +34,7 @@ COPY package.json index.js ./
 COPY src ./src
 COPY data/taxonomy_glossary.json ./data/taxonomy_glossary.json
 COPY --from=web-build /app/web/dist ./web/dist
-RUN mkdir -p /app/public/images/birds
+RUN mkdir -p /app/public/images/birds /app/public/images/thumbs
 
 EXPOSE 8888
 HEALTHCHECK --interval=15s --timeout=5s --start-period=15s --retries=3 \
@@ -47,4 +47,5 @@ CMD ["node", "index.js"]
 #   docker build --target portable --build-context birdimages=../birdImages -t featherbase:offline .
 FROM runtime AS portable
 COPY --from=birdimages assets/images/optimised_birds ./public/images/birds
+COPY --from=birdimages assets/images/thumbs ./public/images/thumbs
 COPY --from=birdimages data ./public/data
