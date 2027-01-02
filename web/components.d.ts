@@ -9,6 +9,7 @@ declare module 'vue' {
   export interface GlobalComponents {
     AppToast: typeof import('./src/components/AppToast.vue')['default']
     BirdCardShareOptions: typeof import('./src/components/BirdCardShareOptions.vue')['default']
+    BirdDietPanel: typeof import('./src/components/BirdDietPanel.vue')['default']
     BirdImage: typeof import('./src/components/BirdImage.vue')['default']
     BirdListRow: typeof import('./src/components/BirdListRow.vue')['default']
     BirdV3Monograph: typeof import('./src/components/BirdV3Monograph.vue')['default']
