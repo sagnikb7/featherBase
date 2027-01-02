@@ -1,7 +1,7 @@
 import { buildCatalogIndex, searchCatalog } from '../../../src/services/catalog.js'
 import * as facets from '../../../src/services/discoverFacets.js'
 import { resolveAssetUrls } from '../utils/assetUrls'
-import type { ActiveFilterLens, BirdListEntry } from '~/types/common'
+import type { ActiveFilterLens, Bird, BirdListEntry } from '~/types/common'
 
 interface BirdQuery {
   page?: number
@@ -27,27 +27,41 @@ const ALLOWED_VALUES: Record<string, string[]> = {
   habitatRealm: facets.VALID_HABITAT_REALMS,
 }
 
-async function fetchCatalog() {
-  const response = await fetch(`${resolveAssetUrls(import.meta.env).data}catalog.json`)
+type CatalogRecord = Pick<Bird, 'serialNumber'> & { image?: string, imageStatus?: string }
+
+async function fetchData(file: string) {
+  const response = await fetch(resolveAssetUrls(import.meta.env).data + file)
   if (!response.ok)
-    throw new Error('Could not load the catalog')
-  const birds: { image?: string }[] = await response.json()
+    throw new Error('Could not load the bird data')
+  return response.json()
+}
+
+/** Downloads a data file once per page load. A failed download is tried again on the next call. */
+function once<T>(load: () => Promise<T>) {
+  let result: Promise<T> | undefined
+  return () => {
+    result ??= load().catch((error) => {
+      result = undefined
+      throw error
+    })
+    return result
+  }
+}
+
+/** Short fields of every bird, for search, lists, and the home page. */
+export const loadCatalog = once(async () => {
+  const birds: CatalogRecord[] = await fetchData('catalog.json')
   return buildCatalogIndex(birds.map(({ image, ...bird }) => ({
     ...bird,
-    thumbnail: image ? { file: image, cdn: null } : null,
+    thumbnail: image ? { file: image } : null,
   })))
-}
+})
 
-let catalog: ReturnType<typeof fetchCatalog> | undefined
-
-/** Downloads the catalog once per page load. A failed download is tried again on the next call. */
-export function loadCatalog() {
-  catalog ??= fetchCatalog().catch((error) => {
-    catalog = undefined
-    throw error
-  })
-  return catalog
-}
+/** Everything shown on a bird's page, by serial number. */
+export const loadBirds = once(async () => {
+  const birds: Bird[] = await fetchData('birds.json')
+  return new Map(birds.map(bird => [bird.serialNumber, bird]))
+})
 
 export async function queryBirds({ page, size, search, ...filters }: BirdQuery): Promise<BirdPage> {
   const query: Record<string, string | undefined> = {}

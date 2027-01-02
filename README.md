@@ -57,7 +57,7 @@ Installed sessions open offline using cached shell assets and previously viewed 
    ```bash
    pnpm dev
    ```
-   Open **[http://localhost:8418](http://localhost:8418)**. Vite proxies `/v1.0/*` API calls and local `/images/*` requests to Express on port `8888` (`pnpm dev:BE` and `pnpm dev:FE` run each side independently).
+   Open **[http://localhost:8418](http://localhost:8418)**. The frontend needs only bird data and photos, not Express or MongoDB, so `pnpm dev:FE` is enough to work on it.
 
 ---
 
@@ -68,7 +68,7 @@ FeatherBase runs **100% offline** in Docker Compose with `mongo:7`, self-hosted 
 ### Prerequisites
 - Docker Desktop or OrbStack (Compose v2)
 - Local database snapshot in `data/local-dump/latest/` (`pnpm db:sync-local` or `pnpm db:dump` mirrors Atlas locally)
-- The images repository cloned next to this one as `../birdImages` (`git clone https://github.com/sagnikb7/featherbase-images.git ../birdImages`). It holds the photos and the bird data; use `BIRD_IMAGES_DIR` and `BIRD_DATA_DIR` if it lives elsewhere. `pnpm dev` reads the same folders, and uses the published files when there is no clone
+- The images repository cloned next to this one as `../birdImages` (`git clone https://github.com/sagnikb7/featherbase-images.git ../birdImages`). It holds the photos and the bird data; use `BIRD_IMAGES_DIR` and `BIRD_DATA_DIR` if it lives elsewhere. `pnpm dev` reads the same folders. Neither uses the CDN
 
 ### Lifecycle Commands
 
@@ -153,8 +153,9 @@ All automated test suites run deterministically using fixtures and fixed UTC clo
 | `BIRD_IMAGES_DIR` | Shell / Root `.env` | `../birdImages/assets/images/optimised_birds` | Host directory bind-mounted to `/app/public/images/birds:ro` in Docker |
 | `VITE_IMG_DELIVERY_MODE` | `web/.env.local` / Build arg | `online` (`offline` in Docker) | **Baked at Vite build time.** `online` uses GitHub Pages CDN; `offline` serves `/images/birds/<file>` from Express |
 | `VITE_ENABLE_HD_VOICE` | `web/.env.local` / Build arg | `false` | **Baked at Vite build time.** Toggles experimental on-device Kokoro-82M voice synthesis |
-| `VITE_API_BASE_URL` | `web/.env.local` / Build env | *(empty: same origin)* | **Baked at Vite build time.** Origin of a separately hosted API, e.g. `https://api.example.com` (no path) |
-| `CORS_ORIGIN` | Root `.env` / Host | *(empty: disabled)* | Frontend origin allowed to call the API cross-origin, e.g. `https://birds.example.com`. Pair with `VITE_API_BASE_URL` |
+| `VITE_ASSETS_BASE_URL` | `web/.env.local` / Build env | *(empty: GitHub Pages)* | **Baked at Vite build time.** Where the images repository is published, with its `data/` and `assets/` folders. Add the origin to `connectSrc` and `imgSrc` in `src/middlewares/basic.js` when serving from Express |
+| `BIRD_DATA_DIR` | Shell / Root `.env` | `../birdImages/data` | Host directory with `catalog.json` and `birds.json`, used by Docker and `pnpm dev` |
+| `CORS_ORIGIN` | Root `.env` / Host | *(empty: disabled)* | Frontend origin allowed to call the API cross-origin, e.g. `https://birds.example.com`. |
 
 ### Versioning & Data Maintenance Notes
 - **App Releases:** Root [`package.json`](package.json) drives **Settings → About**, paired with [`CHANGELOG.md`](CHANGELOG.md) and annotated `v<version>` Git tags.

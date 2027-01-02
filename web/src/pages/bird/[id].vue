@@ -9,7 +9,7 @@ import BirdV3Monograph from '~/components/BirdV3Monograph.vue'
 import FieldTooltip from '~/components/FieldTooltip.vue'
 import HdVoiceModal from '~/components/HdVoiceModal.vue'
 import SerialBadge from '~/components/SerialBadge.vue'
-import { birdLocationLinks, fetchBirdDetail, prepareAdjacentBird, resolveBirdNeighbors, takePreparedBird } from '~/composables/birdDetail'
+import { birdLocationLinks, fetchBirdDetail, prepareBird, takePreparedBird } from '~/composables/birdDetail'
 import { birdImageUrl } from '~/composables/birdImageUrl'
 import { formatBirdSize, formatBirdWeight, formatBirdWingspan, formatSerial } from '~/composables/format'
 import { RARITY_TINT_PERCENT } from '~/composables/rarity'
@@ -155,20 +155,6 @@ async function share() {
 const birdId = computed(() => currentBird.value?.serialNumber ?? routeBirdId.value)
 const previousUnavailable = computed(() => birdId.value <= 1 || previousSerial.value === null || navigationStatus[-1] === 'end')
 
-async function fillMissingNeighbors(bird: Bird) {
-  if (bird.neighbors)
-    return
-
-  try {
-    const neighbors = await resolveBirdNeighbors(bird.serialNumber, pageRequest.signal)
-    if (!pageRequest.signal.aborted)
-      currentBird.value = { ...bird, neighbors }
-  }
-  catch {
-    // The species stays readable if the catalog is unavailable.
-  }
-}
-
 const {
   isSupported: speechSupported,
   isSpeaking,
@@ -233,11 +219,10 @@ async function getBirdData(id: number) {
   loading.value = true
   activeImage.value = 0
   try {
-    const bird = preparedBird ?? await fetchBirdDetail(id, pageRequest.signal)
+    const bird = preparedBird ?? await fetchBirdDetail(id)
     if (bird) {
       currentBird.value = bird
       images.value = bird.meta?.images ?? []
-      void fillMissingNeighbors(bird)
       return true
     }
 
@@ -261,13 +246,15 @@ async function changeSpecies(direction: BirdDirection) {
   galleryNotice.value = ''
   navigationStatus[direction] = 'loading'
   try {
-    const knownNeighbor = direction === -1 ? previousSerial.value : nextSerial.value
-    const neighbor = await prepareAdjacentBird(birdId.value, direction, pageRequest.signal, knownNeighbor)
-    if (neighbor === null) {
+    const neighbor = direction === -1 ? previousSerial.value : nextSerial.value
+    if (!neighbor) {
       navigationStatus[direction] = 'end'
       galleryNotice.value = direction === -1 ? 'First species in the catalog.' : 'Last species in the catalog.'
       return
     }
+    await prepareBird(neighbor)
+    if (pageRequest.signal.aborted)
+      return
     if (await router.push(`/bird/${neighbor}`))
       navigationStatus[direction] = 'ready'
   }

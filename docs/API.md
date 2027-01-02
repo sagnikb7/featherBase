@@ -1,5 +1,7 @@
 # Bird API Contract
 
+The FeatherBase frontend does not use this API. It reads `data/catalog.json` and `data/birds.json` from the images repository and runs the same [`catalog.js`](../src/services/catalog.js) in the browser.
+
 Mounted by [`src/routes/index.js`](../src/routes/index.js) under `/v1.0/birds` ([`birdRouter.js`](../src/routes/birdRouter.js)). Request validation lives in [`birdValidator.js`](../src/validators/birdValidator.js), HTTP translation in [`birdController.js`](../src/controllers/birdController.js), and in-memory catalog indexing/filtering in [`birdService.js`](../src/services/birdService.js), [`discoverFacets.js`](../src/services/discoverFacets.js), and [`taxonomyGlossary.js`](../src/services/taxonomyGlossary.js).
 
 ## Routes
@@ -16,7 +18,7 @@ Mounted by [`src/routes/index.js`](../src/routes/index.js) under `/v1.0/birds` (
 
 Literal routes (`/groups`, `/daily`, `/discover`, `/image-proxy`) MUST always be declared before `/:id` in `birdRouter.js`. Invalid query or path parameters return `400`. The public HTTP API is strictly read-only.
 
-Responses are same-origin only unless `CORS_ORIGIN` is set, which adds `Access-Control-Allow-Origin` and a `cross-origin` resource policy for a frontend built with `VITE_API_BASE_URL`.
+Responses are same-origin only unless `CORS_ORIGIN` is set, which adds `Access-Control-Allow-Origin` and a `cross-origin` resource policy.
 
 ## List, Search & Discovery Facet Filters (`GET /v1.0/birds`)
 

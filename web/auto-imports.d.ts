@@ -88,6 +88,7 @@ declare global {
   const isReadonly: typeof import('vue')['isReadonly']
   const isRef: typeof import('vue')['isRef']
   const isV3PipelineBird: typeof import('./src/composables/v3Bird')['isV3PipelineBird']
+  const loadBirds: typeof import('./src/composables/catalog')['loadBirds']
   const loadCatalog: typeof import('./src/composables/catalog')['loadCatalog']
   const makeDestructurable: typeof import('@vueuse/core')['makeDestructurable']
   const markRaw: typeof import('vue')['markRaw']
@@ -118,6 +119,7 @@ declare global {
   const pausableWatch: typeof import('@vueuse/core')['pausableWatch']
   const pickBestVoice: typeof import('./src/composables/speech')['pickBestVoice']
   const prepareAdjacentBird: typeof import('./src/composables/birdDetail')['prepareAdjacentBird']
+  const prepareBird: typeof import('./src/composables/birdDetail')['prepareBird']
   const prepareBirdCard: typeof import('./src/composables/shareCard')['prepareBirdCard']
   const provide: typeof import('vue')['provide']
   const provideLocal: typeof import('@vueuse/core')['provideLocal']
@@ -388,9 +390,7 @@ declare module 'vue' {
     readonly V3_PIPELINE_SIGNATURE: UnwrapRef<typeof import('./src/composables/v3Bird')['V3_PIPELINE_SIGNATURE']>
     readonly asyncComputed: UnwrapRef<typeof import('@vueuse/core')['asyncComputed']>
     readonly autoResetRef: UnwrapRef<typeof import('@vueuse/core')['autoResetRef']>
-    readonly baseUrl: UnwrapRef<typeof import('./src/composables/apiBase')['baseUrl']>
     readonly birdCardCaption: UnwrapRef<typeof import('./src/composables/shareCard')['birdCardCaption']>
-    readonly birdImageProxyUrl: UnwrapRef<typeof import('./src/composables/birdImageUrl')['birdImageProxyUrl']>
     readonly birdImageUrl: UnwrapRef<typeof import('./src/composables/birdImageUrl')['birdImageUrl']>
     readonly birdLocationLinks: UnwrapRef<typeof import('./src/composables/birdDetail')['birdLocationLinks']>
     readonly birdThumbUrl: UnwrapRef<typeof import('./src/composables/birdImageUrl')['birdThumbUrl']>
@@ -456,6 +456,7 @@ declare module 'vue' {
     readonly isReadonly: UnwrapRef<typeof import('vue')['isReadonly']>
     readonly isRef: UnwrapRef<typeof import('vue')['isRef']>
     readonly isV3PipelineBird: UnwrapRef<typeof import('./src/composables/v3Bird')['isV3PipelineBird']>
+    readonly loadBirds: UnwrapRef<typeof import('./src/composables/catalog')['loadBirds']>
     readonly loadCatalog: UnwrapRef<typeof import('./src/composables/catalog')['loadCatalog']>
     readonly makeDestructurable: UnwrapRef<typeof import('@vueuse/core')['makeDestructurable']>
     readonly markRaw: UnwrapRef<typeof import('vue')['markRaw']>
@@ -485,7 +486,7 @@ declare module 'vue' {
     readonly parseHomeRouteFilters: UnwrapRef<typeof import('./src/composables/v3Bird')['parseHomeRouteFilters']>
     readonly pausableWatch: UnwrapRef<typeof import('@vueuse/core')['pausableWatch']>
     readonly pickBestVoice: UnwrapRef<typeof import('./src/composables/speech')['pickBestVoice']>
-    readonly prepareAdjacentBird: UnwrapRef<typeof import('./src/composables/birdDetail')['prepareAdjacentBird']>
+    readonly prepareBird: UnwrapRef<typeof import('./src/composables/birdDetail')['prepareBird']>
     readonly prepareBirdCard: UnwrapRef<typeof import('./src/composables/shareCard')['prepareBirdCard']>
     readonly provide: UnwrapRef<typeof import('vue')['provide']>
     readonly provideLocal: UnwrapRef<typeof import('@vueuse/core')['provideLocal']>
@@ -506,7 +507,6 @@ declare module 'vue' {
     readonly refThrottled: UnwrapRef<typeof import('@vueuse/core')['refThrottled']>
     readonly refWithControl: UnwrapRef<typeof import('@vueuse/core')['refWithControl']>
     readonly resolveArchivalNotice: UnwrapRef<typeof import('./src/composables/v3Bird')['resolveArchivalNotice']>
-    readonly resolveBirdNeighbors: UnwrapRef<typeof import('./src/composables/birdDetail')['resolveBirdNeighbors']>
     readonly resolveComponent: UnwrapRef<typeof import('vue')['resolveComponent']>
     readonly resolveRef: UnwrapRef<typeof import('@vueuse/core')['resolveRef']>
     readonly resolveSimilarSpeciesSerial: UnwrapRef<typeof import('./src/composables/v3Bird')['resolveSimilarSpeciesSerial']>

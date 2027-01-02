@@ -8,7 +8,7 @@ interface CatalogRecord {
 
 let records: CatalogRecord[] = []
 
-/** Answers requests for the published bird data. The app keeps it for the whole page load. */
+/** Answers requests for both published data files. The app keeps them for the whole page load. */
 export const assetsFetch = vi.fn(async (_url: string) => Response.json(records))
 
 export function serveCatalog(birds: CatalogRecord[]) {

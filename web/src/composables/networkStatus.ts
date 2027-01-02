@@ -1,5 +1,4 @@
 import { onMounted, onUnmounted, ref } from 'vue'
-import { baseUrl } from './apiBase'
 
 const isOffline = ref(!navigator.onLine)
 
@@ -13,7 +12,8 @@ export function useNetworkStatus() {
 
   async function onBrowserOnline() {
     try {
-      await fetch(`${baseUrl}/_health`, { cache: 'no-store' })
+      // The service worker leaves HEAD requests to the network.
+      await fetch('/', { method: 'HEAD', cache: 'no-store' })
       isOffline.value = false
     }
     catch {

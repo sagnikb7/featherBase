@@ -37,11 +37,9 @@ function makeBird(overrides: Partial<Bird> = {}): Bird {
   }
 
   return {
-    _id: 'bird-1',
     name: 'Fulvous Whistling Duck',
     scientificName: 'Dendrocygna bicolor',
     serialNumber: 1,
-    hash: 'abc123',
     iucnStatus: 'LC',
     habitat: ['wetlands', 'marshes'],
     distributionRangeSize: 'very large',
@@ -67,10 +65,8 @@ function makeBird(overrides: Partial<Bird> = {}): Bird {
     version: '2026.12',
     pipelineVersion: V3_PIPELINE_SIGNATURE,
     verification,
-    created_at: '2024-06-17T00:00:00.000Z',
     updated_at: '2026-12-30T00:00:00.000Z',
-    __v: 0,
-    meta: { images: [{ file: 'duck.jpg', cdn: 'https://cdn.example/duck.jpg', tags: ['adult'] }] },
+    meta: { images: [{ file: 'duck.jpg', tags: ['adult'] }] },
     ...overrides,
   }
 }

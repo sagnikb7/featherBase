@@ -40,7 +40,7 @@ if (mode === 'server') {
 
     // SPA fallback — serve index.html for unmatched frontend GET/HEAD routes
     app.use('/', (req, res, next) => {
-      if ((req.method !== 'GET' && req.method !== 'HEAD') || req.path.startsWith('/v1.0')) {
+      if ((req.method !== 'GET' && req.method !== 'HEAD') || /^\/(?:v1\.0|data)\//.test(req.path)) {
         next();
         return;
       }

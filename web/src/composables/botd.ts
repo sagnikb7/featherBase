@@ -1,4 +1,5 @@
-import { baseUrl } from './apiBase'
+import { dailyCandidates } from '../../../src/services/catalog.js'
+import { loadBirds, loadCatalog } from './catalog'
 import type { Bird } from '~/types/common'
 
 const STORAGE_KEY = 'featherbase-daily-bird'
@@ -42,13 +43,12 @@ export function getCachedDailyBird(): { bird: Bird, isFresh: boolean } | null {
 }
 
 export async function fetchDailyBird(): Promise<Bird | null> {
-  const response = await fetch(`${baseUrl}/v1.0/birds/daily`)
-  if (!response.ok)
-    return null
-
-  const { success, day, data } = await response.json()
-  // The service worker can fall back to an older response when offline.
-  if (!success || day !== todayKey() || !data?.serialNumber)
+  const day = todayKey()
+  const [catalog, birds] = await Promise.all([loadCatalog(), loadBirds()])
+  const candidates = dailyCandidates(day, catalog.items.map(bird => bird.serialNumber))
+  const serial = candidates.find(candidate => catalog.bySerial.get(candidate).imageStatus !== 'no_images_available') ?? candidates[0]
+  const data = birds.get(serial)
+  if (!data)
     return null
 
   try {

@@ -23,14 +23,12 @@ const publicFiles = [
 const ON_DEMAND_ASSET_RE = /^assets\/(?:kokoro|ort-wasm)/
 
 export function buildPwa(version: string): Plugin {
-  let apiOrigin = ''
   let dataFiles: string[] = []
   return {
     name: 'featherbase-pwa',
     apply: 'build',
     configResolved({ env }) {
-      apiOrigin = env.VITE_API_BASE_URL ? new URL(env.VITE_API_BASE_URL).origin : ''
-      dataFiles = [`${resolveAssetUrls(env).data}catalog.json`]
+      dataFiles = ['catalog.json', 'birds.json'].map(file => resolveAssetUrls(env).data + file)
     },
     // Starts the download before the app's own code has loaded.
     transformIndexHtml: () => dataFiles.map(href => ({
@@ -43,7 +41,7 @@ export function buildPwa(version: string): Plugin {
       const assets = Object.keys(bundle)
         .filter(file => file.startsWith('assets/') && !ON_DEMAND_ASSET_RE.test(file))
         .sort()
-      const hash = createHash('sha256').update(source).update(assets.join('\n')).update(apiOrigin).update(dataFiles.join('\n'))
+      const hash = createHash('sha256').update(source).update(assets.join('\n')).update(dataFiles.join('\n'))
       for (const file of ['index.html', ...publicFiles.map(name => `public/${name}`)])
         hash.update(readFileSync(new URL(`../${file}`, import.meta.url)))
 
@@ -57,7 +55,6 @@ export function buildPwa(version: string): Plugin {
       const release = JSON.stringify({
         id: `${version}-${hash.digest('hex').slice(0, 12)}`,
         entry,
-        ...(apiOrigin && { apiOrigin }),
         dataFiles,
         files: [...assets, ...publicFiles],
       })

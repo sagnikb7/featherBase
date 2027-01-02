@@ -55,14 +55,12 @@ export interface BirdVerification {
 }
 
 export interface Bird {
-  _id: string
   name: string
   scientificName: string
   serialNumber: number
   neighbors?: BirdNeighbors
   taxonomyCounts?: BirdTaxonomyCounts
   taxonomyMeta?: BirdTaxonomyMeta
-  hash: string
   iucnStatus: string
   habitat: string[]
   distributionRangeSize: string
@@ -90,18 +88,8 @@ export interface Bird {
   version?: string
   pipelineVersion?: string
   verification?: BirdVerification
-  created_at: string
   updated_at: string
-  __v: number
   meta: Meta
-}
-
-export interface SingleBirdResponse {
-  success: boolean
-  data: Bird
-  neighbors?: BirdNeighbors
-  taxonomyCounts?: BirdTaxonomyCounts
-  taxonomyMeta?: BirdTaxonomyMeta
 }
 
 interface Meta {
@@ -112,13 +100,11 @@ interface Meta {
 
 export interface Image {
   file: string | null
-  cdn: string | null
   tags: string[]
 }
 
 export interface BirdThumbnail {
   file: string | null
-  cdn: string | null
 }
 
 export interface BirdListEntry {

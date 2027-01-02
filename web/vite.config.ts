@@ -75,20 +75,6 @@ export default defineConfig({
       // The catalog logic and its glossary live outside web/.
       allow: [__dirname, path.resolve(__dirname, '../src'), path.resolve(__dirname, '../data')],
     },
-    proxy: {
-      '/v1.0': {
-        target: 'http://localhost:8888',
-        changeOrigin: true,
-      },
-      '/_health': {
-        target: 'http://localhost:8888',
-        changeOrigin: true,
-      },
-      '/images': {
-        target: 'http://localhost:8888',
-        changeOrigin: true,
-      },
-    },
   },
 
   plugins: [

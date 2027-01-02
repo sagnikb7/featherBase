@@ -1,4 +1,3 @@
-import { birdImageProxyUrl } from './birdImageUrl'
 import { formatSerial } from './format'
 import { getIucnStatusLabel } from './iucn'
 import { getRarity } from './rarity'
@@ -185,14 +184,12 @@ function drawFrame(ctx: CanvasRenderingContext2D, theme: RarityTheme, botd: bool
 async function resolvePhoto(imageUrl: string): Promise<HTMLImageElement | null> {
   if (!imageUrl)
     return null
-  const paths = [imageUrl, birdImageProxyUrl(imageUrl)].filter(Boolean)
-  for (const path of paths) {
-    try {
-      return await loadImg(path)
-    }
-    catch { /* Try the image proxy before falling back to placeholder. */ }
+  try {
+    return await loadImg(imageUrl)
   }
-  return null
+  catch {
+    return null
+  }
 }
 
 async function resolveLogo(): Promise<HTMLImageElement | null> {

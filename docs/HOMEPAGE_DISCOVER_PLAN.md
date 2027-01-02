@@ -11,7 +11,7 @@ This document records the architecture, ornithological guardrails, and future ex
 | --- | --- | --- |
 | Taxonomy glossary & sanitization | [`src/services/taxonomyGlossary.js`](../src/services/taxonomyGlossary.js) | Loads [`data/taxonomy_glossary.json`](../data/taxonomy_glossary.json) once in memory, strips outdated Wikipedia species-count sentences, and attaches verified `commonName` + `description` for all 28 Indian avian orders and 117 families. |
 | Daily facets & filter predicates | [`src/services/discoverFacets.js`](../src/services/discoverFacets.js) | Single source of truth for primary plumage palettes, 8 interactive Field Insight chart themes, eligible Family Spotlights, Singular Lineages, and `matchesFacetFilters()` used by both `/discover` and `/v1.0/birds`. |
-| Catalog index, search & daily pick | [`src/services/catalog.js`](../src/services/catalog.js) | Pure functions over an in-memory catalog, free of MongoDB and Node so they can also run in the browser |
+| Catalog index, search & daily pick | [`src/services/catalog.js`](../src/services/catalog.js) | Pure functions over an in-memory catalog, free of MongoDB and Node, run by both the browser and the API |
 | API caching & projection | [`src/services/birdService.js`](../src/services/birdService.js) | Computes `discover:${day}` (`NodeCache`, UTC `YYYY-MM-DD`) and serves `lens` descriptors on filtered `GET /v1.0/birds` requests. |
 | Client UTC cache | [`web/src/composables/discover.ts`](../web/src/composables/discover.ts) | `localStorage` SWR cache (`featherbase-daily-discover`) gated by `day === todayKey()` (UTC midnight rollover). |
 | Home view controller | [`web/src/pages/index.vue`](../web/src/pages/index.vue) | Manages the 3 home modes (`Discover` on `/`, full `#0001..` Field Index on `/?view=all`, and Active Lens filtered results on any filter query param). |
@@ -22,7 +22,7 @@ This document records the architecture, ornithological guardrails, and future ex
 2. **1:1 Count Parity**: `buildDailyDiscover()` and `getAllBirds()` share `matchesFacetFilters()` so clicking any card CTA or chart bar always opens the exact integer `pagination.total` shown on the card.
 3. **Primary Plumage (`colors[0]`) + Photo Guardrail**: Visual spotlights match `primaryColor` (`colors[0]`) rather than `anyColors` (`colors.includes(...)`, which pulls in yellow-eyed owls/raptors) and filter preview cards to `thumbnail !== null` so unphotographed archival taxa (`#33` Pink-headed Duck, `#64` Manipur Bush Quail, `#65` Himalayan Quail) never render broken hero frames.
 4. **Glossary Sanitization**: `sanitizeFamilySummary()` strips Wikipedia's `"There are X species... in India"` sentences so partially imported families or recent taxonomic splits never contradict live catalog badges.
-5. **Zero Client Bundle Bloat**: `data/taxonomy_glossary.json` (~70 KB) stays strictly server-side; the browser receives only today's ~4 KB `GET /v1.0/birds/discover` payload and per-bird `taxonomyMeta`.
+5. **Glossary in the Browser**: Discover and bird pages run without a server, so `data/taxonomy_glossary.json` (~70 KB, compressed in transit) is part of the client bundle.
 
 ---
 
@@ -30,7 +30,7 @@ This document records the architecture, ornithological guardrails, and future ex
 
 All selections derive deterministically from UTC `YYYY-MM-DD`:
 
-1. **Bird of the Day** (`GET /v1.0/birds/daily`, SHA-256 UTC seed, skips `imageStatus === 'no_images_available'`).
+1. **Bird of the Day** (SHA-256 UTC seed, skips `imageStatus === 'no_images_available'`).
 2. **Primary Plumage Spotlight** (`utcDayNumber % 7`):
    - `sapphire` (`blue, violet`) · `emerald` (`green`) · `rufous` (`rufous, chestnut, cinnamon, rufous-chestnut`) · `amber` (`yellow, orange`) · `crimson` (`pink, crimson, red, maroon`) · `snowy` (`white`) · `obsidian` (`black`).
 3. **Interactive Field Insight** (`utcDayNumber % 8`):
