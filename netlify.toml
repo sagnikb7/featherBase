@@ -3,6 +3,9 @@
   publish = "web/dist"
   functions = "netlify/functions"
 
+[functions]
+  included_files = ["data/taxonomy_glossary.json"]
+
 [build.environment]
   NODE_VERSION = "22"
 

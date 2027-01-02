@@ -64,12 +64,16 @@ it('serves stale catalog data while refreshing the cache in the background', asy
   expect(await replacement.json()).toEqual({ source: 'network' })
 })
 
-it('tries the network for the daily bird, then returns the cached result when offline', async () => {
-  const { fetch, request } = setup(Response.json({ source: 'cache' }))
-  fetch.mockRejectedValueOnce(new Error('offline'))
+it('tries the network for the daily bird and discover feed, then returns cached results when offline', async () => {
+  const daily = setup(Response.json({ source: 'cache' }))
+  daily.fetch.mockRejectedValueOnce(new Error('offline'))
+  expect(await (await daily.request('/v1.0/birds/daily')).json()).toEqual({ source: 'cache' })
+  expect(daily.fetch).toHaveBeenCalledOnce()
 
-  expect(await (await request('/v1.0/birds/daily')).json()).toEqual({ source: 'cache' })
-  expect(fetch).toHaveBeenCalledOnce()
+  const discover = setup(Response.json({ source: 'cache' }))
+  discover.fetch.mockRejectedValueOnce(new Error('offline'))
+  expect(await (await discover.request('/v1.0/birds/discover')).json()).toEqual({ source: 'cache' })
+  expect(discover.fetch).toHaveBeenCalledOnce()
 })
 
 it('returns an explicit 503 when an offline search has no cached response', async () => {

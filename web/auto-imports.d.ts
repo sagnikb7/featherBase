@@ -7,11 +7,13 @@
 export {}
 declare global {
   const BOTD_REFRESH_INTERVAL_MS: typeof import('./src/composables/botd')['BOTD_REFRESH_INTERVAL_MS']
+  const DISCOVER_REFRESH_INTERVAL_MS: typeof import('./src/composables/discover')['DISCOVER_REFRESH_INTERVAL_MS']
   const EffectScope: typeof import('vue')['EffectScope']
   const HD_VOICE_ID: typeof import('./src/composables/hdVoice')['HD_VOICE_ID']
   const HD_VOICE_LABEL: typeof import('./src/composables/hdVoice')['HD_VOICE_LABEL']
   const HD_VOICE_PROMPT_THRESHOLD: typeof import('./src/composables/hdVoice')['HD_VOICE_PROMPT_THRESHOLD']
   const HD_VOICE_RUNTIME_CACHE: typeof import('./src/composables/hdVoice')['HD_VOICE_RUNTIME_CACHE']
+  const HOME_FILTER_KEYS: typeof import('./src/composables/v3Bird')['HOME_FILTER_KEYS']
   const RARITY_TINT_PERCENT: typeof import('./src/composables/rarity')['RARITY_TINT_PERCENT']
   const V3_PIPELINE_SIGNATURE: typeof import('./src/composables/v3Bird')['V3_PIPELINE_SIGNATURE']
   const asyncComputed: typeof import('@vueuse/core')['asyncComputed']
@@ -22,6 +24,7 @@ declare global {
   const birdImageUrl: typeof import('./src/composables/birdImageUrl')['birdImageUrl']
   const birdLocationLinks: typeof import('./src/composables/birdDetail')['birdLocationLinks']
   const birdThumbUrl: typeof import('./src/composables/birdImageUrl')['birdThumbUrl']
+  const birdThumbnailPhotoUrl: typeof import('./src/composables/birdImageUrl')['birdThumbnailPhotoUrl']
   const buildSimilarSpeciesItems: typeof import('./src/composables/v3Bird')['buildSimilarSpeciesItems']
   const buildV3MonographModel: typeof import('./src/composables/v3Bird')['buildV3MonographModel']
   const canonicalBirdName: typeof import('./src/composables/v3Bird')['canonicalBirdName']
@@ -52,6 +55,7 @@ declare global {
   const extendRef: typeof import('@vueuse/core')['extendRef']
   const fetchBirdDetail: typeof import('./src/composables/birdDetail')['fetchBirdDetail']
   const fetchDailyBird: typeof import('./src/composables/botd')['fetchDailyBird']
+  const fetchDailyDiscover: typeof import('./src/composables/discover')['fetchDailyDiscover']
   const fireUnlockConfetti: typeof import('./src/composables/confetti')['fireUnlockConfetti']
   const formatBirdSize: typeof import('./src/composables/format')['formatBirdSize']
   const formatBirdWeight: typeof import('./src/composables/format')['formatBirdWeight']
@@ -61,12 +65,14 @@ declare global {
   const formatSerial: typeof import('./src/composables/format')['formatSerial']
   const generateCard: typeof import('./src/composables/shareCard')['generateCard']
   const getCachedDailyBird: typeof import('./src/composables/botd')['getCachedDailyBird']
+  const getCachedDailyDiscover: typeof import('./src/composables/discover')['getCachedDailyDiscover']
   const getCurrentInstance: typeof import('vue')['getCurrentInstance']
   const getCurrentScope: typeof import('vue')['getCurrentScope']
   const getIucnStatusLabel: typeof import('./src/composables/iucn')['getIucnStatusLabel']
   const getRarity: typeof import('./src/composables/rarity')['getRarity']
   const groupColor: typeof import('./src/composables/groupColor')['groupColor']
   const h: typeof import('vue')['h']
+  const hasActiveHomeFilter: typeof import('./src/composables/v3Bird')['hasActiveHomeFilter']
   const ignorableWatch: typeof import('@vueuse/core')['ignorableWatch']
   const initPwaListeners: typeof import('./src/composables/pwaInstall')['initPwaListeners']
   const initPwaUpdates: typeof import('./src/composables/pwaUpdate')['initPwaUpdates']
@@ -368,11 +374,13 @@ declare module 'vue' {
   interface GlobalComponents {}
   interface ComponentCustomProperties {
     readonly BOTD_REFRESH_INTERVAL_MS: UnwrapRef<typeof import('./src/composables/botd')['BOTD_REFRESH_INTERVAL_MS']>
+    readonly DISCOVER_REFRESH_INTERVAL_MS: UnwrapRef<typeof import('./src/composables/discover')['DISCOVER_REFRESH_INTERVAL_MS']>
     readonly EffectScope: UnwrapRef<typeof import('vue')['EffectScope']>
     readonly HD_VOICE_ID: UnwrapRef<typeof import('./src/composables/hdVoice')['HD_VOICE_ID']>
     readonly HD_VOICE_LABEL: UnwrapRef<typeof import('./src/composables/hdVoice')['HD_VOICE_LABEL']>
     readonly HD_VOICE_PROMPT_THRESHOLD: UnwrapRef<typeof import('./src/composables/hdVoice')['HD_VOICE_PROMPT_THRESHOLD']>
     readonly HD_VOICE_RUNTIME_CACHE: UnwrapRef<typeof import('./src/composables/hdVoice')['HD_VOICE_RUNTIME_CACHE']>
+    readonly HOME_FILTER_KEYS: UnwrapRef<typeof import('./src/composables/v3Bird')['HOME_FILTER_KEYS']>
     readonly RARITY_TINT_PERCENT: UnwrapRef<typeof import('./src/composables/rarity')['RARITY_TINT_PERCENT']>
     readonly V3_PIPELINE_SIGNATURE: UnwrapRef<typeof import('./src/composables/v3Bird')['V3_PIPELINE_SIGNATURE']>
     readonly asyncComputed: UnwrapRef<typeof import('@vueuse/core')['asyncComputed']>
@@ -383,6 +391,7 @@ declare module 'vue' {
     readonly birdImageUrl: UnwrapRef<typeof import('./src/composables/birdImageUrl')['birdImageUrl']>
     readonly birdLocationLinks: UnwrapRef<typeof import('./src/composables/birdDetail')['birdLocationLinks']>
     readonly birdThumbUrl: UnwrapRef<typeof import('./src/composables/birdImageUrl')['birdThumbUrl']>
+    readonly birdThumbnailPhotoUrl: UnwrapRef<typeof import('./src/composables/birdImageUrl')['birdThumbnailPhotoUrl']>
     readonly buildSimilarSpeciesItems: UnwrapRef<typeof import('./src/composables/v3Bird')['buildSimilarSpeciesItems']>
     readonly buildV3MonographModel: UnwrapRef<typeof import('./src/composables/v3Bird')['buildV3MonographModel']>
     readonly canonicalBirdName: UnwrapRef<typeof import('./src/composables/v3Bird')['canonicalBirdName']>
@@ -413,6 +422,7 @@ declare module 'vue' {
     readonly extendRef: UnwrapRef<typeof import('@vueuse/core')['extendRef']>
     readonly fetchBirdDetail: UnwrapRef<typeof import('./src/composables/birdDetail')['fetchBirdDetail']>
     readonly fetchDailyBird: UnwrapRef<typeof import('./src/composables/botd')['fetchDailyBird']>
+    readonly fetchDailyDiscover: UnwrapRef<typeof import('./src/composables/discover')['fetchDailyDiscover']>
     readonly fireUnlockConfetti: UnwrapRef<typeof import('./src/composables/confetti')['fireUnlockConfetti']>
     readonly formatBirdSize: UnwrapRef<typeof import('./src/composables/format')['formatBirdSize']>
     readonly formatBirdWeight: UnwrapRef<typeof import('./src/composables/format')['formatBirdWeight']>
@@ -422,12 +432,14 @@ declare module 'vue' {
     readonly formatSerial: UnwrapRef<typeof import('./src/composables/format')['formatSerial']>
     readonly generateCard: UnwrapRef<typeof import('./src/composables/shareCard')['generateCard']>
     readonly getCachedDailyBird: UnwrapRef<typeof import('./src/composables/botd')['getCachedDailyBird']>
+    readonly getCachedDailyDiscover: UnwrapRef<typeof import('./src/composables/discover')['getCachedDailyDiscover']>
     readonly getCurrentInstance: UnwrapRef<typeof import('vue')['getCurrentInstance']>
     readonly getCurrentScope: UnwrapRef<typeof import('vue')['getCurrentScope']>
     readonly getIucnStatusLabel: UnwrapRef<typeof import('./src/composables/iucn')['getIucnStatusLabel']>
     readonly getRarity: UnwrapRef<typeof import('./src/composables/rarity')['getRarity']>
     readonly groupColor: UnwrapRef<typeof import('./src/composables/groupColor')['groupColor']>
     readonly h: UnwrapRef<typeof import('vue')['h']>
+    readonly hasActiveHomeFilter: UnwrapRef<typeof import('./src/composables/v3Bird')['hasActiveHomeFilter']>
     readonly ignorableWatch: UnwrapRef<typeof import('@vueuse/core')['ignorableWatch']>
     readonly initPwaListeners: UnwrapRef<typeof import('./src/composables/pwaInstall')['initPwaListeners']>
     readonly initPwaUpdates: UnwrapRef<typeof import('./src/composables/pwaUpdate')['initPwaUpdates']>

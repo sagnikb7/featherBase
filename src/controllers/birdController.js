@@ -1,5 +1,13 @@
 import {
-  getBirdById, getBirdNeighbors, getDailyBird, getAllBirds, getGroups, getTaxonomyCounts,
+  getBirdById,
+  getBirdNeighbors,
+  getDailyBird,
+  getDailyDiscover,
+  getAllBirds,
+  getGroups,
+  getCatalogTotal,
+  getTaxonomyCounts,
+  getTaxonomyMeta,
 } from '#services/birdService.js';
 import { fetchCatalogImage, isCatalogImage } from '#utils/catalogImage.js';
 
@@ -13,21 +21,22 @@ const getBirdsController = async (req, res, next) => {
       getBirdNeighbors(Number(id)),
     ]);
     const taxonomyCounts = result ? await getTaxonomyCounts(result) : null;
+    const taxonomyMeta = result ? getTaxonomyMeta(result) : null;
     if (result) res.set('Cache-Control', CATALOG_CACHE_CONTROL);
     res.json({
       success: !!result,
       data: result || {},
-      ...(result && { neighbors, taxonomyCounts }),
+      ...(result && { neighbors, taxonomyCounts, taxonomyMeta }),
     });
   } catch (error) {
     next(error);
   }
 };
 
-const getDailyBirdController = async (_req, res, next) => {
+const createUtcDailyController = (loadByDay) => async (_req, res, next) => {
   try {
     const day = new Date().toISOString().slice(0, 10);
-    const data = await getDailyBird(day);
+    const data = await loadByDay(day);
     res.set('Cache-Control', 'no-cache');
     return res.status(data ? 200 : 404).json({ success: !!data, day, data });
   } catch (error) {
@@ -35,9 +44,27 @@ const getDailyBirdController = async (_req, res, next) => {
   }
 };
 
+const getDailyBirdController = createUtcDailyController(getDailyBird);
+const getDailyDiscoverController = createUtcDailyController(getDailyDiscover);
+
 const getAllBirdsController = async (req, res, next) => {
   try {
-    const { page, size, search, family, group, order } = req.validated?.query || req.query;
+    const {
+      page,
+      size,
+      search,
+      family,
+      group,
+      order,
+      palette,
+      dietGuild,
+      movement,
+      iucn,
+      bodySize,
+      hotspot,
+      rarity,
+      habitatRealm,
+    } = req.validated?.query || req.query;
 
     const result = await getAllBirds({
       page: Number(page) || undefined,
@@ -46,12 +73,21 @@ const getAllBirdsController = async (req, res, next) => {
       family,
       group,
       order,
+      palette,
+      dietGuild,
+      movement,
+      iucn,
+      bodySize,
+      hotspot,
+      rarity,
+      habitatRealm,
     });
 
     res.set('Cache-Control', CATALOG_CACHE_CONTROL);
     res.json({
       success: true,
       data: result.data,
+      ...(result.lens ? { lens: result.lens } : {}),
       pagination: result.pagination,
     });
   } catch (error) {
@@ -59,11 +95,11 @@ const getAllBirdsController = async (req, res, next) => {
   }
 };
 
-const getGroupsController = async (req, res, next) => {
+const getGroupsController = async (_req, res, next) => {
   try {
-    const groups = await getGroups();
+    const [groups, totalSpecies] = await Promise.all([getGroups(), getCatalogTotal()]);
     res.set('Cache-Control', CATALOG_CACHE_CONTROL);
-    res.json({ success: true, data: groups });
+    res.json({ success: true, totalSpecies, data: groups });
   } catch (error) {
     next(error);
   }
@@ -87,6 +123,10 @@ const imageProxyController = async (req, res) => {
 };
 
 export {
-  getBirdsController, getDailyBirdController, getAllBirdsController, getGroupsController,
+  getBirdsController,
+  getDailyBirdController,
+  getDailyDiscoverController,
+  getAllBirdsController,
+  getGroupsController,
   imageProxyController,
 };

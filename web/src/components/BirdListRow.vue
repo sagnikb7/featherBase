@@ -56,8 +56,8 @@ watch(() => props.bird.serialNumber, () => {
     </div>
     <div class="bird-row-info">
       <div class="bird-row-title-line">
-        <span class="bird-row-name">{{ bird.name }}</span>
         <SerialBadge class="bird-row-serial" :serial="bird.serialNumber" />
+        <span class="bird-row-name">{{ bird.name }}</span>
       </div>
       <span class="bird-row-scientific">{{ bird.scientificName }}</span>
       <span

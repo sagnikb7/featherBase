@@ -4,7 +4,7 @@ const fs = require('fs');
 
 const targetDb = db.getSiblingDB(process.env.MONGO_INITDB_DATABASE || 'featherBase');
 const HEX_24 = /^[0-9a-fA-F]{24}$/;
-const ISO_TS_KEYS = ['createdAt', 'updatedAt', 'lastSyncedAt'];
+const ISO_TS_KEYS = ['created_at', 'updated_at', 'createdAt', 'updatedAt', 'lastSyncedAt'];
 
 function normalizeDoc(raw) {
   const doc = Object.assign({}, raw);
@@ -39,3 +39,18 @@ function seedCollection(name, filePath) {
 
 seedCollection('birds', '/seed/birds.json');
 seedCollection('meta', '/seed/meta.json');
+
+if (fs.existsSync('/seed/manifest.json')) {
+  const manifest = JSON.parse(fs.readFileSync('/seed/manifest.json', 'utf8'));
+  targetDb.getCollection('sync_state').replaceOne(
+    { _id: 'local_dump' },
+    {
+      _id: 'local_dump',
+      syncedAt: manifest.syncedAt,
+      birdsCount: manifest.birdsCount,
+      metaCount: manifest.metaCount,
+      reconciledAt: new Date().toISOString(),
+    },
+    { upsert: true },
+  );
+}

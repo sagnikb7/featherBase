@@ -1,170 +1,161 @@
 # FeatherBase
 
-**Know every bird. Even offline.**
+**Know every bird of the Indian subcontinent — online or completely offline.**
 
-FeatherBase is an offline-first field guide to the birds of the Indian subcontinent — browse verified species records, compare photos and field marks, explore habitats, and share collector-style species cards. Built with Vue 3, Express 5, and MongoDB.
+FeatherBase is a fast, editorial field guide to Indian birds. Explore daily-curated plumage palettes, ecological insights, and avian families; inspect verified field marks, biometrics, and confusion species; and share archival collector cards. Built with Vue 3, Express 5, and MongoDB.
 
-[Open FeatherBase](https://featherbase.netlify.app) · [![Hosted on Netlify](https://img.shields.io/badge/Hosted%20on-Netlify-16735F?logo=netlify&logoColor=white)](https://featherbase.netlify.app)
+[Open Live App](https://featherbase.netlify.app) · [![Hosted on Netlify](https://img.shields.io/badge/Hosted%20on-Netlify-16735F?logo=netlify&logoColor=white)](https://featherbase.netlify.app)
 
 ![FeatherBase dark-theme mobile showcase: Field Index, Species guide with plumage swatches, and Settings](docs/screenshots/mobile-preview.png)
 
-Captured in **Dark mode** (`390 × 844` @ 2x) with local bird records. View full-size screens: [Field Index](docs/screenshots/mobile-field-index.png) · [Species guide](docs/screenshots/mobile-species.png) · [Settings](docs/screenshots/mobile-settings.png).
+*Captured in Dark mode (`390 × 844` @ 2x). Full-size screens: [Field Index](docs/screenshots/mobile-field-index.png) · [Species Guide](docs/screenshots/mobile-species.png) · [Settings](docs/screenshots/mobile-settings.png).*
 
-## Highlights
+---
 
-- **650 verified Indian species (`fb-pipeline-v3.0`)** with **2,575 optimized photographs** across **647** photographed species (`#1–650`).
-- **Field-ready identification UI** — borderless plumage color swatch dots, grouped diet food icons (20 Phosphor icon groups), 5-step size scale, and plain-English tooltips for **Range size**, **Movement**, and **Presence in India**.
-- **Collector share cards** — theme-independent archival PNG cards with rarity-tiered double frames and open editorial stats, ready for WhatsApp or native share.
-- **Fast search & discovery** — search by common name, scientific name, catalog serial (`#412`), order, family, or common group, plus a daily **Bird of the Day**.
-- **Offline-first PWA** — installable on iOS/Android/desktop with smart API/shell caching, self-hosted fonts, and full offline Docker self-hosting.
+## Section Guide
 
-## Install FeatherBase
+1. [What's Inside](#1-whats-inside)
+2. [Install as an App (PWA)](#2-install-as-an-app-pwa)
+3. [Quick Start (Local Development)](#3-quick-start-local-development)
+4. [Self-Host Offline with Docker](#4-self-host-offline-with-docker)
+5. [Project Layout & Documentation](#5-project-layout--documentation)
+6. [Development, Testing & Quality Gates](#6-development-testing--quality-gates)
+7. [Configuration & Bird Data Reference](#7-configuration--bird-data-reference)
 
-Open FeatherBase in your browser and choose **Install** when offered. On iPhone or iPad, open the Share menu, choose **Add to Home Screen**, and leave **Open as Web App** enabled if shown.
+---
 
-The installed app can open offline and show bird records it has already cached. Open it online to receive new builds. Once an update is ready, FeatherBase applies it when you next return to the installed app. Browser tabs offer a **Reload** button. See the [PWA feature map](docs/FEATURES.md#pwa-caching) for local verification.
+## 1. What's Inside
 
-## Run locally
+- **Daily Discover Home (`00:00 UTC` Edition)** — Open FeatherBase each day to explore **Bird of the Day**, a **Primary Plumage Spotlight** (such as *Sapphire, Cobalt & Violet* or *Emerald & Canopy Green*), an interactive **Field Insight** breakdown (dietary guilds, migration, IUCN Red List, sanctuaries, habitats, and body size extremes), an **Explore Family** natural-history spotlight, and **Sole Representatives in India** — or tap **`All`** anytime for the complete `#0001..` serial Field Index.
+- **650 Verified Indian Species (`fb-pipeline-v3.0`)** — Backed by **2,575 optimized photographs** across **647** photographed taxa (`#0001–#0650`), with full taxonomic lineage, voice/juvenile field notes, and resolved **Similar in India** lookalikes.
+- **Field-Ready Species Monographs** — Plumage color swatches, 20 grouped Phosphor diet icons, a 5-step size scale with tabular `DM Mono` biometrics, and unified raised-surface tooltips explaining conservation status, geographic range size, seasonal movement, and avian **Order** / **Family** traits.
+- **Collector Share Cards** — Theme-independent `1260 × 1760` archival PNG cards with rarity-tiered mats, ready for native mobile share sheets or WhatsApp. Sharing Bird of the Day unlocks the **Midnight** theme.
+- **Offline-First PWA & Self-Hostable Docker Stack** — Smart Service Worker caching, self-hosted fonts (`Newsreader`, `Manrope`, `DM Mono`), `144px` WebP list thumbnails, and 100% air-gapped Docker support.
 
-Use Node.js 22.13 or newer and pnpm 10.34.5. Install both sets of dependencies from the repository root.
+---
 
-```bash
-pnpm install --frozen-lockfile
-pnpm --dir web install --frozen-lockfile
-```
+## 2. Install as an App (PWA)
 
-For development against a MongoDB instance you control, copy `.env.template` to `.env` and set `MONGO_DB`. The development scripts load this file through Node. Keep it out of version control.
+- **Desktop / Android (Chrome, Edge, Brave)**: Open FeatherBase and select **Install** from the banner or browser address bar.
+- **iPhone / iPad (Safari)**: Tap **Share → Add to Home Screen** (leave **Open as Web App** enabled).
 
-```bash
-pnpm dev
-```
+Installed sessions open offline using cached shell assets and previously viewed bird records. When a new release is deployed, FeatherBase preloads matching assets in the background and updates cleanly on your next visit (or via the **Reload** prompt in browser tabs).
 
-Open [the Vite app](http://localhost:8418). Vite proxies API and local image requests to Express on port 8888. Use `pnpm dev:BE` for the watched API or `pnpm dev:FE` for Vite alone. The development server binds to loopback by default. To override the frontend port for one run, use `pnpm --dir web dev --port <port>`.
+---
 
-| Setting | Where | Options / Default | Impact |
-| --- | --- | --- | --- |
-| `NODE_ENV` | Root `.env` or hosting environment | `development` (default), `production`, `test`, `local`, `ci` | Selects the Express runtime environment |
-| `MODE` | Root `.env` or hosting environment | `server` (default) | Only `server` is supported; runs Express and serves `web/dist` + `public/` when `NETLIFY` is unset |
-| `SERVICE_NAME` | Root `.env` or hosting environment | `feather-base` or empty (default) | Service label validated by `src/config.js` |
-| `PORT` | Root `.env` or hosting environment | Number, default `8888` | Express port. Update the proxy target in `web/vite.config.ts` if you change it for local dev |
-| `DEBUG` | Root `.env` or hosting environment | `false` (default) / `true` | Enables verbose debug logging |
-| `DISABLE_HTTPS_UPGRADE` | Root `.env` or Docker environment | `false` (default) / `true` | Disables CSP `upgrade-insecure-requests` so local/offline HTTP serving works across devices and browsers |
-| `ENABLE_PIPELINE_DOC` | Root `.env` or Docker environment | `false` (default) / `true` | Serves `docs/pipeline-explainer.html` at `/pipeline` in local Docker for loopback `Host` requests (never on Netlify) |
-| `BIRD_IMAGES_DIR` | Root `.env` or shell env (Docker) | Default `../birdImages/assets/images/optimised_birds` | Host directory bind-mounted read-only to `/app/public/images/birds` in `docker-compose.yml` |
-| `MONGO_DB` | Root `.env` or hosting environment | Connection string (empty default) | Primary MongoDB connection string used by the API and DB scripts |
-| `LOCAL_MONGO_DB` | Root `.env` | Default `mongodb://localhost:27017/featherBase` | Target local MongoDB URI mirrored by `pnpm db:sync-local` |
-| `VITE_IMG_DELIVERY_MODE` | `web/.env.local`, shell env, or build arg (not root `.env`) | `online` (default) / `offline` | **Baked into `web/dist` at Vite build time** (changing it after building has no effect). `online` (or any value other than `offline`) loads `image.cdn` from GitHub Pages. `offline` resolves images to `/images/birds/<file>`, served by Express from gitignored `public/images/birds/` (and proxied by Vite on port `8418` in dev). Also toggles `ONLINE_MODE` on `/test-cards` |
-| `VITE_ENABLE_HD_VOICE` | `web/.env.local`, shell env, or build arg (not root `.env`) | `false` (default) / `true` | **Baked into `web/dist` at Vite build time.** Enables the experimental on-device Kokoro-82M HD Voice UI, prompt, prewarming, and playback. **Off by default** while code is kept intact — real-world mobile synthesis latency is currently too slow for users; set to `true` only to re-test or evaluate future alternatives |
+## 3. Quick Start (Local Development)
 
-> **Note:** In `offline` mode, make sure `public/images/birds/` contains the latest optimized JPEGs from `birdImages/assets/images/optimised_birds/` (or bind-mount them in Docker) — `public/images/birds/` is gitignored and not refreshed automatically.
+**Prerequisites:** Node.js `>= 22.13` and `pnpm@10.34.5` (`corepack enable`).
 
-## Self-host (offline Docker)
+1. **Install root and frontend dependencies:**
+   ```bash
+   pnpm install --frozen-lockfile
+   pnpm --dir web install --frozen-lockfile
+   ```
+2. **Configure environment:** Copy `.env.template` to `.env` (gitignored) and set `MONGO_DB` to your local or development MongoDB instance.
+3. **Start backend + frontend together:**
+   ```bash
+   pnpm dev
+   ```
+   Open **[http://localhost:8418](http://localhost:8418)**. Vite proxies `/v1.0/*` API calls and local `/images/*` requests to Express on port `8888` (`pnpm dev:BE` and `pnpm dev:FE` run each side independently).
 
-FeatherBase can run **100% offline** in Docker Compose with local MongoDB, self-hosted fonts (`DM Mono`, `Manrope`, `Newsreader`), and bird photos served straight from `birdImages`.
+---
+
+## 4. Self-Host Offline with Docker
+
+FeatherBase runs **100% offline** in Docker Compose with `mongo:7`, self-hosted fonts, and local bird photographs.
 
 ### Prerequisites
+- Docker Desktop or OrbStack (Compose v2)
+- Local database snapshot in `data/local-dump/latest/` (`pnpm db:sync-local` or `pnpm db:dump` mirrors Atlas locally)
+- Optimized JPEGs in sibling repo `../birdImages/assets/images/optimised_birds` (override via `BIRD_IMAGES_DIR`)
 
-- Docker / OrbStack with Compose v2
-- `data/local-dump/latest/{birds,meta}.json` (run `pnpm db:sync-local` to refresh from Atlas)
-- Sibling repo `../birdImages/assets/images/optimised_birds/` (`2,575` optimized JPEGs) — or override via `BIRD_IMAGES_DIR`
-
-### Start, stop, and re-seed
+### Lifecycle Commands
 
 ```bash
-pnpm docker:up        # build web/dist (offline mode + local fonts) and start mongo + app on :8888
-pnpm docker:down      # stop containers (keeps mongo_data volume)
-pnpm docker:reset-db  # wipe volume and re-seed from data/local-dump/latest/
+pnpm db:sync-local    # Mirror latest Atlas records → data/local-dump/latest/ + local MongoDB
+pnpm docker:up        # Build offline web bundle and start mongo + app on http://localhost:8888
+pnpm docker:down      # Stop containers (preserves mongo_data volume)
+pnpm docker:reset-db  # Wipe mongo_data volume and re-seed from scratch
 ```
 
-This builds `web/dist` (offline mode + local fonts), starts `mongo:7` seeded automatically on first boot via `docker/mongo-init/01-seed.js`, serves bird photos from `BIRD_IMAGES_DIR`, and exposes the pipeline dashboard at [http://localhost:8888/pipeline](http://localhost:8888/pipeline) (`ENABLE_PIPELINE_DOC=true`).
-
-### Image delivery options
-
-- **Default — read-only bind mount** (`docker-compose.yml`): mounts `${BIRD_IMAGES_DIR:-../birdImages/assets/images/optimised_birds}` to `/app/public/images/birds:ro`. Keeps the image small (~200 MB) and picks up newly scraped images without rebuilding.
-- **Portable self-contained image**: bakes the JPEGs directly into a Docker layer via BuildKit named context (useful for `docker save` / `docker load` onto an air-gapped machine):
+- **Automatic Dump Reconciliation (`AUTO_SYNC_LOCAL_DUMP=true`):** Whenever you refresh `data/local-dump/latest/` with `pnpm db:sync-local` or `pnpm db:dump`, starting or restarting the Docker `app` container automatically compares `manifest.json` (`syncedAt`) against Docker MongoDB, mirrors updated `birds` and `meta` documents, and flushes the API cache — no manual volume wipe required.
+- **Local Pipeline Dashboard:** Available on loopback at [http://localhost:8888/pipeline](http://localhost:8888/pipeline) when `ENABLE_PIPELINE_DOC=true` (never exposed on public hosts or Netlify).
+- **Air-Gapped Portable Image (JPEGs baked in):**
   ```bash
   docker build --target portable --build-context birdimages=../birdImages -t featherbase:offline .
   ```
 
-### Local Docker vs. Netlify benchmark
+### Local Docker vs. Cloud Cold/Warm Latency
 
-Steady-state measurements (5 runs each after 1 warm-up request, measured on macOS with OrbStack, `mongo:7`, and `cache: 'no-store'` — after adding MongoDB indexes, parallelized detail fetches, in-memory catalog search, and `Cache-Control` headers):
+Measured across 5 steady-state runs (`cache: 'no-store'`) on macOS + OrbStack (`mongo:7`):
 
-| Endpoint / Asset | Size | Local Docker (avg) | Live Netlify + GitHub Pages CDN (avg) | Speedup |
+| Endpoint / Asset | Payload | Local Docker (avg) | Live Netlify + CDN (avg) | Speedup |
 | --- | ---: | ---: | ---: | ---: |
-| `/_health` | 15 B | **1.9 ms** *(1.6–2.4 ms)* | 384.6 ms *(359–425 ms)* | **~202×** |
-| `/v1.0/birds` (list) | 1,462 B | **6.8 ms** *(4.1–11.7 ms)* | 576.6 ms *(565–588 ms)* | **~85×** |
-| `/v1.0/birds?search=eagle` (search) | 1,508 B | **13.3 ms** *(5.7–26.3 ms)* | 592.7 ms *(577–628 ms)* | **~45×** |
-| `/v1.0/birds/1` (detail + meta) | 3,557 B | **8.6 ms** *(5.8–15.2 ms)* | 2,072.9 ms *(119–7,246 ms)* | **~241×** |
-| `/v1.0/birds/groups` | 2,160 B | **9.6 ms** *(4.7–17.1 ms)* | 108.3 ms *(94–129 ms)* | **~11×** |
-| Bird photo JPEG (`#1`) | 22,387 B | **5.4 ms** *(3.0–8.7 ms)* | 96.5 ms *(82–128 ms)* | **~18×** |
-| Bird list WebP thumb (`#1`) | **846 B** *(1.22 MB / 647)* | **4.5 ms** *(3.3–6.9 ms)* | 80.4 ms *(77.4–83.8 ms)* | **~26.5× smaller** *(7d cache)* |
-| Bird list WebP thumb (`#197`) | **1,306 B** | **3.1 ms** *(2.5–3.6 ms)* | 79.9 ms *(75.6–84.3 ms)* | — |
+| `/_health` | 15 B | **1.9 ms** | 384.6 ms | **~202×** |
+| `/v1.0/birds` (list) | 1.5 KB | **6.8 ms** | 576.6 ms | **~85×** |
+| `/v1.0/birds?search=eagle` | 1.5 KB | **13.3 ms** | 592.7 ms | **~45×** |
+| `/v1.0/birds/1` (detail + meta) | 3.6 KB | **8.6 ms** | 2,072.9 ms *(~119 ms warm)* | **~241×** |
+| `/v1.0/birds/groups` | 2.2 KB | **9.6 ms** | 108.3 ms | **~11×** |
+| Bird photo JPEG (`#1`) | 22.4 KB | **5.4 ms** | 96.5 ms | **~18×** |
+| Bird list WebP thumb (`#1`) | **846 B** | **4.5 ms** | 80.4 ms | **~26.5× smaller** |
 
-*Note: On Netlify, the `/v1.0/birds/1` spike (`7,246 ms` max) reflects a serverless cold start / redeploy right after push; warm hits returned in `~119 ms`. Local Docker serves straight from Express + local MongoDB with zero cold-start penalty.*
+---
 
-### API performance & search
+## 5. Project Layout & Documentation
 
-- **MongoDB indexes:** unique sparse `serialNumber` indexes on `birds` and `meta`, plus case-insensitive collation indexes (`locale: 'en', strength: 2`) on `family`, `commonGroup`, and `order`.
-- **Parallelized detail API:** `GET /v1.0/birds/:id` fetches the bird document, projected `meta`, and `previous`/`next` neighbor serials concurrently in one round trip instead of three sequential queries.
-- **In-memory catalog search & ranking:** `GET /v1.0/birds` and `GET /v1.0/birds/groups` share a cached catalog snapshot (1-hour TTL, ~200 KB for the full India checklist). Text queries rank matches across 5 tiers — **exact name → name prefix → word-boundary name → scientific name → group/family/order prefix** — breaking ties by `serialNumber`. Browsing without `search` stays in `serialNumber` order.
-- **HTTP caching:** catalog endpoints (`list`, `groups`, `detail`) return `Cache-Control: public, max-age=300, stale-while-revalidate=3600`; `GET /v1.0/birds/daily` stays `no-cache` and is cached server-side per UTC day.
-
-See [docs/API.md](docs/API.md) for the full route, search, and caching contract.
-
-## Develop and verify
-
-Use `pnpm check` from the root for the same checks used by [CI](.github/workflows/check.yml). The Node suite covers API routing, validation, search, the daily pick, and catalog script logic. Vitest covers the daily client, species navigation, sharing, theme contrast, and service worker cache behavior. The suites run without MongoDB or application secrets.
-
-| Command | Scope |
+| Directory / File | Purpose |
 | --- | --- |
-| `pnpm check` | Run lint, type checking, both test suites, and the frontend build |
-| `pnpm test` | Run backend and frontend suites |
-| `pnpm test:backend` | Run the Node test suite |
-| `pnpm test:frontend` | Run the Vitest suite |
-| `pnpm lint` | Run the repository lint checks |
-| `pnpm typecheck` | Check Vue and TypeScript types |
-| `pnpm coverage:backend` | Report backend test coverage |
-| `pnpm build:frontend` | Build the Vue app using installed dependencies |
-| `pnpm thumbs:generate` | Generate `144px` WebP list thumbnails (`web/public/images/thumbs/<serial>.webp`, requires `cwebp`) from `../birdImages`; supports `--serials`, `--force`, and `--dry-run`. `BirdListRow.vue` serves these first and falls back to the full-size CDN image if missing |
+| [`src/`](src/) | Express 5 routes, Joi validators, catalog/discover/glossary services, Mongoose models, and CLI scripts |
+| [`web/`](web/) | Vue 3 pages, components (`DiscoverHome`, `BirdV3Monograph`, `FieldTooltip`, `BirdListRow`), tokens/CSS, and PWA service worker |
+| [`data/`](data/) & [`DataCollector/`](DataCollector/) | Bird batches, [`taxonomy_glossary.json`](data/taxonomy_glossary.json), local DB snapshots (gitignored), and eBird taxonomy references |
+| [`netlify/`](netlify/) & [`render.yaml`](render.yaml) | Serverless Netlify Function wrapper and standalone Render deployment config |
 
-Use `pnpm quality` for the full advisory Fallow scan. `pnpm quality:diff --base HEAD` reviews uncommitted changes. For a change that is already committed, pass its starting Git ref instead. Verify flags involving Vue auto-imports, virtual modules, or Mongoose repository methods against the source before removing code.
+### Deep-Dive Guides
+- **[Feature Map](docs/FEATURES.md)** — Every user-facing feature mapped to its exact source files and tests.
+- **[API Contract](docs/API.md)** — Endpoints, search ranking, discovery facet query parameters, and caching headers.
+- **[Design System](DESIGN.md)** — Typography, Light/Dark/Midnight color tokens, WCAG 2.2 AA contrast rules, and share cards.
+- **[Homepage Discover Plan](docs/HOMEPAGE_DISCOVER_PLAN.md)** — Daily UTC module logic and the `#651–1394` full-checklist expansion playbook.
+- **[Bird Data Playbook](docs/AI_WORKFLOWS.md)** & **[Product Roadmap](ROADMAP.md)** — Provenance workflows and upcoming phases.
+- **[AI Agent Guide](AGENTS.md)** — Workflow, boundaries, quality gates, and release steps for coding agents.
 
-`pnpm quality:gate` fails on import cycles and on duplicate code groups outside the checked-in baseline. The baseline records existing duplicates and stays visible in the full report. Keep it from growing during routine changes.
+---
 
-The commit hook runs backend lint. For a clean checked-out branch, the push hook runs the quality gate and prints failures in the terminal. GitHub Actions checks the committed code on pushes and pull requests, reports file and line details in the workflow log, and stores the full JSON as the `featherbase-quality` artifact.
+## 6. Development, Testing & Quality Gates
 
-Start with the [feature map](docs/FEATURES.md) to find the relevant code and tests. Coding agents use [AGENTS.md](AGENTS.md) for the same entry points and workflow.
+All automated test suites run deterministically using fixtures and fixed UTC clocks — **no live MongoDB or credentials required**.
 
-## How it fits together
-
-| Where | What lives there |
+| Command | What it runs |
 | --- | --- |
-| [`src/`](src/) | Express routes, validation, services, MongoDB repositories, and data scripts |
-| [`web/`](web/) | Vue pages, shared components, CSS, and the service worker |
-| [`data/`](data/) and [`DataCollector/`](DataCollector/) | Species batches, collection scripts, prompts, and the eBird taxonomy reference |
-| [`netlify/`](netlify/) | Serverless entry point for Express |
+| `pnpm check` | Full CI gate: backend & frontend lint, `vue-tsc` typecheck, Node + Vitest suites, and production Vite build |
+| `pnpm test` | Both backend (`pnpm test:backend`) and frontend (`pnpm test:frontend`) test suites |
+| `pnpm lint` | ESLint across backend (`src/`, `index.js`, `netlify/`) and frontend (`web/`) |
+| `pnpm typecheck` | Vue + TypeScript strict check (`vue-tsc --noEmit`) |
+| `pnpm quality:gate` | Fallow architecture cycle check and zero-new-duplication gate |
+| `pnpm quality:diff --base main` | Fallow delta audit against `main` |
+| `pnpm thumbs:generate` | Generate `144px` WebP list thumbnails (`web/public/images/thumbs/<serial>.webp`, requires `cwebp`) |
 
-- [API contract](docs/API.md) for routes, pagination, and search.
-- [Design system](DESIGN.md) for themes, layouts, and share cards.
-- [Bird data playbook](docs/AI_WORKFLOWS.md) for provenance, importing, and review.
-- [Product roadmap](ROADMAP.md) for planned work.
+---
 
-## Deploy
+## 7. Configuration & Bird Data Reference
 
-The [Netlify configuration](netlify.toml) publishes `web/dist` and forwards `/v1.0/*` and `/_health` to the Express function. Other paths fall through to the Vue app. The [Render configuration](render.yaml) runs Express and serves the built frontend from the same origin. Set `MONGO_DB` in the host environment.
+### Environment Variables
 
-The badge above identifies the host. To show live deployment status, replace it with the site's generated Markdown from [Netlify's deploy badge settings](https://docs.netlify.com/manage/monitoring/status-badges/).
+| Variable | Location | Default / Options | Purpose |
+| --- | --- | --- | --- |
+| `NODE_ENV` | Root `.env` / Host | `development` (`production`, `test`, `local`, `ci`) | Express runtime environment |
+| `PORT` | Root `.env` / Host | `8888` | Express HTTP port |
+| `MONGO_DB` | Root `.env` / Host | *(required in dev/prod)* | Primary MongoDB connection URI |
+| `LOCAL_MONGO_DB` | Root `.env` | `mongodb://localhost:27017/featherBase` | Local loopback MongoDB target for `pnpm db:sync-local` |
+| `AUTO_SYNC_LOCAL_DUMP` | Docker / Root `.env` | `false` (`true` in `docker-compose.yml`) | Reconciles local/Docker MongoDB automatically when `data/local-dump/latest/manifest.json` changes |
+| `DISABLE_HTTPS_UPGRADE` | Docker / Root `.env` | `false` (`true` in Docker) | Disables CSP `upgrade-insecure-requests` for plain-HTTP local/LAN Docker serving |
+| `ENABLE_PIPELINE_DOC` | Docker / Root `.env` | `false` (`true` in Docker) | Enables loopback-only `/pipeline` dashboard |
+| `BIRD_IMAGES_DIR` | Shell / Root `.env` | `../birdImages/assets/images/optimised_birds` | Host directory bind-mounted to `/app/public/images/birds:ro` in Docker |
+| `VITE_IMG_DELIVERY_MODE` | `web/.env.local` / Build arg | `online` (`offline` in Docker) | **Baked at Vite build time.** `online` uses GitHub Pages CDN; `offline` serves `/images/birds/<file>` from Express |
+| `VITE_ENABLE_HD_VOICE` | `web/.env.local` / Build arg | `false` | **Baked at Vite build time.** Toggles experimental on-device Kokoro-82M voice synthesis |
 
-## App version
-
-The root [package.json](package.json) sets the version shown in **Settings → About**. Each release gets a matching annotated Git tag and a [changelog entry](CHANGELOG.md). The [release workflow for coding agents](AGENTS.md#release-a-version) covers version selection, checks, publishing, and deployment verification. The `/v1.0` API path and the version on individual bird records track their own contracts and data revisions.
-
-## Bird data
-
-The project uses collected species names, generated drafts, and eBird taxonomy checks. A taxonomy match confirms the fields recorded in the verification metadata. Cross-check conservation status, distribution, and sighting details against the sources relevant to those claims. Follow the [bird data playbook](docs/AI_WORKFLOWS.md) before running an import or verification job.
-
-> **650-species snapshot note (plumage swatches, diet icons & `/pipeline` insights):**
-> - **Plumage color swatches** ([web/src/utils/plumageColors.ts](web/src/utils/plumageColors.ts)) map the **29** normalized colors found across the first **650** ingested species (`#1–650`) to natural hex swatches shown as hover/focus dots in Bird Details. Any unmapped colors introduced later fall back to a neutral dot (`#9aa1a8`). Recompute the map once all ~1,394 species are ingested.
-> - **Diet food icons** ([web/src/utils/dietIcons.ts](web/src/utils/dietIcons.ts)) map all **387** unique normalized diet items (from **3,111** entries across `#1–650`) into **20** Phosphor icon groups (e.g. `bones` + `bone marrow` share `i-ph-bone`; `fish` + `small fish` share `i-ph-fish`). Unmapped future items fall back to `i-ph-fork-knife` (`isKnown: false`). **For `#651–1394`, do not rework the 387 mapped terms** — diff only newly introduced unique diet strings from `data/local-dump/latest/birds.json` against `DIET_ICON_GROUPS` and append them to existing groups (or add a new group if genuinely distinct).
-> - **Localhost `/pipeline` explorer & taxonomy tree** ([docs/pipeline-explainer.html](docs/pipeline-explainer.html), backed by loopback-only `/pipeline/api/*` endpoints in [src/middlewares/localPipelineDoc.js](src/middlewares/localPipelineDoc.js)) reads `DataCollector/wiki_archive/*.md` and `data/local-dump/latest/birds.json` (currently **650** species: 28 orders, 64 families, 65 common groups). Run `pnpm db:sync-local` to refresh the dump and recompute these insights automatically as new batches arrive.
+### Versioning & Data Maintenance Notes
+- **App Releases:** Root [`package.json`](package.json) drives **Settings → About**, paired with [`CHANGELOG.md`](CHANGELOG.md) and annotated `v<version>` Git tags.
+- **650-Species Snapshot Maps (Extend Incrementally for `#651–1394`):**
+  - **Plumage swatches** ([`web/src/utils/plumageColors.ts`](web/src/utils/plumageColors.ts)): Maps all 29 normalized plumage colors in `#1–650` to natural hex dots (with neutral fallback `#9aa1a8`).
+  - **Diet food icons** ([`web/src/utils/dietIcons.ts`](web/src/utils/dietIcons.ts)): Maps all 387 normalized diet items across `#1–650` into 20 Phosphor icon groups. Diff and append only newly introduced diet strings as `#651–1394` batches arrive; see [`docs/HOMEPAGE_DISCOVER_PLAN.md`](docs/HOMEPAGE_DISCOVER_PLAN.md) for the full-checklist expansion checklist.

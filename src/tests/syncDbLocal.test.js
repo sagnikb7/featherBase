@@ -13,6 +13,7 @@ import {
   redactMongoSecrets,
   syncCollectionsToLocalMongo,
 } from '../scripts/sync-db-local.js';
+import { reconcileDbFromLocalDump } from '../utils/localDumpSync.js';
 
 describe('sync-db-local zero-retention dump', () => {
   it('redacts mongodb:// and mongodb+srv:// credentials from error strings', () => {
@@ -148,5 +149,49 @@ describe('sync-db-local zero-retention dump', () => {
     assert.equal(summary.birds.totalInLocal, 1);
     assert.equal(summary.birds.removedStale, 1);
     assert.equal(summary.meta.totalInLocal, 1);
+  });
+
+  it('skips Docker/local reconciliation when sync_state matches manifest and syncs when stale', async (t) => {
+    t.mock.method(birdModel, 'get', async () => [{ _id: '6670635583c0c26e5d308ba5', serialNumber: 1, name: 'Duck' }]);
+    t.mock.method(metaModel, 'get', async () => [{ _id: '6670635583c0c26e5d308ba6', serialNumber: 1, images: [] }]);
+
+    const tempRoot = await mkdtemp(path.join(tmpdir(), 'fb-reconcile-'));
+    try {
+      const fixedNow = new Date('2027-01-02T00:00:00.000Z');
+      await exportCollectionsToLocal({ dumpRoot: tempRoot, now: fixedNow });
+
+      let syncStamp = null;
+      let bulkWrites = 0;
+      const fakeDb = {
+        collection(name) {
+          if (name === 'sync_state') {
+            return {
+              async findOne() { return syncStamp; },
+              async replaceOne(_filter, doc) { syncStamp = doc; },
+            };
+          }
+          return {
+            async bulkWrite() { bulkWrites += 1; },
+            async deleteMany() { return { deletedCount: 0 }; },
+            async countDocuments() { return 1; },
+          };
+        },
+      };
+
+      const first = await reconcileDbFromLocalDump(fakeDb, 'mongodb://mongo:27017/featherBase', { dumpRoot: tempRoot });
+      assert.equal(first.synced, true);
+      assert.equal(bulkWrites, 2);
+
+      const second = await reconcileDbFromLocalDump(
+        fakeDb,
+        'mongodb://mongo:27017/featherBase',
+        { dumpRoot: tempRoot },
+      );
+      assert.equal(second.synced, false);
+      assert.equal(second.reason, 'up_to_date');
+      assert.equal(bulkWrites, 2);
+    } finally {
+      await rm(tempRoot, { recursive: true, force: true });
+    }
   });
 });

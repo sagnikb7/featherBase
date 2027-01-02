@@ -1,31 +1,44 @@
-# Bird API
+# Bird API Contract
 
-The API is mounted by [`src/routes/index.js`](../src/routes/index.js). Bird routes are declared in [`birdRouter.js`](../src/routes/birdRouter.js); the [Joi schemas](../src/validators/birdValidator.js), [controllers](../src/controllers/birdController.js), and [service](../src/services/birdService.js) define request and response behavior.
+Mounted by [`src/routes/index.js`](../src/routes/index.js) under `/v1.0/birds` ([`birdRouter.js`](../src/routes/birdRouter.js)). Request validation lives in [`birdValidator.js`](../src/validators/birdValidator.js), HTTP translation in [`birdController.js`](../src/controllers/birdController.js), and in-memory catalog indexing/filtering in [`birdService.js`](../src/services/birdService.js), [`discoverFacets.js`](../src/services/discoverFacets.js), and [`taxonomyGlossary.js`](../src/services/taxonomyGlossary.js).
 
-| Method | Path | Result |
-| --- | --- | --- |
-| GET | `/_health` | `{ status: "ok" }` when the request reaches the app |
-| GET | `/v1.0/birds` | `{ success, data, pagination }` with summary rows in serial order |
-| GET | `/v1.0/birds/groups` | `{ success, data }` with `{ title, count }` entries ordered by count descending |
-| GET | `/v1.0/birds/daily` | `{ success, day, data }` with an ISO UTC date and the full bird. Returns 404 with `data: null` when there is no pick |
-| GET | `/v1.0/birds/:id` | `{ success, data, neighbors, taxonomyCounts }` with the full bird, `data.meta.images`, and species counts for `order`, `family`, and `group`. A valid serial that is absent returns `success: false` and `data: {}` |
-| GET | `/v1.0/birds/image-proxy?url=…` | Raster image bytes from the configured HTTPS image directory, for card generation. Response limit: 8 MiB |
+## Routes
 
-Use the public positive integer `serialNumber` for `:id`. Invalid query or path parameters return 400. List rows contain `id` (the serial), `serialNumber`, `name`, `scientificName`, `commonGroup`, and `thumbnail` (`{ file, cdn }` for the first photo, or `null` when unavailable). Detail image entries contain `file`, `cdn`, and `tags`, with null file and CDN values when no image filename exists. The [Vue types](../web/src/types/common.ts) describe the consumed detail shape.
+| Method | Path | Response shape | Notes |
+| --- | --- | --- | --- |
+| `GET` | `/_health` | `{ status: "ok" }` | Health check for Docker and uptime probes |
+| `GET` | `/v1.0/birds` | `{ success, data, lens?, pagination }` | Paginated compact bird rows (`serialNumber` ascending unless ranked by `search`) |
+| `GET` | `/v1.0/birds/groups` | `{ success, totalSpecies, data }` | `{ title, count }[]` sorted by `count` desc, plus live `totalSpecies` count |
+| `GET` | `/v1.0/birds/daily` | `{ success, day, data }` | Deterministic UTC-day (`YYYY-MM-DD`) full bird pick (`404` with `data: null` if empty) |
+| `GET` | `/v1.0/birds/discover` | `{ success, day, data }` | Deterministic UTC-day Discover home modules (`palette`, `insight`, `familySpotlight`, `singularLineages`, `totalSpecies`; `404` if empty) |
+| `GET` | `/v1.0/birds/:id` | `{ success, data, neighbors, taxonomyCounts, taxonomyMeta }` | Full bird record by positive integer `serialNumber`, with `meta.images`, `neighbors`, live `taxonomyCounts`, and `taxonomyMeta` (`order` & `family` glossary entries). Absent serials return `200` with `{ success: false, data: {} }` |
+| `GET` | `/v1.0/birds/image-proxy?url=…` | Raster bytes (`<= 8 MiB`) | Proxies allowlisted HTTPS catalog images for Canvas share-card export |
 
-`neighbors.previous` and `neighbors.next` contain the closest existing serials on either side, skipping gaps. A missing neighbor at either end of the catalog is `null`.
+Literal routes (`/groups`, `/daily`, `/discover`, `/image-proxy`) MUST always be declared before `/:id` in `birdRouter.js`. Invalid query or path parameters return `400`. The public HTTP API is strictly read-only.
 
-## List and search
+## List, Search & Discovery Facet Filters (`GET /v1.0/birds`)
 
-- `page` is one-based and defaults to 1. `size` defaults to 10 and accepts 1–100. Pagination includes `page`, `size`, `total`, `totalPages`, `hasNext`, and `hasPrevious`.
-- `search` is trimmed and accepts up to 100 characters. Digits alone perform an exact serial match. Text requires at least three characters.
-- Text matches case-insensitive word prefixes in the common or scientific name, treating hyphens and spaces interchangeably and matching `grey`/`gray` variants. For example, `owl` finds `Barn Owl` and `Owlet`, and `Lesser Whistling-Duck` matches `Lesser Whistling Duck`. It also matches the start of known order, family, or group names.
-- Text search results are ranked by relevance: **1.** exact common name, **2.** common name prefix, **3.** word-boundary match in common name, **4.** word-boundary match in scientific name, **5.** prefix match in group/family/order. Ties break by `serialNumber` ascending. Browse requests without `search` remain sorted by `serialNumber` ascending.
-- `group`, `family`, and `order` are additional case-insensitive exact filters that narrow the results.
-- List, search, and group counts are served from a single projected in-memory catalog snapshot cached for one hour (`NodeCache`).
+- **Pagination**: `page` (`>= 1`, default `1`), `size` (`1–100`, default `10`). Response `pagination` contains `{ page, size, total, totalPages, hasNext, hasPrevious }`.
+- **Search (`search`)**: Trimmed, max `100` chars. Pure digits (`0001`, `42`) match exact `serialNumber`. Text queries require `>= 3` characters, treat hyphens and spaces interchangeably, equate `grey`/`gray`, and rank matches across 5 tiers:
+  1. Exact common name
+  2. Common name prefix
+  3. Word-boundary match in common name
+  4. Word-boundary match in scientific name
+  5. Prefix match in `commonGroup`, `family`, or `order` (ties break by `serialNumber` asc)
+- **Taxonomy Filters** (case-insensitive exact match): `group`, `family`, `order`.
+- **Discovery Facet Filters** (allowlisted slugs shared with `GET /v1.0/birds/discover` for 1:1 count parity):
+  - `palette`: `sapphire` | `emerald` | `rufous` | `amber` | `crimson` | `snowy` | `obsidian` (matches primary plumage `colors[0]`)
+  - `dietGuild`: `invertebrates` | `aquatic` | `granivore` | `shellfish` | `carnivore` | `frugivore` | `scavenger` | `nectar`
+  - `movement`: `resident` | `regional` | `winter` | `vagrant-pelagic` | `summer-passage`
+  - `iucn`: `cr` | `en` | `vu` | `nt` | `lc` | `threatened`
+  - `bodySize`: `tiny` | `small` | `medium` | `large` | `very-large` *(named `bodySize` so it never collides with pagination `size`)*
+  - `hotspot`: `keoladeo` | `kaziranga` | `chilika` | `corbett` | `arunachal` | `kutch` | `western-ghats` | `sundarbans`
+  - `rarity`: `1` | `2` | `3` | `4` | `5`
+  - `habitatRealm`: `wetlands` | `forests` | `coasts` | `grasslands-arid` | `human-landscapes`
+- **Active Lens Metadata (`lens`)**: When a taxonomy or discovery facet filter is active, the response includes `lens: { key, value, eyebrow, title, description }` (including sanitized family/order natural-history descriptions when `family` or `order` is filtered).
 
 ## Caching
 
-- `GET /v1.0/birds`, `GET /v1.0/birds/groups`, and found responses from `GET /v1.0/birds/:id` send `Cache-Control: public, max-age=300, stale-while-revalidate=3600`.
-- `GET /v1.0/birds/daily` sends `Cache-Control: no-cache` and caches the selected species server-side per UTC day.
+- `GET /v1.0/birds`, `GET /v1.0/birds/groups`, and found `GET /v1.0/birds/:id` responses send `Cache-Control: public, max-age=300, stale-while-revalidate=3600` backed by an hourly in-memory `catalogIndex` (`NodeCache`).
+- `GET /v1.0/birds/daily` and `GET /v1.0/birds/discover` send `Cache-Control: no-cache` and cache the computed payload server-side per UTC day (`daily:YYYY-MM-DD`, `discover:YYYY-MM-DD`).
 - `GET /v1.0/birds/image-proxy` sends `Cache-Control: public, max-age=86400`.

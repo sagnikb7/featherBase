@@ -30,6 +30,7 @@ ENV NODE_ENV=production \
 COPY --from=prod-deps /app/node_modules ./node_modules
 COPY package.json index.js ./
 COPY src ./src
+COPY data/taxonomy_glossary.json ./data/taxonomy_glossary.json
 COPY --from=web-build /app/web/dist ./web/dist
 RUN mkdir -p /app/public/images/birds
 

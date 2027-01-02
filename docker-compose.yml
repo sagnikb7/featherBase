@@ -32,6 +32,7 @@ services:
       MONGO_DB: mongodb://mongo:27017/featherBase
       DISABLE_HTTPS_UPGRADE: "true"
       ENABLE_PIPELINE_DOC: "true"
+      AUTO_SYNC_LOCAL_DUMP: "true"
     ports:
       - "${PORT:-8888}:8888"
     volumes:

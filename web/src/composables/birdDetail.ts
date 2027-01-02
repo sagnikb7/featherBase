@@ -37,6 +37,7 @@ export async function fetchBirdDetail(serial: number, signal: AbortSignal) {
     ...result.data,
     ...(result.neighbors && { neighbors: result.neighbors }),
     ...(result.taxonomyCounts && { taxonomyCounts: result.taxonomyCounts }),
+    ...(result.taxonomyMeta && { taxonomyMeta: result.taxonomyMeta }),
   }
 }
 

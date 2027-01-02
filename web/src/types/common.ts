@@ -11,6 +11,19 @@ export interface BirdTaxonomyCounts {
   group: number | null
 }
 
+export interface TaxonGlossaryEntry {
+  name: string
+  commonName: string
+  description: string
+  order?: string
+  wikipediaUrl?: string | null
+}
+
+export interface BirdTaxonomyMeta {
+  order: TaxonGlossaryEntry | null
+  family: TaxonGlossaryEntry | null
+}
+
 interface BirdFieldVerification {
   verified?: boolean
   date?: string
@@ -45,6 +58,7 @@ export interface Bird {
   serialNumber: number
   neighbors?: BirdNeighbors
   taxonomyCounts?: BirdTaxonomyCounts
+  taxonomyMeta?: BirdTaxonomyMeta
   hash: string
   iucnStatus: string
   habitat: string[]
@@ -84,6 +98,7 @@ export interface SingleBirdResponse {
   data: Bird
   neighbors?: BirdNeighbors
   taxonomyCounts?: BirdTaxonomyCounts
+  taxonomyMeta?: BirdTaxonomyMeta
 }
 
 interface Meta {
@@ -110,4 +125,70 @@ export interface BirdListEntry {
   scientificName: string
   commonGroup?: string
   thumbnail?: BirdThumbnail | null
+}
+
+export interface ActiveFilterLens {
+  key: string
+  value: string
+  eyebrow: string
+  title: string
+  description: string | null
+}
+
+export interface DiscoverPaletteModule {
+  slug: string
+  title: string
+  subtitle: string
+  colors: string[]
+  totalCount: number
+  previewBirds: BirdListEntry[]
+}
+
+export interface DiscoverInsightBar {
+  id: string
+  label: string
+  count: number
+  pct: number
+  tone?: string
+  query: Record<string, string>
+}
+
+export interface DiscoverExtremeBird extends BirdListEntry {
+  metric: string
+}
+
+export interface DiscoverInsightModule {
+  themeId: string
+  eyebrow: string
+  title: string
+  headline: string
+  footnote: string
+  cta?: { label: string, query: Record<string, string> }
+  extremes?: { smallest: DiscoverExtremeBird, largest: DiscoverExtremeBird } | null
+  bars: DiscoverInsightBar[]
+}
+
+export interface DiscoverFamilyModule {
+  family: string
+  commonName: string
+  order: string
+  description: string
+  totalCount: number
+  previewBirds: BirdListEntry[]
+}
+
+export interface DiscoverSingularEntry {
+  bird: BirdListEntry
+  family: string
+  commonName: string
+  hook: string
+}
+
+export interface DailyDiscoverPayload {
+  day: string
+  totalSpecies: number
+  palette: DiscoverPaletteModule
+  insight: DiscoverInsightModule
+  familySpotlight: DiscoverFamilyModule | null
+  singularLineages: DiscoverSingularEntry[]
 }

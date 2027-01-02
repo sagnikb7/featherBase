@@ -1,4 +1,14 @@
 import Joi from 'joi';
+import {
+  VALID_DIET_GUILDS,
+  VALID_HABITAT_REALMS,
+  VALID_HOTSPOTS,
+  VALID_IUCN,
+  VALID_MOVEMENTS,
+  VALID_PALETTE_SLUGS,
+  VALID_RARITIES,
+  VALID_SIZES,
+} from '#services/discoverFacets.js';
 
 const getBirdByIdValidator = Joi.object({
   id: Joi.number().integer().positive().required().messages({
@@ -20,6 +30,14 @@ const getAllBirdsValidator = Joi.object({
   family: Joi.string().trim().max(100),
   group: Joi.string().trim().max(100),
   order: Joi.string().trim().max(100),
+  palette: Joi.string().trim().lowercase().valid(...VALID_PALETTE_SLUGS),
+  dietGuild: Joi.string().trim().lowercase().valid(...VALID_DIET_GUILDS),
+  movement: Joi.string().trim().lowercase().valid(...VALID_MOVEMENTS),
+  iucn: Joi.string().trim().lowercase().valid(...VALID_IUCN),
+  bodySize: Joi.string().trim().lowercase().valid(...VALID_SIZES),
+  hotspot: Joi.string().trim().lowercase().valid(...VALID_HOTSPOTS),
+  rarity: Joi.string().trim().valid(...VALID_RARITIES),
+  habitatRealm: Joi.string().trim().lowercase().valid(...VALID_HABITAT_REALMS),
 });
 
 export { getBirdByIdValidator, getAllBirdsValidator };

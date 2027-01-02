@@ -1,5 +1,6 @@
 import { birdImageProxyUrl } from './birdImageUrl'
-import { formatBirdSize, formatBirdWeight, formatBirdWingspan, formatSerial } from './format'
+import { formatSerial } from './format'
+import { getIucnStatusLabel } from './iucn'
 import { getRarity } from './rarity'
 import type { Bird } from '~/types/common'
 
@@ -7,6 +8,7 @@ const APP_URL = 'featherbase.netlify.app'
 const WIDTH = 630
 const HEIGHT = 880
 const SCALE = 2
+const FRAME_INSET = 14
 const GUTTER = 28
 const CONTENT_WIDTH = WIDTH - GUTTER * 2
 const PHOTO_TOP = 98
@@ -19,15 +21,25 @@ const STATS_HEIGHT = 76
 const NAME_FONT = '600 44px Newsreader, Georgia, serif'
 const SCIENTIFIC_NAME_FONT = 'italic 400 22px Newsreader, Georgia, serif'
 const STAT_LABEL_FONT = '600 11px Manrope, sans-serif'
-const STAT_VALUE_FONT = '500 16px "DM Mono", monospace'
-const SERIAL_FONT = '600 18px "DM Mono", monospace'
+const STAT_PLACE_FONT = '600 15.5px Manrope, sans-serif'
+const STAT_VALUE_FONT = '500 15px "DM Mono", monospace'
+const STAT_SUB_FONT = '500 14px Manrope, sans-serif'
+const SERIAL_FONT = '500 17px "DM Mono", monospace'
 const BADGE_FONT = '600 13px Manrope, sans-serif'
 const FOOTER_LINK_FONT = '500 13px "DM Mono", monospace'
+
+const NON_PLACE_RE = /^(?:historical records|no recent records|no confirmed records|extirpated|extinct|unknown)\b/i
 
 // Theme-independent collector palette — always identical in Light, Dark, and Midnight.
 const PALETTE = {
   paperTop: '#faf8f2',
   paperBottom: '#efece1',
+  botdPaperTop: '#fdf7e7',
+  botdPaperBottom: '#f2e6cb',
+  botdGoldSheen: '#c89634',
+  botdGoldDot: '#eab955',
+  botdBronzeInk: '#7a5215',
+  botdDivider: '#dfd2b5',
   forest: '#12392d',
   ink: '#13221b',
   muted: '#42564c',
@@ -40,10 +52,9 @@ const PALETTE = {
 }
 
 interface RarityTheme {
-  frame: string
-  innerFrame: string | null
+  frameTop: string
+  frameBottom: string
   badgeBg: string
-  badgeBorder: string
   badgeInk: string
 }
 
@@ -51,34 +62,37 @@ function getRarityTheme(level?: number): RarityTheme {
   switch (level) {
     case 5:
       return {
-        frame: '#6b4f8a',
-        innerFrame: 'rgba(196, 157, 69, 0.72)',
-        badgeBg: '#f1eaf7',
-        badgeBorder: 'rgba(107, 79, 138, 0.28)',
-        badgeInk: '#4d3269',
+        frameTop: '#6b4f8a',
+        frameBottom: '#51386d',
+        badgeBg: '#eae1f4',
+        badgeInk: '#472c64',
       }
     case 4:
       return {
-        frame: '#a86e24',
-        innerFrame: 'rgba(217, 181, 120, 0.78)',
-        badgeBg: '#f9f0e1',
-        badgeBorder: 'rgba(168, 110, 36, 0.28)',
-        badgeInk: '#784812',
+        frameTop: '#a86e24',
+        frameBottom: '#825115',
+        badgeBg: '#f2e3ca',
+        badgeInk: '#6f4110',
       }
     case 3:
       return {
-        frame: '#266d60',
-        innerFrame: null,
-        badgeBg: '#e4f1ee',
-        badgeBorder: 'rgba(38, 109, 96, 0.26)',
-        badgeInk: '#175045',
+        frameTop: '#266d60',
+        frameBottom: '#1a5147',
+        badgeBg: '#dbeee9',
+        badgeInk: '#154a40',
+      }
+    case 2:
+      return {
+        frameTop: '#2e6376',
+        frameBottom: '#214b5a',
+        badgeBg: '#dceaf0',
+        badgeInk: '#1d4655',
       }
     default:
       return {
-        frame: '#cfd8cc',
-        innerFrame: null,
-        badgeBg: '#e7ede6',
-        badgeBorder: 'rgba(18, 57, 45, 0.16)',
+        frameTop: '#3e6145',
+        frameBottom: '#2c4832',
+        badgeBg: '#e1eadf',
         badgeInk: '#12392d',
       }
   }
@@ -134,34 +148,38 @@ function twoLines(ctx: CanvasRenderingContext2D, text: string, width: number) {
   return [firstLine, words.join(' ')].filter(Boolean).map(line => ellipsis(ctx, line, width))
 }
 
-function rule(ctx: CanvasRenderingContext2D, y: number) {
-  ctx.fillStyle = PALETTE.divider
+function rule(ctx: CanvasRenderingContext2D, y: number, botd = false) {
+  ctx.fillStyle = botd ? PALETTE.botdDivider : PALETTE.divider
   ctx.fillRect(GUTTER, y, CONTENT_WIDTH, 1)
 }
 
-function drawFrame(ctx: CanvasRenderingContext2D, theme: RarityTheme) {
-  // Warm archival paper stock gradient
-  const bg = ctx.createLinearGradient(0, 0, 0, HEIGHT)
-  bg.addColorStop(0, PALETTE.paperTop)
-  bg.addColorStop(1, PALETTE.paperBottom)
-  ctx.fillStyle = bg
+function drawFrame(ctx: CanvasRenderingContext2D, theme: RarityTheme, botd: boolean) {
+  // Full-bleed solid collector border colored by rarity tier (with sunlit gold top-left gleam on BOTD)
+  const frameGrad = botd
+    ? ctx.createLinearGradient(0, 0, WIDTH, HEIGHT)
+    : ctx.createLinearGradient(0, 0, 0, HEIGHT)
+  if (botd) {
+    frameGrad.addColorStop(0, PALETTE.botdGoldSheen)
+    frameGrad.addColorStop(0.36, theme.frameTop)
+    frameGrad.addColorStop(1, theme.frameBottom)
+  }
+  else {
+    frameGrad.addColorStop(0, theme.frameTop)
+    frameGrad.addColorStop(1, theme.frameBottom)
+  }
+  ctx.fillStyle = frameGrad
   ctx.fillRect(0, 0, WIDTH, HEIGHT)
 
-  // Outer specimen frame
-  ctx.strokeStyle = theme.frame
-  ctx.lineWidth = theme.innerFrame ? 2 : 1.25
+  // Archival paper interior plate (warm gilded parchment on BOTD)
+  const paperW = WIDTH - FRAME_INSET * 2
+  const paperH = HEIGHT - FRAME_INSET * 2
+  const bg = ctx.createLinearGradient(0, FRAME_INSET, 0, HEIGHT - FRAME_INSET)
+  bg.addColorStop(0, botd ? PALETTE.botdPaperTop : PALETTE.paperTop)
+  bg.addColorStop(1, botd ? PALETTE.botdPaperBottom : PALETTE.paperBottom)
+  ctx.fillStyle = bg
   ctx.beginPath()
-  ctx.roundRect(10, 10, WIDTH - 20, HEIGHT - 20, 20)
-  ctx.stroke()
-
-  // Refined concentric inner hairline for Legendary / Very Rare plates (no corner brackets)
-  if (theme.innerFrame) {
-    ctx.strokeStyle = theme.innerFrame
-    ctx.lineWidth = 1
-    ctx.beginPath()
-    ctx.roundRect(17, 17, WIDTH - 34, HEIGHT - 34, 14)
-    ctx.stroke()
-  }
+  ctx.roundRect(FRAME_INSET, FRAME_INSET, paperW, paperH, 18)
+  ctx.fill()
 }
 
 async function resolvePhoto(imageUrl: string): Promise<HTMLImageElement | null> {
@@ -187,7 +205,6 @@ async function resolveLogo(): Promise<HTMLImageElement | null> {
 }
 
 function drawPhoto(ctx: CanvasRenderingContext2D, img: HTMLImageElement | null) {
-  // Soft editorial elevation shadow — no border line around the photograph
   ctx.save()
   ctx.shadowColor = 'rgba(19, 34, 27, 0.11)'
   ctx.shadowBlur = 20
@@ -217,7 +234,6 @@ function drawPhoto(ctx: CanvasRenderingContext2D, img: HTMLImageElement | null) 
     let sw = img.naturalWidth
     let sh = img.naturalHeight
 
-    // Edge-to-edge cover crop with gentle upward bias so heads/beaks stay framed.
     if (srcRatio > dstRatio) {
       sw = img.naturalHeight * dstRatio
       sx = (img.naturalWidth - sw) / 2
@@ -240,7 +256,13 @@ function drawPhoto(ctx: CanvasRenderingContext2D, img: HTMLImageElement | null) 
   ctx.restore()
 }
 
-function drawMasthead(ctx: CanvasRenderingContext2D, logo: HTMLImageElement | null, bird: Bird, botd: boolean, theme: RarityTheme) {
+function drawMasthead(
+  ctx: CanvasRenderingContext2D,
+  logo: HTMLImageElement | null,
+  bird: Bird,
+  botd: boolean,
+  theme: RarityTheme,
+) {
   const logoSize = 36
   const logoY = 34
   let textX = GUTTER
@@ -261,48 +283,56 @@ function drawMasthead(ctx: CanvasRenderingContext2D, logo: HTMLImageElement | nu
   ctx.font = '600 26px Newsreader, Georgia, serif'
   ctx.fillText('FeatherBase', textX, 53)
 
-  ctx.fillStyle = PALETTE.faint
-  ctx.font = '500 11px Manrope, sans-serif'
-  ctx.fillText('BIRDS OF INDIA', textX + 1, 69)
+  ctx.fillStyle = botd ? PALETTE.botdBronzeInk : PALETTE.faint
+  ctx.font = botd ? '600 10.5px Manrope, sans-serif' : '500 11px Manrope, sans-serif'
+  ctx.fillText(botd ? 'BIRDS OF INDIA · DAILY EDITION' : 'BIRDS OF INDIA', textX + 1, 69)
 
-  // High-contrast serial specimen badge on top-right
   const serial = formatSerial(bird.serialNumber)
   ctx.font = SERIAL_FONT
+  if ('letterSpacing' in ctx)
+    ctx.letterSpacing = '0.5px'
   const serialW = ctx.measureText(serial).width
-  const pillW = serialW + 24
-  const pillH = 34
+  const pillW = Math.max(66, Math.round(serialW + 24))
+  const pillH = 30
   const pillX = WIDTH - GUTTER - pillW
-  const pillY = 35
+  const pillY = 37
 
   ctx.fillStyle = theme.badgeBg
   ctx.beginPath()
-  ctx.roundRect(pillX, pillY, pillW, pillH, 9)
+  ctx.roundRect(pillX, pillY, pillW, pillH, 8)
   ctx.fill()
-  ctx.strokeStyle = theme.badgeBorder
-  ctx.lineWidth = 1.25
-  ctx.stroke()
 
   ctx.fillStyle = theme.badgeInk
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText(serial, pillX + pillW / 2, pillY + pillH / 2 + 1)
+  ctx.fillText(serial, pillX + pillW / 2, pillY + pillH / 2 + 0.5)
+  if ('letterSpacing' in ctx)
+    ctx.letterSpacing = '0px'
 
   if (botd) {
     ctx.font = '600 11px Manrope, sans-serif'
     const label = 'BIRD OF THE DAY'
-    const labelW = ctx.measureText(label).width + 18
-    const labelX = pillX - labelW - 10
+    const textW = ctx.measureText(label).width
+    const labelW = Math.round(textW + 32)
+    const labelX = pillX - labelW - 8
     ctx.fillStyle = PALETTE.forest
     ctx.beginPath()
-    ctx.roundRect(labelX, pillY + 4, labelW, 26, 13)
+    ctx.roundRect(labelX, pillY, labelW, pillH, 8)
     ctx.fill()
+
+    ctx.fillStyle = PALETTE.botdGoldDot
+    ctx.beginPath()
+    ctx.arc(labelX + 12, pillY + pillH / 2, 3.75, 0, Math.PI * 2)
+    ctx.fill()
+
+    ctx.textAlign = 'left'
     ctx.fillStyle = PALETTE.inset
-    ctx.fillText(label, labelX + labelW / 2, pillY + 18)
+    ctx.fillText(label, labelX + 21, pillY + pillH / 2 + 0.5)
   }
 
   ctx.textAlign = 'left'
   ctx.textBaseline = 'alphabetic'
-  rule(ctx, 82)
+  rule(ctx, 82, botd)
 }
 
 function drawIdentity(ctx: CanvasRenderingContext2D, bird: Bird) {
@@ -317,75 +347,93 @@ function drawIdentity(ctx: CanvasRenderingContext2D, bird: Bird) {
   ctx.fillText(ellipsis(ctx, bird.scientificName, CONTENT_WIDTH), GUTTER, lastNameBaseline + 32)
 }
 
-function buildStats(bird: Bird): Array<{ label: string, value: string, dotColor?: string }> {
-  const stats: Array<{ label: string, value: string, dotColor?: string }> = []
+function resolvePrimarySightingPlace(bird: Bird): { label: string, value: string } | null {
+  const rawList = Array.isArray(bird.bestSeenAt)
+    ? bird.bestSeenAt
+    : typeof bird.bestSeenAt === 'string'
+      ? bird.bestSeenAt.split(',')
+      : []
 
-  const size = formatBirdSize(bird.size, bird.lengthCm, bird.sizeRange)
-  if (size.label || size.length) {
-    const val = [size.label, size.length].filter(Boolean).join(' · ')
-    stats.push({ label: 'SIZE', value: val })
-  }
-
-  const weight = formatBirdWeight(bird.weightG)
-  const wingspan = formatBirdWingspan(bird.wingspanCm)
-  if (wingspan) {
-    stats.push({ label: 'WINGSPAN', value: wingspan })
-  }
-  else if (weight) {
-    stats.push({ label: 'WEIGHT', value: weight })
-  }
-
-  if (bird.iucnStatus) {
-    stats.push({
-      label: 'IUCN',
-      value: bird.iucnStatus,
-      dotColor: IUCN_COLORS[bird.iucnStatus] ?? PALETTE.faint,
-    })
-  }
-  else if (bird.commonGroup) {
-    stats.push({ label: 'GROUP', value: bird.commonGroup })
-  }
-
-  return stats.slice(0, 3)
+  const places = rawList.map(item => item.trim()).filter(Boolean)
+  const geographic = places.find(item => !NON_PLACE_RE.test(item))
+  if (geographic)
+    return { label: 'BEST SEEN AT', value: geographic }
+  if (places[0])
+    return { label: 'INDIAN RECORD', value: places[0] }
+  if (bird.commonGroup?.trim())
+    return { label: 'GROUP', value: bird.commonGroup.trim() }
+  return null
 }
 
-function drawStatsStrip(ctx: CanvasRenderingContext2D, bird: Bird) {
-  const stats = buildStats(bird)
-  if (!stats.length)
+function formatIucnCardText(status: string): { code: string, detail: string } {
+  const code = status.trim().toUpperCase()
+  const full = getIucnStatusLabel(code)
+  if (code === 'CR')
+    return { code, detail: 'Crit. Endangered' }
+  return { code, detail: full }
+}
+
+function drawStatsStrip(ctx: CanvasRenderingContext2D, bird: Bird, botd = false) {
+  const placeStat = resolvePrimarySightingPlace(bird)
+  const hasIucn = Boolean(bird.iucnStatus?.trim())
+  if (!placeStat && !hasIucn)
     return
 
-  // Open editorial metadata strip — subtle top & bottom hairlines, no outer box border
-  rule(ctx, STATS_TOP)
-  rule(ctx, STATS_TOP + STATS_HEIGHT)
+  rule(ctx, STATS_TOP, botd)
+  rule(ctx, STATS_TOP + STATS_HEIGHT, botd)
 
-  const colW = CONTENT_WIDTH / stats.length
-  stats.forEach((stat, index) => {
-    const x = GUTTER + index * colW
-    if (index > 0) {
-      ctx.fillStyle = PALETTE.divider
-      ctx.fillRect(x, STATS_TOP + 18, 1, STATS_HEIGHT - 36)
-    }
+  const splitX = placeStat && hasIucn ? GUTTER + Math.round(CONTENT_WIDTH * 0.68) : WIDTH - GUTTER
 
-    const padX = index === 0 ? x : x + 20
+  if (placeStat) {
+    const maxW = splitX - GUTTER - (hasIucn ? 16 : 0)
     ctx.textAlign = 'left'
     ctx.textBaseline = 'alphabetic'
     ctx.font = STAT_LABEL_FONT
     ctx.fillStyle = PALETTE.faint
-    ctx.fillText(stat.label, padX, STATS_TOP + 28)
+    ctx.fillText(placeStat.label, GUTTER, STATS_TOP + 28)
 
-    let valX = padX
-    if (stat.dotColor) {
-      ctx.fillStyle = stat.dotColor
-      ctx.beginPath()
-      ctx.arc(padX + 4, STATS_TOP + 51, 4, 0, Math.PI * 2)
-      ctx.fill()
-      valX = padX + 14
+    ctx.font = STAT_PLACE_FONT
+    ctx.fillStyle = PALETTE.ink
+    ctx.fillText(ellipsis(ctx, placeStat.value, maxW), GUTTER, STATS_TOP + 55)
+  }
+
+  if (hasIucn) {
+    const iucnX = placeStat ? splitX + 20 : GUTTER
+    const maxW = WIDTH - GUTTER - iucnX
+    if (placeStat) {
+      ctx.fillStyle = botd ? PALETTE.botdDivider : PALETTE.divider
+      ctx.fillRect(splitX, STATS_TOP + 18, 1, STATS_HEIGHT - 36)
     }
 
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'alphabetic'
+    ctx.font = STAT_LABEL_FONT
+    ctx.fillStyle = PALETTE.faint
+    ctx.fillText('IUCN', iucnX, STATS_TOP + 28)
+
+    const { code, detail } = formatIucnCardText(bird.iucnStatus)
+    ctx.fillStyle = IUCN_COLORS[code] ?? PALETTE.faint
+    ctx.beginPath()
+    ctx.arc(iucnX + 4, STATS_TOP + 50, 4, 0, Math.PI * 2)
+    ctx.fill()
+
+    const codeX = iucnX + 14
     ctx.font = STAT_VALUE_FONT
     ctx.fillStyle = PALETTE.ink
-    ctx.fillText(ellipsis(ctx, stat.value, colW - (valX - x) - 12), valX, STATS_TOP + 56)
-  })
+    ctx.fillText(code, codeX, STATS_TOP + 55)
+
+    if (detail) {
+      const codeW = ctx.measureText(code).width
+      const detailX = codeX + codeW + 6
+      const remaining = maxW - (detailX - iucnX)
+      const detailLabel = `· ${detail}`
+      ctx.font = STAT_SUB_FONT
+      if (remaining > 24 && ctx.measureText(detailLabel).width <= remaining) {
+        ctx.fillStyle = PALETTE.muted
+        ctx.fillText(detailLabel, detailX, STATS_TOP + 55)
+      }
+    }
+  }
 }
 
 function drawFooter(ctx: CanvasRenderingContext2D, bird: Bird, theme: RarityTheme) {
@@ -430,18 +478,28 @@ export async function generateCard(bird: Bird, imageUrl: string, botd = false): 
   ctx.scale(SCALE, SCALE)
   const theme = getRarityTheme(bird.rarity)
 
-  const fonts = [NAME_FONT, SCIENTIFIC_NAME_FONT, STAT_LABEL_FONT, STAT_VALUE_FONT, SERIAL_FONT, BADGE_FONT, FOOTER_LINK_FONT]
+  const fonts = [
+    NAME_FONT,
+    SCIENTIFIC_NAME_FONT,
+    STAT_LABEL_FONT,
+    STAT_PLACE_FONT,
+    STAT_VALUE_FONT,
+    STAT_SUB_FONT,
+    SERIAL_FONT,
+    BADGE_FONT,
+    FOOTER_LINK_FONT,
+  ]
   const [photoImg, logoImg] = await Promise.all([
     resolvePhoto(imageUrl),
     resolveLogo(),
     Promise.allSettled(fonts.map(font => document.fonts?.load(font))),
   ])
 
-  drawFrame(ctx, theme)
+  drawFrame(ctx, theme, botd)
   drawPhoto(ctx, photoImg)
   drawMasthead(ctx, logoImg, bird, botd, theme)
   drawIdentity(ctx, bird)
-  drawStatsStrip(ctx, bird)
+  drawStatsStrip(ctx, bird, botd)
   drawFooter(ctx, bird, theme)
 
   return new Promise((resolve, reject) => {

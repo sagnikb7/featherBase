@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FieldTooltip from '~/components/FieldTooltip.vue'
 import {
   buildV3MonographModel,
   isPlainPrimaryClick,
@@ -151,12 +152,35 @@ onUnmounted(() => {
             :class="row.linkClass"
             :style="row.style"
           >
-            <span class="v3-lineage-name">{{ row.value }}</span>
+            <span class="v3-lineage-name">
+              <span class="v3-lineage-primary">{{ row.value }}</span>
+              <span v-if="row.commonName" class="v3-lineage-common">{{ row.commonName }}</span>
+            </span>
             <span class="v3-lineage-meta">
               <span v-if="row.count != null" class="v3-lineage-count">{{ row.count }}</span>
-              <span i-ph-caret-right class="group-pill-arrow" aria-hidden="true" />
+              <span i-ph-arrow-right class="group-pill-arrow" aria-hidden="true" />
             </span>
           </RouterLink>
+          <FieldTooltip
+            v-if="row.description"
+            :title="row.commonName ? `${row.value} · ${row.commonName}` : row.value"
+            :text="row.description"
+            :meta="row.count != null ? `${row.count} species in FeatherBase` : null"
+            align="end"
+            placement="top"
+          >
+            <template #default="{ toggle, triggerAttrs }">
+              <button
+                type="button"
+                class="v3-taxon-info-btn"
+                :aria-label="`About ${row.label.toLowerCase()} ${row.value}`"
+                v-bind="triggerAttrs"
+                @click="toggle"
+              >
+                <span i-ph-info aria-hidden="true" />
+              </button>
+            </template>
+          </FieldTooltip>
         </dd>
       </div>
     </dl>
@@ -174,7 +198,7 @@ onUnmounted(() => {
         >
           <span class="v3-ebird-label">{{ link.label }}</span>
           <span class="v3-ebird-meta">
-            <span i-ph-arrow-square-out class="group-pill-arrow" aria-hidden="true" />
+            <span i-ph-arrow-up-right class="group-pill-arrow" aria-hidden="true" />
           </span>
         </a>
       </div>

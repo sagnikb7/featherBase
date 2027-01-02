@@ -153,7 +153,7 @@ function respondToCatalog(event, pathname) {
 }
 
 function respondToApi(event, pathname) {
-  if (pathname === '/v1.0/birds/daily' || pathname === '/v1.0/birds')
+  if (pathname === '/v1.0/birds/daily' || pathname === '/v1.0/birds/discover' || pathname === '/v1.0/birds')
     event.respondWith(caches.open(API_CACHE).then(cache => apiResponse(event.request, cache)))
   else
     event.respondWith(apiResponse(event.request))

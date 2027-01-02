@@ -48,16 +48,27 @@ interface V3ReferenceInfo {
   verifiedDate: string | null
 }
 
-interface HomeRouteFilters {
+export interface HomeRouteFilters {
+  view: string
   group: string
   order: string
   family: string
+  palette: string
+  dietGuild: string
+  movement: string
+  iucn: string
+  bodySize: string
+  hotspot: string
+  rarity: string
+  habitatRealm: string
   q: string
 }
 
-interface V3TaxonomyRow {
+export interface V3TaxonomyRow {
   label: string
   value: string
+  commonName?: string | null
+  description?: string | null
   count?: number | null
   to: { path: string, query: Record<string, string> }
   linkClass: string
@@ -285,9 +296,12 @@ function buildTaxonomyRows(bird: Bird): V3TaxonomyRow[] {
   const rows: V3TaxonomyRow[] = []
   const order = bird.order?.trim()
   if (order) {
+    const orderMeta = bird.taxonomyMeta?.order
     rows.push({
       label: 'Order',
       value: order,
+      commonName: orderMeta?.commonName || null,
+      description: orderMeta?.description || null,
       count: bird.taxonomyCounts?.order ?? null,
       to: { path: '/', query: { order } },
       linkClass: 'v3-lineage-link',
@@ -296,9 +310,12 @@ function buildTaxonomyRows(bird: Bird): V3TaxonomyRow[] {
 
   const family = bird.family?.trim()
   if (family) {
+    const familyMeta = bird.taxonomyMeta?.family
     rows.push({
       label: 'Family',
       value: family,
+      commonName: familyMeta?.commonName || null,
+      description: familyMeta?.description || null,
       count: bird.taxonomyCounts?.family ?? null,
       to: { path: '/', query: { family } },
       linkClass: 'v3-lineage-link',
@@ -377,21 +394,64 @@ function singleQueryParam(value: unknown): string {
   return ''
 }
 
+export const HOME_FILTER_KEYS = [
+  'group',
+  'order',
+  'family',
+  'palette',
+  'dietGuild',
+  'movement',
+  'iucn',
+  'bodySize',
+  'hotspot',
+  'rarity',
+  'habitatRealm',
+] as const
+
 export function parseHomeRouteFilters(query: Record<string, unknown>): HomeRouteFilters {
   return {
+    view: singleQueryParam(query.view).toLowerCase(),
     group: singleQueryParam(query.group),
     order: singleQueryParam(query.order),
     family: singleQueryParam(query.family),
+    palette: singleQueryParam(query.palette).toLowerCase(),
+    dietGuild: singleQueryParam(query.dietGuild).toLowerCase(),
+    movement: singleQueryParam(query.movement).toLowerCase(),
+    iucn: singleQueryParam(query.iucn).toLowerCase(),
+    bodySize: singleQueryParam(query.bodySize).toLowerCase(),
+    hotspot: singleQueryParam(query.hotspot).toLowerCase(),
+    rarity: singleQueryParam(query.rarity),
+    habitatRealm: singleQueryParam(query.habitatRealm).toLowerCase(),
     q: singleQueryParam(query.q) || singleQueryParam(query.search),
   }
 }
 
-export function formatFieldIndexHeading(filters: Pick<HomeRouteFilters, 'group' | 'order' | 'family'>): string {
+export function hasActiveHomeFilter(filters: Omit<HomeRouteFilters, 'view' | 'q'>): boolean {
+  return HOME_FILTER_KEYS.some(key => Boolean(filters[key]))
+}
+
+export function formatFieldIndexHeading(filters: Partial<Omit<HomeRouteFilters, 'view' | 'q'>>): string {
   if (filters.group)
     return filters.group
   if (filters.family)
     return `Family · ${filters.family}`
   if (filters.order)
     return `Order · ${filters.order}`
+  if (filters.palette)
+    return `Plumage · ${filters.palette}`
+  if (filters.dietGuild)
+    return `Diet · ${filters.dietGuild}`
+  if (filters.movement)
+    return `Movement · ${filters.movement}`
+  if (filters.iucn)
+    return `IUCN · ${filters.iucn.toUpperCase()}`
+  if (filters.bodySize)
+    return `Size · ${filters.bodySize.replace('-', ' ')}`
+  if (filters.hotspot)
+    return `Hotspot · ${filters.hotspot.replace('-', ' ')}`
+  if (filters.rarity)
+    return `Rarity · Tier ${filters.rarity}`
+  if (filters.habitatRealm)
+    return `Habitat · ${filters.habitatRealm.replace('-', ' ')}`
   return 'Field Index'
 }

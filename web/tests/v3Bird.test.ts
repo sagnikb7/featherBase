@@ -6,6 +6,7 @@ import {
   buildV3MonographModel,
   canonicalBirdName,
   formatFieldIndexHeading,
+  hasActiveHomeFilter,
   isPlainPrimaryClick,
   isV3PipelineBird,
   navigateToSimilarSpecies,
@@ -255,21 +256,35 @@ describe('habitat, provenance, and home route query helpers', () => {
     expect(fallbackRef.wikipediaUrl).toBe('https://en.wikipedia.org/wiki/Dendrocygna_bicolor')
   })
 
-  it('parses homepage taxonomy and search query parameters cleanly', () => {
+  it('parses homepage view, taxonomy, discovery facets, and search query parameters cleanly', () => {
     const filters = parseHomeRouteFilters({
       order: 'Anseriformes',
+      palette: 'Sapphire',
       q: '  Whistling-Duck ',
     })
     expect(filters).toEqual({
+      view: '',
       group: '',
       order: 'Anseriformes',
       family: '',
+      palette: 'sapphire',
+      dietGuild: '',
+      movement: '',
+      iucn: '',
+      bodySize: '',
+      hotspot: '',
+      rarity: '',
+      habitatRealm: '',
       q: 'Whistling-Duck',
     })
+    expect(hasActiveHomeFilter(filters)).toBe(true)
+    expect(hasActiveHomeFilter(parseHomeRouteFilters({ view: 'all' }))).toBe(false)
     expect(formatFieldIndexHeading(filters)).toBe('Order · Anseriformes')
-    expect(formatFieldIndexHeading({ group: '', order: '', family: 'Anatidae' })).toBe('Family · Anatidae')
-    expect(formatFieldIndexHeading({ group: 'Owls', order: 'Strigiformes', family: '' })).toBe('Owls')
-    expect(formatFieldIndexHeading({ group: '', order: '', family: '' })).toBe('Field Index')
+    expect(formatFieldIndexHeading({ family: 'Anatidae' })).toBe('Family · Anatidae')
+    expect(formatFieldIndexHeading({ group: 'Owls', order: 'Strigiformes' })).toBe('Owls')
+    expect(formatFieldIndexHeading({ palette: 'sapphire' })).toBe('Plumage · sapphire')
+    expect(formatFieldIndexHeading({ bodySize: 'very-large' })).toBe('Size · very large')
+    expect(formatFieldIndexHeading({})).toBe('Field Index')
   })
 })
 
@@ -281,13 +296,30 @@ describe('buildV3MonographModel and navigateToSimilarSpecies', () => {
       data: [{ id: 2, serialNumber: 2, name: 'Lesser Whistling Duck', scientificName: 'Dendrocygna javanica' }],
     }))
 
-    const model = buildV3MonographModel(makeBird())
+    const model = buildV3MonographModel(makeBird({
+      taxonomyMeta: {
+        order: { name: 'Anseriformes', commonName: 'Waterfowl', description: 'Web-footed aquatic birds.' },
+        family: { name: 'Anatidae', commonName: 'Ducks, geese, and swans', description: 'Cosmopolitan waterfowl family.' },
+      },
+    }))
     expect(model.hasFieldNotes).toBe(true)
     expect(model.showSimilarHeading).toBe(true)
     expect(model.fieldNotesTitle).toBe('Field Notes')
     expect(model.taxonomyRows).toMatchObject([
-      { label: 'Order', value: 'Anseriformes', to: { path: '/', query: { order: 'Anseriformes' } } },
-      { label: 'Family', value: 'Anatidae', to: { path: '/', query: { family: 'Anatidae' } } },
+      {
+        label: 'Order',
+        value: 'Anseriformes',
+        commonName: 'Waterfowl',
+        description: 'Web-footed aquatic birds.',
+        to: { path: '/', query: { order: 'Anseriformes' } },
+      },
+      {
+        label: 'Family',
+        value: 'Anatidae',
+        commonName: 'Ducks, geese, and swans',
+        description: 'Cosmopolitan waterfowl family.',
+        to: { path: '/', query: { family: 'Anatidae' } },
+      },
       { label: 'Group', value: 'Ducks, Geese, and Waterfowl', to: { path: '/', query: { group: 'Ducks, Geese, and Waterfowl' } } },
     ])
     expect(isPlainPrimaryClick({ defaultPrevented: false, button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false })).toBe(true)

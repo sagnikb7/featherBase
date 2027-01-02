@@ -375,6 +375,9 @@ async function spreadTheWord() {
           About
         </h2>
         <div class="settings-card">
+          <p class="settings-about-copy">
+            FeatherBase is an offline-ready field guide to the birds of the Indian subcontinent — built for backyard spotters, curious travelers, and dedicated birders.
+          </p>
           <div class="settings-row">
             <span class="settings-row-label">App</span>
             <span class="settings-row-value">FeatherBase</span>
@@ -384,12 +387,8 @@ async function spreadTheWord() {
             <span class="settings-row-value">{{ appVersion }}</span>
           </div>
           <div class="settings-row">
-            <span class="settings-row-label">Coverage</span>
-            <span class="settings-row-value">Indian subcontinent</span>
-          </div>
-          <div class="settings-row">
-            <span class="settings-row-label">Data source</span>
-            <span class="settings-row-value">LLMs &amp; eBird</span>
+            <span class="settings-row-label">Data sources</span>
+            <span class="settings-row-value">eBird, Wikipedia &amp; LLMs</span>
           </div>
           <a
             href="https://github.com/sagnikb7/featherBase"
@@ -401,7 +400,7 @@ async function spreadTheWord() {
             <span class="settings-row-value settings-row-github">
               <div i-ph-github-logo class="settings-github-icon" />
               sagnikb7/featherBase
-              <div i-ph-arrow-square-out class="settings-external-icon" />
+              <div i-ph-arrow-up-right class="settings-external-icon" />
             </span>
           </a>
         </div>

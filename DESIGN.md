@@ -42,23 +42,29 @@ Use Newsreader for bird names and editorial headings, Manrope for interface text
 
 ## 3. Component Improvements
 
-### 3.1 Home Page Hero
+### 3.1 Home Page Hero & Daily Discover Layout
 
 The masthead pairs the ivory bird mark with an upright Newsreader wordmark. Set “featherBase” in one weight and color. The subtitle, “Birds of the Indian Subcontinent,” uses the same Manrope style as other supporting text. On desktop, fit the two text lines beside the 44px mark in the top bar and retain the homepage heading for screen readers.
 
-**Bird of the Day (BOTD):** the API chooses from existing serials by UTC date. The homepage card pairs a photograph with the common name, catalog number, and a single species link. Show the scientific name in the species guide. Use a borderless raised surface and a plain text label. The edge-to-edge photograph and the common name carry the hierarchy. A record without a usable image gets the same treatment without the photo column. The loading placeholder uses the same surface and proportions with static blocks.
+**Top Chip Strip (`.group-chips`):**
+1. **`Discover`** — Default active on bare `/`; displays the daily UTC curated home without appending the `#0001..` scroll list underneath.
+2. **`All <total>`** (`/?view=all`) — Displays the live catalog total in tabular numerals and opens the full `#0001..` Field Index immediately above the fold.
+3. **8 Group Chips** — Seeded-shuffled daily using `seededShuffle()` (`todaySeed`). Consistent order within a UTC day; rotates overnight.
 
-**Group chips:** up to 8, seeded-shuffled daily using `seededShuffle()` (LCG with `todaySeed`). Each chip shows the group name and bird count. Consistent order within a day; rotates overnight without being random per visit.
-
-Group names and counts share a baseline and typeface. Counts use smaller tabular numerals. The filters wrap on desktop and scroll horizontally on smaller screens.
+**Daily Discover Modules (`DiscoverHome.vue`):**
+- **Bird of the Day (BOTD):** Chosen deterministically by UTC date, rendered on a dedicated contrast-checked tonal surface (`--color-bg-botd`) with an even hairline boundary matching `.discover-panel`, `✦ Bird of the Day` pill + UTC date, common name, italic scientific name, 2-line identification preview on desktop, `SerialBadge`, and `Explore species →`.
+- **Plumage Spotlight:** 4-card photo shelf (`4×1` desktop, `2×2` phone) showcasing today's primary plumage (`colors[0]`) palette with swatch dots and `Explore all N →`.
+- **Editorial Split (`>=1024px` 2-column, `<1024px` stacked):**
+  - **Field Insight Card:** Dynamic `{count} of {total}` headline + 5–6 tappable `<RouterLink>` horizontal bar rows (`min-height: 44px` on mobile) using `--color-accent` (or `--color-danger-text` for Red List CR/EN) over `--color-bg-muted`. No third-party chart libraries.
+  - **Explore Family Card:** Family common name + italic Latin name + sanitized glossary prose + 3 `BirdListRow` previews + `Explore all N →`.
+- **Singular Lineages Strip:** 3 daily-rotated monotypic Indian avian families (`3×1` desktop, stacked mobile) + a quiet full-catalog gateway bar (`Browse the complete Field Index`).
+- **Active Lens Banner (`.lens-banner`):** Shown whenever any filter query param (`?family=`, `?palette=`, `?dietGuild=`, etc.) is active, displaying the lens eyebrow, title, optional glossary description, and a `Back to Discover` reset pill.
 
 ### 3.2 Bird list and search rows
 
-The field index and search dropdown share `BirdListRow.vue`. Use flat rows with straight separators only between entries. Inset the field-index rules to the content and start both desktop columns without a rule. A quiet surface change shows hover and press without shifting the row. Keyboard focus adds a strong inset ring and underlines the common name. The visible trailing caret indicates a detail destination at rest. The taxonomy label uses theme text with a small optional group color dot.
+The field index, search dropdown, and Family Spotlight previews share `BirdListRow.vue`. Use flat rows with straight separators only between entries. Inset the field-index rules to the content and start both desktop columns without a rule. A quiet surface change shows hover and press without shifting the row. Keyboard focus adds a strong inset ring and underlines the common name. The visible trailing caret indicates a detail destination at rest. The taxonomy label uses theme text with a small optional group color dot.
 
-Give the catalog number a compact rectangular badge in DM Mono. It spans the height of the adjacent name and supporting line. At 640px and below, show the taxonomy label beneath the common name and allow long names to wrap. Wider layouts show the scientific name beneath the common name.
-
-Use the same number badge on the daily feature, species details, and missing-species messages. Display the four-digit number without a prefix. The exported PNG uses the Light theme’s badge colors and the same number format.
+Place the compact rectangular `SerialBadge` (`DM Mono`, four digits without a `#` prefix) **before** the bird common name (`[0001] Bird Name`). At `640px` and below, align the badge to the first line (`align-items: flex-start`) so wrapped multi-line bird names keep the badge anchored cleanly at top-left, and show the taxonomy label beneath the common name. Wider layouts show the scientific name beneath the common name.
 
 ### 3.3 Search
 
@@ -85,7 +91,13 @@ Rotate short placeholder hints at all widths for names, catalog numbers, scienti
 | Scientific name weight | 300 | 400 |
 | Serial number size | `--text-sm` | `--text-base` |
 
-On phones, keep the photo controls 8px from the identity block. Use any space left after sizing the photo to separate identification, measurements, and Diet. Diet closes the first viewport above the tabs, and Habitat & Range starts below the fold. The overview can grow and scroll when a short viewport or longer entry needs more room. At all widths, flank the species names with the catalog badge and an icon-only Phosphor share button in 48px side columns and 52px minimum height. Align both to the top of the name block so only the center column grows when a name wraps. Keep the scientific name at roughly half the common name’s size. Give the share button an accessible “Share bird card” label. Wider layouts keep Diet next to Habitat & Range and use labeled Previous and Next buttons.
+On phones, keep the photo controls 8px from the identity block. Use any space left after sizing the photo to separate identification, measurements, and Diet. Diet closes the first viewport above the tabs, and Habitat & Range starts below the fold. The overview can grow and scroll when a short viewport or longer entry needs more room. At all widths, pair the species names with the share CTA (`Serial + Share icon`). Keep the scientific name at roughly half the common name’s size. Give the share button an accessible “Share bird card” label.
+
+On desktop (`>640px`), `.bird-nav-row` above the species title uses the same four-digit `DM Mono` neighbor serial numbers as mobile (`‹ 0189` and `0191 ›`) while leaving `.bird-gallery` and `.bird-gallery--with-controls` untouched. Below-overview panels (`Habitat & Range`, `Diet`, `Field Notes`, `Classification & Reference`) use `grid-template-rows: auto` and `align-items: start` so shorter cards never stretch empty space or slice awkwardly at the bottom viewport edge.
+
+Use `i-ph-arrow-right` (`→`) on internal filter pills and lineage links, and `i-ph-arrow-up-right` (`↗`) on external links (`Where to look`, `eBird`, `Wikipedia`).
+
+**Unified Field Tooltips (`FieldTooltip.vue`):** Use one shared raised-surface popover (`--color-bg-raised`, `1px solid --color-border`, `--radius-md`, `--shadow-lg`, `--text-xs`, `--color-text`) across the IUCN conservation badge, `Range size`, `Movement` / `Status in India`, plumage swatch hover labels, and the `ⓘ` Order/Family natural-history buttons in `Classification & Reference` (placed as valid sibling `<button>` controls outside `<RouterLink>`). Do not set native HTML `title` attributes on elements that render custom tooltips.
 
 On phones, place the species arrows and their catalog numbers on either side of the photo controls. Disable the corresponding arrow at each catalog boundary. Keep the current species visible during loading and failures, and show navigation feedback beside the controls.
 
@@ -192,14 +204,16 @@ Use the theme accent for a two-pixel keyboard focus outline. Place the outline i
 - Give primary touch controls at least 44 CSS px of height. Photo dots can sit closer together if each hit area is at least 24 by 24 CSS px. Verify taps and keyboard focus separately. [WCAG target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)
 - Keep the gallery clear of overlapping controls. Photo dots and swipes change photos, and labeled species links change entries. When changing gallery framing, measure a sample of 10–20 local source photos. Review photos with off-center subjects at short and tall phone sizes, including Mandarin Duck and White-winged Duck. Check an unusual aspect ratio too.
 - Keep the bottom tabs above the safe area, and reveal them when focus enters the tab bar. Respect reduced motion.
+- **Mobile first-viewport fold (no bisected sections):** Size the opening mobile viewport unit (`calc(100svh - var(--bottom-tab-height) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))`) — such as `.home-opening--discover` on Home and `.bird-overview` on Bird Detail — so the first screen closes gracefully at the end of a complete card or section above the bottom navigation bar. Never leave a small 20–50px sliver where the next card's eyebrow or heading peeks up and gets bisected by the tab bar.
 - Let the entry name wrap before reducing text size. Use dividers and consistent padding to separate rows.
 
 ---
 
 ## 7. Share Card System
 
-The exported card uses the Light theme’s warm paper, forest ink, and soft dividers across all app themes. It is a field-guide entry that can travel outside the app.
+The exported card uses warm archival paper, forest ink, and a full-bleed rarity-colored outer collector frame across all app themes. It is a field-guide specimen card that can travel outside the app.
 
-- Render a 630 × 880 CSS pixel layout as a 1260 × 1760 PNG. Place the FeatherBase wordmark and catalog number above an inset forest mat. Fit the entire source photo inside it at its original aspect ratio, and use a plain labeled fallback when the photo is missing.
-- Set the common name on up to two lines in Newsreader and the scientific name in italic Newsreader. Keep rarity and the FeatherBase URL in the footer. Leave detailed facts on the linked species page.
+- Render a `630 × 880` CSS pixel layout as a `1260 × 1760` PNG (`2×`). Fill the outer `14px` frame band solidly with the species rarity tier color (`Common` forest green, `Uncommon` cerulean slate, `Rare` viridian, `Very Rare` copper, `Legendary` royal plum) directly framing the rounded ivory paper interior (with no thin inner border stroke), and render the masthead four-digit `DM Mono 500` serial stamp as a soft borderless tonal badge aligned to the same `30px` height as the `BIRD OF THE DAY` pill. For **Bird of the Day** exports (`botd = true`), infuse the top-left outer frame with a warm sunlit gold sheen over gilded collector parchment (`BIRDS OF INDIA · DAILY EDITION`).
+- Fit the photograph edge-to-edge inside the `574 × 432` rounded frame with upward head/beak framing, or render a clean labeled placeholder when unphotographed.
+- Set the common name on up to two lines in Newsreader and the scientific name in italic Newsreader. In the metadata strip, pair one primary **Best Seen At** Indian location on the left with **IUCN** conservation status on the right. Keep the rarity pill and FeatherBase species URL in the footer.
 - Share the PNG and caption together through the native share sheet. Put the species URL on its own line in the caption. Keep Save card image and Copy caption available after the share attempt so the user can attach the card and paste its caption in WhatsApp or Status if needed.

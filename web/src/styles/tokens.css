@@ -6,6 +6,8 @@
   /* ── Surfaces (tonal nesting hierarchy) ── */
   --color-bg: #f5f3ec;
   --color-bg-raised: #fffefa;
+  --color-bg-botd: #e5efe6;
+  --color-bg-taxonomy: #e7ece2;
   --color-bg-input: #eef1e9;
   --color-bg-muted: #e1e8dd;
 
@@ -80,6 +82,8 @@
 .dark {
   --color-bg: #0c1210;
   --color-bg-raised: #162220;
+  --color-bg-botd: #172b24;
+  --color-bg-taxonomy: #101b18;
   --color-bg-input: #1e2e29;
   --color-bg-muted: #2a3b35;
 
@@ -109,6 +113,8 @@
 .dark.midnight {
   --color-bg: #09091a;
   --color-bg-raised: #0f0f26;
+  --color-bg-botd: #191740;
+  --color-bg-taxonomy: #141233;
   --color-bg-input: #14143a;
   --color-bg-muted: #1c1c4a;
 

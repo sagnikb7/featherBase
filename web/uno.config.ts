@@ -12,6 +12,11 @@ export default defineConfig({
     'i-ph-moon-duotone',
     'i-ph-device-mobile-duotone',
     'i-ph-shooting-star-duotone',
+    'i-ph-arrow-right',
+    'i-ph-arrow-left',
+    'i-ph-arrow-up-right',
+    'i-ph-info',
+    'i-ph-list-numbers',
     // Diet food group icons (src/utils/dietIcons.ts)
     'i-ph-egg',
     'i-ph-hexagon',

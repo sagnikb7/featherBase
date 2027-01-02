@@ -3,6 +3,12 @@ import NodeCache from 'node-cache';
 import birdModel from '#models/birdBasicModel.js';
 import metaModel from '#models/metaModel.js';
 import { CONSTANTS } from '#constants/common.js';
+import { getTaxonomyMeta } from '#services/taxonomyGlossary.js';
+import {
+  buildDailyDiscover,
+  describeActiveLens,
+  matchesFacetFilters,
+} from '#services/discoverFacets.js';
 
 const cache = new NodeCache({ stdTTL: 3600 });
 
@@ -71,7 +77,18 @@ const getDailyBird = async (day) => {
 
   serials.sort((a, b) => a - b);
   const seed = createHash('sha256').update(day).digest().readUInt32BE(0);
-  const bird = await getBirdById(serials[seed % serials.length]);
+
+  let bird = await getBirdById(serials[seed % serials.length]);
+  if (bird?.meta?.imageStatus === 'no_images_available' && serials.length > 1) {
+    for (let offset = 1; offset < Math.min(serials.length, 6); offset += 1) {
+      const candidate = await getBirdById(serials[(seed + offset) % serials.length]);
+      if (candidate && candidate.meta?.imageStatus !== 'no_images_available') {
+        bird = candidate;
+        break;
+      }
+    }
+  }
+
   if (bird) cache.set(cacheKey, bird);
   return bird;
 };
@@ -122,6 +139,21 @@ const CATALOG_PROJECTION = {
   order: 1,
   family: 1,
   commonGroup: 1,
+  colors: 1,
+  diet: 1,
+  habitat: 1,
+  bestSeenAt: 1,
+  migrationStatus: 1,
+  iucnStatus: 1,
+  rarity: 1,
+  size: 1,
+  lengthCm: 1,
+};
+
+const normalizeListField = (raw) => {
+  if (Array.isArray(raw)) return raw.map((x) => String(x || '').trim()).filter(Boolean);
+  if (typeof raw === 'string') return raw.split(',').map((x) => x.trim()).filter(Boolean);
+  return [];
 };
 
 const getCatalogIndex = async () => {
@@ -142,13 +174,25 @@ const getCatalogIndex = async () => {
 
   const items = [...rows]
     .sort((a, b) => (a.serialNumber ?? 0) - (b.serialNumber ?? 0))
-    .map((row) => ({
-      ...row,
-      thumbnail: thumbBySerial.get(row.serialNumber) ?? null,
-      orderLower: (row.order || '').toLowerCase(),
-      familyLower: (row.family || '').toLowerCase(),
-      groupLower: (row.commonGroup || '').toLowerCase(),
-    }));
+    .map((row) => {
+      const colorList = normalizeListField(row.colors).map((c) => c.toLowerCase());
+      const dietList = normalizeListField(row.diet);
+      const habitatList = normalizeListField(row.habitat);
+      const locList = normalizeListField(row.bestSeenAt);
+      return {
+        ...row,
+        thumbnail: thumbBySerial.get(row.serialNumber) ?? null,
+        orderLower: (row.order || '').toLowerCase(),
+        familyLower: (row.family || '').toLowerCase(),
+        groupLower: (row.commonGroup || '').toLowerCase(),
+        primaryColor: colorList[0] || '',
+        dietJoined: dietList.join(' | ').toLowerCase(),
+        habitatJoined: habitatList.join(' | ').toLowerCase(),
+        locationsJoined: locList.join(' | '),
+        migrationLower: (row.migrationStatus || '').trim().toLowerCase(),
+        sizeLower: (row.size || '').trim().toLowerCase(),
+      };
+    });
 
   const bySerial = new Map();
   const groupCounts = new Map();
@@ -195,6 +239,11 @@ const getGroups = async () => {
   return groups;
 };
 
+const getCatalogTotal = async () => {
+  const { items } = await getCatalogIndex();
+  return items.length;
+};
+
 const scoreBirdMatch = (bird, qLower, { exactRe, prefixRe, wordRe }) => {
   const name = bird.name || '';
   if (exactRe.test(name)) return 1;
@@ -220,7 +269,33 @@ const toCompactBird = (b) => ({
   thumbnail: b.thumbnail ?? null,
 });
 
-const getAllBirds = async ({ page = 1, size = 10, search, family, group, order } = {}) => {
+const getDailyDiscover = async (day) => {
+  const cacheKey = `discover:${day}`;
+  const cached = cache.get(cacheKey);
+  if (cached) return cached;
+
+  const index = await getCatalogIndex();
+  const payload = buildDailyDiscover(day, index, toCompactBird);
+  if (payload) cache.set(cacheKey, payload);
+  return payload;
+};
+
+const getAllBirds = async ({
+  page = 1,
+  size = 10,
+  search,
+  family,
+  group,
+  order,
+  palette,
+  dietGuild,
+  movement,
+  iucn,
+  bodySize,
+  hotspot,
+  rarity,
+  habitatRealm,
+} = {}) => {
   const index = await getCatalogIndex();
   const familyLower = family?.toLowerCase();
   const groupLower = group?.toLowerCase();
@@ -237,6 +312,21 @@ const getAllBirds = async ({ page = 1, size = 10, search, family, group, order }
   if (familyLower) candidates = candidates.filter((b) => b.familyLower === familyLower);
   if (groupLower) candidates = candidates.filter((b) => b.groupLower === groupLower);
   if (orderLower) candidates = candidates.filter((b) => b.orderLower === orderLower);
+
+  const facetFilters = {
+    palette,
+    dietGuild,
+    movement,
+    iucn,
+    bodySize,
+    hotspot,
+    rarity,
+    habitatRealm,
+  };
+  const hasFacet = Object.values(facetFilters).some(Boolean);
+  if (hasFacet) {
+    candidates = candidates.filter((b) => matchesFacetFilters(b, facetFilters));
+  }
 
   let matched;
   if (search && !/^\d+$/.test(search)) {
@@ -260,9 +350,11 @@ const getAllBirds = async ({ page = 1, size = 10, search, family, group, order }
   const skip = (page - 1) * size;
   const data = matched.slice(skip, skip + size).map(toCompactBird);
   const totalPages = Math.ceil(total / size);
+  const lens = describeActiveLens({ family, group, order, ...facetFilters });
 
   return {
     data,
+    ...(lens ? { lens } : {}),
     pagination: {
       page,
       size,
@@ -275,6 +367,15 @@ const getAllBirds = async ({ page = 1, size = 10, search, family, group, order }
 };
 
 export {
-  getBirdById, getBirdNeighbors, getDailyBird, getAllBirds, getGroups,
-  getTaxonomyCounts, buildSearchFilterFromLists, clearBirdCache,
+  getBirdById,
+  getBirdNeighbors,
+  getDailyBird,
+  getDailyDiscover,
+  getAllBirds,
+  getGroups,
+  getCatalogTotal,
+  getTaxonomyCounts,
+  getTaxonomyMeta,
+  buildSearchFilterFromLists,
+  clearBirdCache,
 };

@@ -1,35 +1,51 @@
 # Working on FeatherBase
 
-FeatherBase is an Indian bird field guide. The Vue app is in `web/`; the Express API and MongoDB persistence are in `src/`.
+FeatherBase is an offline-first Indian subcontinent bird field guide: Vue 3 + UnoCSS + Vite PWA in [`web/`](web/) and Express 5 + Mongoose + `NodeCache` in [`src/`](src/).
 
-## Find the right code
+## Quick Orientation (Read First)
 
-- Start with the [feature map](docs/FEATURES.md). Find the row for the user journey, then open the named entry point and its tests. Use `rg -n '<route, symbol, or UI label>' src web/src docs` to trace a change.
-- Use the [API contract](docs/API.md) for routes and response behavior, [DESIGN.md](DESIGN.md) for UI conventions, and the [data playbook](docs/AI_WORKFLOWS.md) for bird facts and imports. [ROADMAP.md](ROADMAP.md) describes future product work.
-- Scoped notes cover the [API](src/AGENTS.md) and [Vue app](web/AGENTS.md). See the [README](README.md) for setup, verification commands, and deployment. Use source and executable tests to confirm behavior.
+| Need to understand or change… | Canonical doc | Primary code entry points |
+| --- | --- | --- |
+| User journeys, components & tests | [`docs/FEATURES.md`](docs/FEATURES.md) | [`web/src/pages/index.vue`](web/src/pages/index.vue), [`web/src/pages/bird/[id].vue`](web/src/pages/bird/%5Bid%5D.vue) |
+| HTTP routes, query params & caching | [`docs/API.md`](docs/API.md), [`src/AGENTS.md`](src/AGENTS.md) | [`src/routes/birdRouter.js`](src/routes/birdRouter.js), [`src/validators/birdValidator.js`](src/validators/birdValidator.js), [`src/services/birdService.js`](src/services/birdService.js) |
+| Daily Discover home & `#651–1394` roadmap | [`docs/HOMEPAGE_DISCOVER_PLAN.md`](docs/HOMEPAGE_DISCOVER_PLAN.md) | [`src/services/discoverFacets.js`](src/services/discoverFacets.js), [`src/services/taxonomyGlossary.js`](src/services/taxonomyGlossary.js), [`web/src/components/DiscoverHome.vue`](web/src/components/DiscoverHome.vue) |
+| Visual tokens, themes, WCAG contrast & UI rules | [`DESIGN.md`](DESIGN.md), [`web/AGENTS.md`](web/AGENTS.md) | [`web/src/styles/tokens.css`](web/src/styles/tokens.css), [`web/src/components/FieldTooltip.vue`](web/src/components/FieldTooltip.vue), [`web/tests/themeContrast.test.ts`](web/tests/themeContrast.test.ts) |
+| Bird data pipeline, imports & Atlas sync | [`docs/AI_WORKFLOWS.md`](docs/AI_WORKFLOWS.md), [`docs/DATA_PIPELINE_WORKFLOW.md`](docs/DATA_PIPELINE_WORKFLOW.md) | [`src/scripts/`](src/scripts/), [`src/utils/localDumpSync.js`](src/utils/localDumpSync.js), [`data/taxonomy_glossary.json`](data/taxonomy_glossary.json) |
+| Product direction & setup / Docker | [`ROADMAP.md`](ROADMAP.md), [`README.md`](README.md) | [`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml), [`netlify.toml`](netlify.toml) |
 
-## Make a change
+Use `rg -n '<route, symbol, or UI label>' src web/src docs` to trace any symbol end-to-end.
 
-1. Check `git status --short` and read the relevant source and tests. Keep existing work in place.
-2. Follow the existing path before adding a new one. API changes go through routes, validation where needed, controllers, services, and models. Update the consumer types, fixtures, and contract together when the response changes.
-3. Reuse existing components, styles, and logic. Add a helper when it clarifies a real workflow or removes meaningful duplication. Remove dead code created by the change and keep unrelated cleanup separate. Use the Fallow report to investigate new duplication or complexity before adding suppressions.
-4. Cover observable behavior and relevant failure cases with small deterministic tests. Keep tests independent of MongoDB, external services, and credentials. Use fixed clocks for date rules and fixture data for records.
-5. Before committing or handing off, run `pnpm check` and `pnpm quality:gate`. Review `pnpm quality:diff --base <ref>` against the ref before your changes. Resolve confirmed regressions and rerun the checks. Explain remaining advisory findings or false positives in the handoff. Keep unrelated debt out of the change and do not grow the duplication baseline to clear a failure.
-6. For a failed push or CI check, read its file and line findings in the terminal or the Check workflow. The `featherbase-quality` artifact contains the full JSON report. Update the feature map only when ownership, entry points, or verification move.
+## Make a Change
 
-## Release a version
+1. Check `git status --short` and read the relevant source and tests before editing. Keep existing user work in place.
+2. Follow the existing layered architecture:
+   - **Backend (`src/`)**: `birdRouter.js` (literal routes before `/:id`) → `birdValidator.js` (Joi `req.validated`) → `birdController.js` → `birdService.js` / `discoverFacets.js` / `taxonomyGlossary.js` → `birdBasicModel.js` / `metaModel.js`.
+   - **Frontend (`web/`)**: update [`web/src/types/common.ts`](web/src/types/common.ts), composables, components, [`web/pwa/sw.js`](web/pwa/sw.js) (when adding endpoints), and [`docs/API.md`](docs/API.md) together when contracts change.
+3. Reuse shared components (`BirdListRow.vue`, `FieldTooltip.vue`, `SerialBadge.vue`, `BirdImage.vue`), CSS custom properties (`tokens.css`), and backend predicates (`matchesFacetFilters` so `/discover` counts and `/v1.0/birds` totals never drift). On mobile (`<=640px`), ensure the opening viewport (`100svh` minus bottom tab bar and safe areas) closes gracefully at the end of a section without bisecting the next card's header behind the bottom navigation bar. Remove dead code introduced by your change and keep unrelated cleanup separate.
+4. Cover observable behavior and failure paths with deterministic unit tests (`node --test` in `src/tests/` and `vitest` in `web/tests/`). Keep tests independent of live MongoDB, network access, and credentials using fixed UTC clocks and fixtures.
+5. Before committing or handing off, run:
+   ```bash
+   pnpm check
+   pnpm quality:gate
+   pnpm quality:diff --base <ref>
+   ```
+   Resolve confirmed regressions and rerun. Explain any remaining advisory findings or false positives in your handoff, and never grow `fallow-baselines/duplication.json` to mask new duplication.
+6. Update `docs/FEATURES.md` when ownership, entry points, or verification tests move.
 
-When the user asks to release, push a release, or deploy the app, the agent owns the version bump and release checks.
+## Release a Version
 
-1. Use the root `package.json` as the source of truth for the app version. Choose a patch for fixes and maintenance, a minor for backward compatible features, or a major for a deliberate compatibility break or a `1.0` launch. Use the highest level needed by the release. Keep API route versions and bird data revisions independent.
-2. Bump the app version once per release and record the release in [CHANGELOG.md](CHANGELOG.md). Run the checks above and confirm the built **Settings → About** reflects the new version.
-3. Create an annotated `v<version>` tag on the verified release commit. With user authorization, push the commit and tag. Never reuse or move a published version tag.
-4. After a push, report the Git result. Check Netlify deployment status, served assets, the deployed version, or `/_health` only when the user explicitly requests production verification. This applies to routine pushes and releases.
+When the user asks to release, push a release, or deploy:
 
-## Operational boundaries
+1. Use root [`package.json`](package.json) as the single source of truth for app version (patch = fixes/maintenance, minor = backward-compatible features, major = breaking change or `1.0`). Keep `/v1.0` API route versions and bird record `version`/`pipelineVersion` independent.
+2. Bump `package.json` once per release, record it in [`CHANGELOG.md`](CHANGELOG.md), run `pnpm check` + `pnpm quality:gate`, and confirm built **Settings → About** shows the new version.
+3. Create an annotated `v<version>` Git tag on the verified release commit. Push commit and tag **only with explicit user authorization**. Never move or reuse a published tag.
+4. After pushing, report the Git result. Check Netlify deployment status, served assets, or `/_health` only when explicitly requested by the user.
 
-- Use `.env.template` to document configuration. Keep credentials and live data out of prompts, output, fixtures, and commits.
-- Use fixtures for normal coding and verification. Only connect to a live database or run write operations such as `verify-birds`, imports, and migrations when explicitly requested. Keep taxonomy, conservation status, and other disputed claims tied to source evidence.
-- Let the Vite plugins regenerate `web/auto-imports.d.ts`, `web/components.d.ts`, and `web/typed-router.d.ts`.
-- Bird list card thumbnails live in `web/public/images/thumbs/<serialNumber>.webp` (generated from `../birdImages` via `pnpm thumbs:generate`, requires `cwebp`). Whenever new species images are scraped or replaced, regenerate their thumbnails so Netlify serves the small version (with automatic full-size CDN fallback).
-- Get explicit approval before pushing.
+## Operational Boundaries
+
+- Document new environment variables in [`.env.template`](.env.template). **Never read, print, log, or commit `.env` or live database connection strings.**
+- Use fixtures for routine coding and testing. Connect to live MongoDB or run write/sync jobs (`pnpm db:sync-local`, `pnpm db:dump`, `verify-birds`, batch upserts) only when explicitly requested.
+- In Docker (`docker-compose.yml`), `AUTO_SYNC_LOCAL_DUMP=true` automatically reconciles the `mongo` container from `data/local-dump/latest/manifest.json` on startup whenever a newer local dump exists.
+- Let Vite plugins regenerate `web/auto-imports.d.ts`, `web/components.d.ts`, and `web/typed-router.d.ts`.
+- List thumbnails live in `web/public/images/thumbs/<serialNumber>.webp` (generated via `pnpm thumbs:generate` from `../birdImages` using `cwebp`). Regenerate thumbnails whenever species photos are added or replaced.
+- Always get explicit user approval before running `git push`.

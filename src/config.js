@@ -43,6 +43,13 @@ const config = convict({
     env: 'ENABLE_PIPELINE_DOC',
     arg: 'enable_pipeline_doc',
   },
+  autoSyncLocalDump: {
+    doc: 'automatically reconcile local/Docker MongoDB from data/local-dump/latest when manifest changes',
+    format: Boolean,
+    default: false,
+    env: 'AUTO_SYNC_LOCAL_DUMP',
+    arg: 'auto_sync_local_dump',
+  },
   serviceName: {
     doc: 'set service name',
     format: ['feather-base', ''],

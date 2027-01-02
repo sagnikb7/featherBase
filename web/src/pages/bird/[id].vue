@@ -5,6 +5,7 @@ import { getRarity, groupColor, isBotd, useIucnStatus } from '~/composables'
 import BirdCardShareOptions from '~/components/BirdCardShareOptions.vue'
 import BirdImage from '~/components/BirdImage.vue'
 import BirdV3Monograph from '~/components/BirdV3Monograph.vue'
+import FieldTooltip from '~/components/FieldTooltip.vue'
 import HdVoiceModal from '~/components/HdVoiceModal.vue'
 import SerialBadge from '~/components/SerialBadge.vue'
 import { birdLocationLinks, fetchBirdDetail, prepareAdjacentBird, resolveBirdNeighbors, takePreparedBird } from '~/composables/birdDetail'
@@ -78,14 +79,6 @@ const sharing = ref(false)
 const shareNotice = ref('')
 const shareFollowUp = shallowRef<{ card: PreparedBirdCard, manual: boolean }>()
 let preparedShare: { photo: string, request: Promise<PreparedBirdCard> } | undefined
-const primaryBadges = ref<HTMLElement | null>(null)
-const conservationOpen = ref(false)
-
-function closeConservationDetails() {
-  conservationOpen.value = false
-}
-
-onClickOutside(primaryBadges, closeConservationDetails)
 
 const birdSize = computed(() => formatBirdSize(currentBird.value?.size, currentBird.value?.lengthCm, currentBird.value?.sizeRange))
 const weightDisplay = computed(() => formatBirdWeight(currentBird.value?.weightG))
@@ -464,30 +457,37 @@ void getBirdData(routeBirdId.value)
         <BirdCardShareOptions v-if="shareFollowUp" v-bind="shareFollowUp" />
 
         <div class="bird-badges">
-          <div ref="primaryBadges" class="bird-badges-primary" @keydown.esc="closeConservationDetails">
+          <div class="bird-badges-primary">
             <button
               class="detail-tag detail-tag--clickable capitalize"
               :style="{ '--group-ink': groupColor(currentBird.commonGroup).text }"
-              :title="`Browse all ${currentBird.commonGroup}`"
+              :aria-label="`Browse all ${currentBird.commonGroup}`"
               @click="router.push({ path: '/', query: { group: currentBird.commonGroup } })"
             >
               <span class="bird-badge-group-name">{{ currentBird.commonGroup }}</span>
-              <span i-ph-caret-right class="group-pill-arrow" />
+              <span i-ph-arrow-right class="group-pill-arrow" aria-hidden="true" />
             </button>
-            <button
+            <FieldTooltip
               v-if="iucnStatus"
-              type="button"
-              :aria-label="`Conservation status: ${iucnStatusLabel || iucnStatus}`"
-              :aria-expanded="conservationOpen"
-              aria-controls="conservation-details"
-              :aria-describedby="conservationOpen ? 'conservation-details' : undefined"
-              class="iucn-chip"
-              :class="iucnChipClass"
-              @click="conservationOpen = !conservationOpen"
+              :title="iucnStatusLabel ? `${iucnStatus} · ${iucnStatusLabel}` : iucnStatus"
+              :text="iucnStatusExplanation"
+              align="start"
+              placement="bottom"
             >
-              <span class="iucn-dot" aria-hidden="true" />
-              <span class="iucn-code">{{ iucnStatus }}</span>
-            </button>
+              <template #default="{ toggle, triggerAttrs }">
+                <button
+                  type="button"
+                  :aria-label="`Conservation status: ${iucnStatusLabel || iucnStatus}`"
+                  v-bind="triggerAttrs"
+                  class="iucn-chip"
+                  :class="iucnChipClass"
+                  @click="toggle"
+                >
+                  <span class="iucn-dot" aria-hidden="true" />
+                  <span class="iucn-code">{{ iucnStatus }}</span>
+                </button>
+              </template>
+            </FieldTooltip>
             <span
               v-if="rarity"
               class="rarity-chip"
@@ -500,9 +500,6 @@ void getBirdData(routeBirdId.value)
               <span i-ph-star-fill class="rarity-star" aria-hidden="true" />
               {{ rarity.label }}
             </span>
-            <p v-if="iucnStatus" v-show="conservationOpen" id="conservation-details" class="conservation-details">
-              {{ iucnStatusExplanation }}
-            </p>
           </div>
           <span v-if="isBotd(currentBird.serialNumber)" class="botd-chip">
             <span i-ph-sun-horizon-duotone class="botd-chip-icon" />
@@ -570,23 +567,29 @@ void getBirdData(routeBirdId.value)
         <div v-if="!isPhone" class="bird-nav-row">
           <button
             class="bird-nav-btn"
+            type="button"
             :disabled="previousUnavailable || changingSpecies"
-            aria-label="Previous bird"
+            :aria-label="previousSerial ? `Previous species, ${formatSerial(previousSerial)}` : 'Previous species'"
+            :aria-busy="navigationStatus[-1] === 'loading'"
             @click="changeSpecies(-1)"
           >
             <span v-if="navigationStatus[-1] === 'loading'" class="app-spinner" aria-hidden="true" />
-            <div v-else i-ph-caret-left />
-            <span>Prev</span>
+            <span v-else i-ph-caret-left aria-hidden="true" />
+            <span v-if="previousSerial" class="bird-nav-serial" aria-hidden="true">{{ formatSerial(previousSerial) }}</span>
+            <span v-else-if="!previousUnavailable" aria-hidden="true">Prev</span>
           </button>
           <button
             class="bird-nav-btn"
+            type="button"
             :disabled="changingSpecies || nextStatus === 'end'"
-            aria-label="Next bird"
+            :aria-label="nextSerial ? `Next species, ${formatSerial(nextSerial)}` : 'Next species'"
+            :aria-busy="navigationStatus[1] === 'loading'"
             @click="changeSpecies(1)"
           >
-            <span>Next</span>
+            <span v-if="nextSerial" class="bird-nav-serial" aria-hidden="true">{{ formatSerial(nextSerial) }}</span>
+            <span v-else-if="nextStatus !== 'end'" aria-hidden="true">Next</span>
             <span v-if="navigationStatus[1] === 'loading'" class="app-spinner" aria-hidden="true" />
-            <div v-else i-ph-caret-right />
+            <span v-else i-ph-caret-right aria-hidden="true" />
           </button>
         </div>
         <p v-if="!isPhone && galleryNotice" role="status">
@@ -610,7 +613,6 @@ void getBirdData(routeBirdId.value)
               role="listitem"
               tabindex="0"
               :style="{ backgroundColor: swatch.hex }"
-              :title="swatch.label"
               :aria-label="swatch.label"
               :data-label="swatch.label"
             />
@@ -680,7 +682,7 @@ void getBirdData(routeBirdId.value)
               >
                 <span i-ph-map-pin class="location-pin-icon" aria-hidden="true" />
                 <span>{{ location.name }}</span>
-                <span i-ph-arrow-square-out class="group-pill-arrow" aria-hidden="true" />
+                <span i-ph-arrow-up-right class="group-pill-arrow" aria-hidden="true" />
               </a>
               <span v-else class="detail-tag v3-historical-tag">
                 {{ location.name }}
@@ -691,27 +693,49 @@ void getBirdData(routeBirdId.value)
         <div class="detail-meta-item detail-meta-pair">
           <div>
             <span class="detail-meta-label">Range size</span>
-            <span
-              class="detail-meta-value capitalize"
-              :class="{ 'field-info-term': rangeSizeTooltip }"
-              :tabindex="rangeSizeTooltip ? 0 : undefined"
-              :title="rangeSizeTooltip ?? undefined"
-              :aria-label="rangeSizeTooltip ? `${currentBird.distributionRangeSize}. ${rangeSizeTooltip}` : undefined"
-              :data-tooltip="rangeSizeTooltip ?? undefined"
-            >{{ currentBird.distributionRangeSize }}</span>
+            <FieldTooltip
+              v-if="rangeSizeTooltip"
+              :text="rangeSizeTooltip"
+              align="start"
+              placement="top"
+            >
+              <template #default="{ toggle, triggerAttrs }">
+                <button
+                  type="button"
+                  class="detail-meta-value field-info-term capitalize"
+                  v-bind="triggerAttrs"
+                  @click="toggle"
+                >
+                  {{ currentBird.distributionRangeSize }}
+                </button>
+              </template>
+            </FieldTooltip>
+            <span v-else class="detail-meta-value capitalize">{{ currentBird.distributionRangeSize }}</span>
           </div>
           <div>
             <span class="detail-meta-label">{{ habitatPrimaryLabel }}</span>
+            <FieldTooltip
+              v-if="habitatPrimaryTooltip"
+              :text="habitatPrimaryTooltip"
+              align="end"
+              placement="top"
+            >
+              <template #default="{ toggle, triggerAttrs }">
+                <button
+                  type="button"
+                  class="detail-meta-value field-info-term capitalize"
+                  :class="{ 'v3-extirpated-value': isV3 && v3Movement.isExtirpated && !v3Movement.secondaryValue }"
+                  v-bind="triggerAttrs"
+                  @click="toggle"
+                >
+                  {{ habitatPrimaryValue }}
+                </button>
+              </template>
+            </FieldTooltip>
             <span
+              v-else
               class="detail-meta-value capitalize"
-              :class="{
-                'v3-extirpated-value': isV3 && v3Movement.isExtirpated && !v3Movement.secondaryValue,
-                'field-info-term': habitatPrimaryTooltip,
-              }"
-              :tabindex="habitatPrimaryTooltip ? 0 : undefined"
-              :title="habitatPrimaryTooltip ?? undefined"
-              :aria-label="habitatPrimaryTooltip ? `${habitatPrimaryValue}. ${habitatPrimaryTooltip}` : undefined"
-              :data-tooltip="habitatPrimaryTooltip ?? undefined"
+              :class="{ 'v3-extirpated-value': isV3 && v3Movement.isExtirpated && !v3Movement.secondaryValue }"
             >
               {{ habitatPrimaryValue }}
             </span>
@@ -719,16 +743,28 @@ void getBirdData(routeBirdId.value)
         </div>
         <div v-if="habitatSecondaryLabel && habitatSecondaryValue" class="detail-meta-item">
           <span class="detail-meta-label">{{ habitatSecondaryLabel }}</span>
+          <FieldTooltip
+            v-if="habitatSecondaryTooltip"
+            :text="habitatSecondaryTooltip"
+            align="start"
+            placement="top"
+          >
+            <template #default="{ toggle, triggerAttrs }">
+              <button
+                type="button"
+                class="detail-meta-value field-info-term capitalize"
+                :class="{ 'v3-extirpated-value': isV3 && v3Movement.isExtirpated }"
+                v-bind="triggerAttrs"
+                @click="toggle"
+              >
+                {{ habitatSecondaryValue }}
+              </button>
+            </template>
+          </FieldTooltip>
           <span
+            v-else
             class="detail-meta-value capitalize"
-            :class="{
-              'v3-extirpated-value': isV3 && v3Movement.isExtirpated,
-              'field-info-term': habitatSecondaryTooltip,
-            }"
-            :tabindex="habitatSecondaryTooltip ? 0 : undefined"
-            :title="habitatSecondaryTooltip ?? undefined"
-            :aria-label="habitatSecondaryTooltip ? `${habitatSecondaryValue}. ${habitatSecondaryTooltip}` : undefined"
-            :data-tooltip="habitatSecondaryTooltip ?? undefined"
+            :class="{ 'v3-extirpated-value': isV3 && v3Movement.isExtirpated }"
           >
             {{ habitatSecondaryValue }}
           </span>

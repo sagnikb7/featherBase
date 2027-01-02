@@ -1,4 +1,4 @@
-import type { Image } from '~/types/common'
+import type { BirdThumbnail, Image } from '~/types/common'
 
 const CATALOG_CDN_PREFIX = 'https://sagnikb7.github.io/featherbase-images/assets/images/optimised_birds/'
 
@@ -11,6 +11,12 @@ export function birdImageUrl(image: Image): string {
 
 export function birdThumbUrl(serialNumber: number): string {
   return serialNumber > 0 ? `/images/thumbs/${serialNumber}.webp` : ''
+}
+
+export function birdThumbnailPhotoUrl(thumb?: BirdThumbnail | null): string {
+  if (!thumb)
+    return ''
+  return birdImageUrl({ file: thumb.file, cdn: thumb.cdn, tags: [] })
 }
 
 export function birdImageProxyUrl(src?: string | null): string {

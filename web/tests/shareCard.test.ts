@@ -164,7 +164,7 @@ it('keeps long names above the stats strip and includes concise field stats', as
     lengthCm: 50,
     wingspanCm: { min: 85, max: 95 },
     diet: ['Aquatic plants'],
-    bestSeenAt: ['Kumarakom Bird Sanctuary', 'Vembanad Lake'],
+    bestSeenAt: ['Chilika Lake, Odisha', 'Vembanad Lake'],
   } as Bird
   const blob = await generateCard(bird, '', true)
   expect(blob.type).toBe('image/png')
@@ -175,8 +175,8 @@ it('keeps long names above the stats strip and includes concise field stats', as
     'BIRD OF THE DAY',
     'No photo available',
     'Dendrocygna bicolor',
-    'SIZE',
-    'WINGSPAN',
+    'BEST SEEN AT',
+    'Chilika Lake, Odisha',
     'IUCN',
     'LC',
   ]))
@@ -185,8 +185,9 @@ it('keeps long names above the stats strip and includes concise field stats', as
   const scientificName = context.fillText.mock.calls.find(([text]) => text === bird.scientificName)!
   expect(titleLines).toHaveLength(2)
   expect(scientificName[2]).toBeLessThan(696)
-  // Clean rounded double frame without right-angled corner brackets
+  // Clean borderless collector frame and borderless serial badge
   expect(context.moveTo).toHaveBeenCalledTimes(0)
+  expect(context.stroke).not.toHaveBeenCalled()
 })
 
 it.each([

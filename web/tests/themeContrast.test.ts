@@ -70,7 +70,7 @@ describe.each([
 
   it('keeps text readable across the theme surfaces', () => {
     document.documentElement.className = classes
-    for (const surface of ['bg', 'bg-raised', 'bg-input', 'bg-muted']) {
+    for (const surface of ['bg', 'bg-raised', 'bg-botd', 'bg-taxonomy', 'bg-input', 'bg-muted']) {
       for (const ink of ['text', 'text-muted', 'text-faint']) {
         expect(contrast(color(ink), color(surface)), `${ink} on ${surface}`).toBeGreaterThanOrEqual(4.5)
       }
