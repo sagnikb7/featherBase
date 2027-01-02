@@ -642,8 +642,7 @@ void getBirdData(routeBirdId.value)
 
       <div v-if="dietItems.length" class="bird-detail-panel bird-diet">
         <h2 class="panel-title">
-          <span i-ph-grains class="panel-title-icon" aria-hidden="true" />
-          <span>Diet</span>
+          Diet
         </h2>
         <div class="tag-row">
           <span

@@ -156,7 +156,6 @@ async function spreadTheWord() {
     <div class="settings-body">
       <section class="settings-section">
         <h2 class="settings-section-title">
-          <div i-ph-paint-brush-duotone class="settings-section-icon" />
           Appearance
         </h2>
 
@@ -194,7 +193,6 @@ async function spreadTheWord() {
       <!-- Hidden once midnight is unlocked -->
       <section v-if="!settings.midnightUnlocked" class="settings-section">
         <h2 class="settings-section-title">
-          <div i-ph-megaphone-duotone class="settings-section-icon" />
           Community
         </h2>
 
@@ -268,7 +266,6 @@ async function spreadTheWord() {
 
       <section class="settings-section">
         <h2 class="settings-section-title">
-          <div i-ph-hard-drives-duotone class="settings-section-icon" />
           Storage
         </h2>
         <div class="spread-card">
@@ -375,7 +372,6 @@ async function spreadTheWord() {
 
       <section class="settings-section" aria-labelledby="settings-about-title">
         <h2 id="settings-about-title" class="settings-section-title">
-          <span i-ph-info-duotone class="settings-section-icon" aria-hidden="true" />
           About
         </h2>
         <div class="settings-card">

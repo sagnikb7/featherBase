@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1
+
+- Fixed mobile horizontal overflow on species detail pages by hiding inactive field/plumage tooltips (`visibility: hidden`), anchoring right-column tooltips inward, and guarding two-column metadata tracks with `minmax(0, 1fr)`.
+- Removed decorative left icons from Settings section headings (`Appearance`, `Community`, `Storage`, `About`) and the `Diet` heading on species detail pages while keeping card content and diet chip icons.
+- Refined plumage swatch dots (smaller, softer saturation at rest, crisp on hover/focus), tightened the mobile share stamp into a leaner flat control, and added extra horizontal breathing room to **Similar in India** chips.
+
 ## 0.7.0
 
 - Completed v3 enrichment and ingestion through **`#650`** (`650 / 1,394` verified `fb-pipeline-v3.0` species, `647` with optimized images / `2,575` JPEGs synced to Atlas and local MongoDB).

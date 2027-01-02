@@ -1,6 +1,6 @@
 {
   "name": "feather-base",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Field guide to the birds of the Indian subcontinent",
   "type": "module",
   "packageManager": "pnpm@10.34.5",
