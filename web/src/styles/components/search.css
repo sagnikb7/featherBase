@@ -173,6 +173,7 @@
 /* ── Dropdown rows reuse .bird-row — override context-specific bits ── */
 .search-dropdown .bird-row {
   padding: 10px var(--space-4);
+  gap: var(--space-3);
   animation: none;
 }
 
@@ -188,6 +189,28 @@
   width: 44px;
   height: 33px;
   border-radius: 6px;
+}
+
+.search-dropdown .bird-row-info {
+  gap: 3px;
+}
+
+.search-dropdown .bird-row-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.search-dropdown .bird-row-scientific {
+  display: none;
+}
+
+.search-dropdown .bird-row-group:not(.bird-row-group--mobile) {
+  display: none;
+}
+
+.search-dropdown .bird-row-group--mobile {
+  display: inline-flex;
+  max-width: 100%;
 }
 
 /* ── Group chip strip ── */
@@ -525,6 +548,12 @@
 
   .search-input-wrap {
     grid-area: 1 / 2;
+  }
+
+  .search-dropdown {
+    left: auto;
+    right: 0;
+    width: max(100%, min(26rem, calc(100vw - 2 * var(--space-4))));
   }
 
   .search-container input[type='text'] {
