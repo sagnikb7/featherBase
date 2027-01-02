@@ -110,11 +110,6 @@ const totalCount = ref(0)
 const birdOfTheDay = ref<Bird | null>(null)
 const botdLoading = ref(true)
 const dailyPhoto = computed(() => birdOfTheDay.value?.meta?.images?.map(birdImageUrl).find(Boolean))
-const botdDateLabel = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  timeZone: 'UTC',
-}).format(new Date())
 
 const dailyDiscover = ref<DailyDiscoverPayload | null>(null)
 const discoverLoading = ref(true)
@@ -608,11 +603,10 @@ onUnmounted(() => {
         >
           <div class="botd-copy">
             <div class="botd-kicker">
-              <span class="botd-badge">
-                <span i-ph-sparkle-fill class="botd-badge-icon" aria-hidden="true" />
-                <span>Bird of the Day</span>
+              <span class="botd-chip">
+                <span i-ph-sun-horizon-duotone class="botd-chip-icon" aria-hidden="true" />
+                Bird of the Day
               </span>
-              <span class="botd-date">{{ botdDateLabel }}</span>
             </div>
             <h2 class="botd-name">{{ birdOfTheDay.name }}</h2>
             <p v-if="birdOfTheDay.scientificName" class="botd-sci">

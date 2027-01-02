@@ -291,36 +291,8 @@
 
 .botd-kicker {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
   margin: 0 0 var(--space-3);
-}
-
-.botd-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 10px;
-  border-radius: var(--radius-full);
-  background: var(--color-accent-light);
-  color: var(--color-accent);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-
-.botd-badge-icon {
-  font-size: 12px;
-  flex-shrink: 0;
-}
-
-.botd-date {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--color-text-faint);
 }
 
 .botd-name {
@@ -837,11 +809,6 @@
 
   .botd-kicker {
     margin-bottom: var(--space-2);
-  }
-
-  .botd-badge {
-    padding: 2px 8px;
-    font-size: 10px;
   }
 
   .botd-cta {
