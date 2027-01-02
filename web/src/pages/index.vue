@@ -2,6 +2,7 @@
 import type { ActiveFilterLens, Bird, BirdListEntry, DailyDiscoverPayload } from '~/types/common'
 import BirdImage from '~/components/BirdImage.vue'
 import BirdListRow from '~/components/BirdListRow.vue'
+import BirdSearch from '~/components/BirdSearch.vue'
 import DiscoverHome from '~/components/DiscoverHome.vue'
 import DiscoverPaletteShelf from '~/components/DiscoverPaletteShelf.vue'
 import SerialBadge from '~/components/SerialBadge.vue'
@@ -42,35 +43,10 @@ function seededShuffle<T>(arr: T[], seed: number): T[] {
 }
 
 const PAGE_SIZE = 20
-const SEARCH_HINTS = [
-  'Search by name…',
-  'Try a number: 0001',
-  'Scientific name…',
-  'Group, family, order…',
-]
 
-const searchQuery = ref('')
-const searchInput = ref<HTMLInputElement | null>(null)
-const { focused: searchFocused } = useFocus(searchInput)
 const isPhone = useMediaQuery('(max-width: 640px)')
+const isDesktop = useMediaQuery('(min-width: 1024px)')
 const reducedMotion = usePreferredReducedMotion()
-const pageVisibility = useDocumentVisibility()
-const searchHintIndex = ref(0)
-const canRotateHint = computed(() => reducedMotion.value !== 'reduce'
-  && pageVisibility.value === 'visible' && !searchFocused.value && !searchQuery.value)
-const { pause: pauseSearchHint, resume: resumeSearchHint } = useIntervalFn(() => {
-  searchHintIndex.value = (searchHintIndex.value + 1) % SEARCH_HINTS.length
-}, 4000, { immediate: false })
-const searchPlaceholder = computed(() =>
-  reducedMotion.value === 'reduce' ? 'Name, ID, or group…' : SEARCH_HINTS[searchHintIndex.value],
-)
-
-watch(canRotateHint, (rotate) => {
-  if (rotate)
-    resumeSearchHint()
-  else
-    pauseSearchHint()
-}, { immediate: true })
 
 const activeFilters = reactive({
   view: '',
@@ -97,12 +73,8 @@ const fieldIndexHeading = computed(() => activeLens.value?.title || formatFieldI
 const groups = ref<GroupEntry[]>([])
 const catalogTotal = ref(0)
 const birds = ref<BirdListEntry[]>([])
-const searchResults = ref<BirdListEntry[]>([])
 const loading = ref(false)
 const loadingMore = ref(false)
-const searching = ref(false)
-const searchFailed = ref(false)
-const showDropdown = ref(false)
 const error = ref<string | null>(null)
 const hasNext = ref(false)
 const currentPage = ref(1)
@@ -121,19 +93,6 @@ const dailyPhoto = computed(() => {
 
 const dailyDiscover = ref<DailyDiscoverPayload | null>(null)
 const discoverLoading = ref(true)
-
-let blurTimer: ReturnType<typeof setTimeout> | undefined
-let latestSearch = 0
-
-function isNumericQuery(q: string) {
-  return /^\d+$/.test(q)
-}
-function minSearchLen(q: string) {
-  return isNumericQuery(q) ? 1 : 3
-}
-
-const normalizedSearch = computed(() => searchQuery.value.trim().replace(/^#(?=\d+$)/, ''))
-const isSearchActive = computed(() => normalizedSearch.value.length >= minSearchLen(normalizedSearch.value))
 
 const todaySeed = Math.floor(Date.now() / 86400000)
 
@@ -167,19 +126,16 @@ function buildCleanBaseQuery() {
 }
 
 function selectDiscover() {
-  showDropdown.value = false
   if (!isDiscoverMode.value)
     void router.push({ path: '/', query: buildCleanBaseQuery() })
 }
 
 function selectAllCatalog() {
-  showDropdown.value = false
   if (!isAllView.value)
     void router.push({ path: '/', query: { ...buildCleanBaseQuery(), view: 'all' } })
 }
 
 function selectGroup(group: string) {
-  showDropdown.value = false
   if (!group) {
     selectDiscover()
     return
@@ -279,67 +235,6 @@ async function fetchBirds(page = 1) {
   }
 }
 
-function stopSearch() {
-  latestSearch++
-  searching.value = false
-}
-
-async function triggerSearch() {
-  clearTimeout(blurTimer)
-  stopSearch()
-  searchFailed.value = false
-  showDropdown.value = isSearchActive.value
-  if (!isSearchActive.value) {
-    searchResults.value = []
-    return
-  }
-
-  const thisSearch = latestSearch
-  searching.value = true
-  try {
-    const { data } = await queryBirds({ search: normalizedSearch.value, size: 8 })
-    if (thisSearch === latestSearch)
-      searchResults.value = data
-  }
-  catch {
-    if (thisSearch === latestSearch) {
-      searchResults.value = []
-      searchFailed.value = true
-    }
-  }
-  finally {
-    if (thisSearch === latestSearch)
-      searching.value = false
-  }
-}
-
-function clearSearch() {
-  searchQuery.value = ''
-  if (route.query.q || route.query.search) {
-    const nextQuery = { ...route.query }
-    delete nextQuery.q
-    delete nextQuery.search
-    void router.replace({ path: '/', query: nextQuery })
-  }
-  void triggerSearch()
-}
-
-function openDropdown() {
-  clearTimeout(blurTimer)
-  showDropdown.value = isSearchActive.value
-}
-
-function dismissDropdown(event: FocusEvent) {
-  if (event.currentTarget instanceof HTMLElement && event.relatedTarget instanceof Node
-    && event.currentTarget.contains(event.relatedTarget)) {
-    return
-  }
-
-  blurTimer = setTimeout(() => {
-    showDropdown.value = false
-  }, 150)
-}
-
 function loadMore() {
   if (isDiscoverMode.value || loadingMore.value || !hasNext.value)
     return
@@ -395,11 +290,6 @@ function applyRouteFilters(query: Record<string, unknown>, initialLoad = false) 
   for (const key of HOME_FILTER_KEYS)
     activeFilters[key] = parsed[key]
 
-  if (parsed.q !== searchQuery.value && (parsed.q || initialLoad)) {
-    searchQuery.value = parsed.q
-    void triggerSearch()
-  }
-
   if (isDiscoverMode.value) {
     activeLens.value = null
     error.value = null
@@ -441,8 +331,6 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-  stopSearch()
-  clearTimeout(blurTimer)
   observer?.disconnect()
 })
 </script>
@@ -464,53 +352,7 @@ onUnmounted(() => {
             </div>
           </header>
 
-          <div class="search-input-wrap" @focusout="dismissDropdown">
-            <label class="sr-only" for="bird-search">Search all birds</label>
-            <span id="bird-search-hint" class="sr-only">
-              Enter a catalog number, or at least three characters of a common or scientific name, group, family, or order.
-            </span>
-            <div i-ph-magnifying-glass class="search-icon" />
-            <input
-              id="bird-search"
-              ref="searchInput"
-              v-model="searchQuery"
-              type="text"
-              :placeholder="searchPlaceholder"
-              aria-describedby="bird-search-hint"
-              autocomplete="off"
-              maxlength="100"
-              @input="triggerSearch"
-              @focus="openDropdown"
-            >
-            <button
-              v-if="searchQuery"
-              class="search-clear"
-              aria-label="Clear search"
-              @mousedown.prevent
-              @click="clearSearch"
-            >
-              <div i-ph-x />
-            </button>
-
-            <div v-if="showDropdown" class="search-dropdown">
-              <div v-if="searching && !searchResults.length" class="search-dropdown-status" role="status">
-                <span class="search-spinner" aria-hidden="true" />
-                Searching birds…
-              </div>
-              <div v-else-if="searchFailed" class="search-dropdown-status" role="status">
-                Search is unavailable. Try again in a moment.
-                <button class="search-retry" type="button" @mousedown.prevent @click="triggerSearch">
-                  Retry
-                </button>
-              </div>
-              <template v-else-if="searchResults.length">
-                <BirdListRow v-for="bird in searchResults" :key="bird.id" :bird="bird" />
-              </template>
-              <div v-else class="search-dropdown-status">
-                No birds found for "{{ searchQuery }}"
-              </div>
-            </div>
-          </div>
+          <BirdSearch v-if="!isDesktop" />
         </div>
 
         <div class="group-chips">

@@ -68,7 +68,6 @@ async function main() {
     assert.equal(swRes.headers.get('cache-control'), 'no-cache')
     const swText = await swRes.text()
     assert.ok(swText.includes('fonts/fonts.css'), 'sw.js should precache self-hosted fonts')
-    assert.ok(!/kokoro|ort-wasm/.test(swText.split('\n')[0]), 'sw.js must NOT precache Kokoro/WASM')
     console.log('✓ Service worker precache and Cache-Control headers')
 
     // ── 3. Multi-Viewport First-Screen Fold & Zero-Bisection Guard (Home, Bird Detail, Settings) ──
@@ -203,20 +202,12 @@ async function main() {
     await pwaCtx.close()
     console.log('✓ Fresh-load dark mode default & exploration-triggered PWA Install Modal verified')
 
-    // ── 5. Mobile Detail Interactions & Optional HD Voice Check ──
+    // ── 5. Mobile Detail Interactions ──
     const mobileCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true })
     await mobileCtx.addInitScript(() => {
       localStorage.setItem('featherbase-install-dismissed', String(Date.now()))
     })
     const mPage = await mobileCtx.newPage()
-    await mPage.goto(`${BASE}/settings`, { waitUntil: 'networkidle' })
-    const settingsText = await mPage.textContent('body')
-    assert.ok(!/kokoro|af_heart/i.test(settingsText), 'Settings copy must not leak internal model names')
-    const dlBtn = mPage.getByRole('button', { name: 'Download HD Voice' })
-    if (await dlBtn.count() > 0) {
-      assert.ok(settingsText.includes('~95 MB one-time'), 'Settings should show ~95 MB one-time size')
-    }
-
     await mPage.goto(`${BASE}/bird/417`, { waitUntil: 'networkidle' })
     await mPage.waitForSelector('.bird-share-cta-serial')
     assert.equal((await mPage.locator('.bird-share-cta-serial').textContent())?.trim(), '0417')

@@ -174,6 +174,11 @@ else
   printf 'Warning: cwebp not found; skipping birdImages/assets/images/thumbs/ generation.\n' >&2
 fi
 
+if [[ -f "data/avicommons/2026.json" && -f "data/local-dump/latest/birds.json" ]]; then
+  printf '==> Refreshing web/src/data/avicommons-lean.json for Netlify AviCommons mode\n'
+  node src/scripts/generate-avicommons-lean.js
+fi
+
 NEW_IMG_COUNT="$(git -C "$BIRD_IMAGES_REPO" status --porcelain assets/images | wc -l | tr -d ' ')"
 printf '\nDone! Untracked/modified images & thumbnails ready in birdImages: %s\n' "$NEW_IMG_COUNT"
-printf 'Next: update DataCollector/PIPELINE_LEDGER.md & docs/pipeline/data.js, then commit media in birdImages (featherBase is code-only and never hosts bird photos/thumbnails).\n'
+printf 'Next: update DataCollector/PIPELINE_LEDGER.md & docs/pipeline/data.js, review web/src/data/avicommons-lean.json, then commit media in birdImages (featherBase is code-only and never hosts bird photos/thumbnails).\n'

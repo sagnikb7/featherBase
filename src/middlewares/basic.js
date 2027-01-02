@@ -26,7 +26,7 @@ const basicMiddleware = (app) => {
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'self'"],
-          scriptSrc: ["'self'", "'wasm-unsafe-eval'"],
+          scriptSrc: ["'self'"],
           styleSrc: ["'self'", "'unsafe-inline'"],
           imgSrc: [
             "'self'",
@@ -36,13 +36,7 @@ const basicMiddleware = (app) => {
           connectSrc: [
             "'self'",
             CONSTANTS.cdn.HOST_URL,
-            'https://huggingface.co',
-            'https://*.huggingface.co',
-            'https://*.hf.co',
-            'https://cdn.jsdelivr.net',
           ],
-          mediaSrc: ["'self'", 'blob:'],
-          workerSrc: ["'self'", 'blob:'],
           fontSrc: ["'self'", 'https:', 'data:'],
           objectSrc: ["'none'"],
           frameAncestors: ["'none'"],

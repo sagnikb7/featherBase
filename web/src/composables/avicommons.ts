@@ -17,7 +17,7 @@ export interface AviCommonsAttribution {
 }
 
 const AVICOMMONS_ORIGIN = imageSourcesConfig.sources.avicommons.photosBaseUrl.replace(/\/+$/, '')
-const AVICOMMONS_PATH_RE = /^\/[a-z0-9]+-\d+-(?:160|240|320|480|900)\.jpg$/i
+const AVICOMMONS_PATH_RE = /^\/[a-z0-9]+-[a-z0-9]+-(?:160|240|320|480|900)\.jpg$/i
 const LEAN_INDEX: Record<string, string[]> = aviCommonsData
 
 export function isAviCommonsMode(): boolean {

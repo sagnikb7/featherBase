@@ -2,8 +2,6 @@ const release = JSON.parse('__FEATHERBASE_RELEASE__')
 const SHELL_PREFIX = 'featherbase-shell-'
 const SHELL_CACHE = SHELL_PREFIX + release.id
 const DATA_CACHE = 'featherbase-data-v1'
-const HD_VOICE_RUNTIME_CACHE = 'featherbase-hd-voice-runtime'
-const ON_DEMAND_ASSET_RE = /^\/assets\/(?:kokoro|ort-wasm)/
 const TTL = 5 * 60 * 1000
 const APP_PAGE_RE = /^\/(?:settings|bird\/\d+)?$/
 
@@ -131,16 +129,6 @@ async function navigate(request) {
 }
 
 async function shellAsset(request, url) {
-  if (ON_DEMAND_ASSET_RE.test(url.pathname)) {
-    const hdCache = await caches.open(HD_VOICE_RUNTIME_CACHE)
-    const cached = await hdCache.match(request)
-    if (cached)
-      return cached
-    const response = await fetch(request)
-    if (response.ok)
-      await hdCache.put(request, response.clone()).catch(() => {})
-    return response
-  }
   const cache = await caches.open(SHELL_CACHE)
   const current = await cache.match(request)
   if (current)

@@ -44,15 +44,11 @@ describe('basicMiddleware CSP upgrade-insecure-requests', () => {
     assert.doesNotMatch(csp, /upgrade-insecure-requests/);
   });
 
-  it('allows HD Voice WASM, blob media/workers, and HuggingFace CDN redirects', async () => {
+  it('keeps script-src and connect-src locked down without WASM or HuggingFace', async () => {
     const csp = await getCspHeader(true);
-    assert.match(csp, /script-src[^;]*'wasm-unsafe-eval'/);
-    assert.match(csp, /media-src[^;]*blob:/);
-    assert.match(csp, /worker-src[^;]*blob:/);
-    assert.match(csp, /connect-src[^;]*https:\/\/huggingface\.co/);
-    assert.match(csp, /connect-src[^;]*https:\/\/\*\.huggingface\.co/);
-    assert.match(csp, /connect-src[^;]*https:\/\/\*\.hf\.co/);
-    assert.match(csp, /connect-src[^;]*https:\/\/cdn\.jsdelivr\.net/);
+    assert.doesNotMatch(csp, /'wasm-unsafe-eval'/);
+    assert.doesNotMatch(csp, /huggingface\.co/);
+    assert.doesNotMatch(csp, /cdn\.jsdelivr\.net/);
   });
 });
 

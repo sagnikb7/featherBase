@@ -51,6 +51,7 @@ What this script does automatically:
 3. Runs native macOS `imagebench-cli compress` (`mozjpeg 4.1.5` `--preset web --metadata remove-all`) from `birdsImgCollector/images` into `birdImages/assets/images/optimised_birds`, verifies every staged JPEG landed in `birdImages`, and removes the staged raw JPEGs from `birdsImgCollector/images/`.
 4. Refreshes `DataCollector/india_birds_master.csv` (`node src/scripts/build-species-list.js`) and syncs MongoDB Atlas to both `data/local-dump/latest/` and local MongoDB (`node --env-file-if-exists=.env src/scripts/sync-db-local.js`).
 5. Generates tiny WebP list thumbnails (`144px` wide) directly into `../birdImages/assets/images/thumbs/<serialNumber>.webp` via `node src/scripts/generate-thumbs.js --serials "<serials>"` (when `cwebp` is installed). **`featherBase` is a code-only repo and never stores bird photos or thumbnails.**
+6. Regenerates `web/src/data/avicommons-lean.json` via `pnpm avicommons:generate` (from `data/avicommons/2026.json` + `data/local-dump/latest/birds.json`) so newly ingested species (e.g. `#801–1000`) immediately resolve on Netlify (`VITE_IMAGE_SOURCE=avicommons`). Inspect any unmatched serials logged by the script.
 
 ### Step 3 — Post-Run Verification, Report Update & Git Push
 
@@ -66,4 +67,4 @@ What this script does automatically:
 3. **Commit & Push (with user approval) — Push `birdImages` First**:
    - **Important timing order**: `birdsImgCollector` writes `meta.images` to live MongoDB immediately during Step 2, whereas GitHub Pages (`sagnikb7.github.io/featherbase-images`) only serves the JPEGs ~60–120s *after* `birdImages` is pushed (and Fastly caches `404`s for `max-age=600`). Push `birdImages` immediately once approved so CDN propagation finishes right away.
    - In `/Users/sagnikbetal/Desktop/myProjects/birdImages`: stage `assets/images/optimised_birds` **and** `assets/images/thumbs`, commit, and push to `origin/main` so GitHub Pages CDN publishes the new photos and thumbnails.
-   - In `featherBase`: run `pnpm check && pnpm quality:gate`, then stage `DataCollector/india_birds_master.csv`, `DataCollector/PIPELINE_LEDGER.md`, and `docs/pipeline/data.js`, commit, and push (never commit bird images or thumbnails here).
+   - In `featherBase`: run `pnpm check && pnpm quality:gate`, then stage `DataCollector/india_birds_master.csv`, `DataCollector/PIPELINE_LEDGER.md`, `docs/pipeline/data.js`, and `web/src/data/avicommons-lean.json` (when updated), commit, and push (never commit bird images or thumbnails here). Also remind to refresh `../birdImages/data/` (`node scripts/build-data.mjs ../featherBase/data/local-dump/latest`) whenever new species records are added.

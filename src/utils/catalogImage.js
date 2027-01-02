@@ -2,7 +2,7 @@ import { CONSTANTS } from '#constants/common.js';
 
 const imageDirectory = new URL(`${CONSTANTS.cdn.IMAGES_BASE}/`);
 const aviCommonsOrigin = new URL(CONSTANTS.avicommons.IMAGES_BASE).origin;
-const aviCommonsPathRe = /^\/[a-z0-9]+-\d+-(?:160|240|320|480|900)\.jpg$/i;
+const aviCommonsPathRe = /^\/[a-z0-9]+-[a-z0-9]+-(?:160|240|320|480|900)\.jpg$/i;
 const supportedTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif']);
 const maxImageBytes = 8 * 1024 * 1024;
 

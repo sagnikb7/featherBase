@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.1
+
+- **Fixed AviCommons share cards for alphanumeric keys (`107/793` species):** Widened the AviCommons path regex in both `src/utils/catalogImage.js` and `web/src/composables/avicommons.ts` from `-\d+-` to `-[a-z0-9]+-` so `/v1.0/birds/image-proxy` and `isAviCommonsUrl()` accept all `793/793` entries (previously alphanumeric keys like `tunswa-AKom1aC695IZABRL-480.jpg` returned `403` and skipped the proxy). Increased `shareCard.ts` `loadImg` timeout from `4000 ms` to `8000 ms` to match the backend proxy deadline. Added regression tests validating every entry in `web/src/data/avicommons-lean.json` and verifying proxy routing for both numeric and alphanumeric URLs.
+- **Fixed Settings → Storage → Offline catalog cache detection:** Updated `birdCacheKeys()` in `web/src/pages/settings.vue` to match `/^featherbase-(?:api|data)-v\d+$/` (matching `web/pwa/sw.js`) so the cached `featherbase-data-v1` JSON catalog (`catalog.json` / `birds.json`) size displays accurately and clears properly.
+- **Desktop global search in top navigation:** Extracted `BirdSearch.vue` and mounted it inside `SiteNav.vue` immediately before the `···` menu on desktop (`>=1024px`) while keeping it on `/` below `1024px` (always one `#bird-search` in DOM), freeing the desktop chip bar across the full width.
+- **Collector skill & AviCommons lean sync:** Updated `.agents/skills/collect-bird-images/SKILL.md` and `collect-and-compress.sh` to regenerate `web/src/data/avicommons-lean.json` (`pnpm avicommons:generate`) after image syncs alongside `../birdImages/assets/images/thumbs/`.
+- **Removed experimental HD Voice (Kokoro-82M):** Deleted `kokoro-js`, its worker, modal, composable, CSP allowances (`'wasm-unsafe-eval'`, HuggingFace/jsDelivr, `blob:` media/workers), and Settings row while keeping built-in browser `speechSynthesis` narration intact. Drops `~23.8 MB` of WASM/JS build output and removes all `36` transitive `web/` production audit advisories (`sharp` / `tar`).
+
 ## 0.10.0
 
 - **The frontend no longer needs a backend.** It loads `data/catalog.json` and `data/birds.json` from the images repository and runs search, filters, Discover, Bird of the Day, and species pages in the browser, using the same code as the API (`src/services/catalog.js`). The API and Netlify function are unchanged but no longer used by the site.

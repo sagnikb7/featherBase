@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import BirdSearch from '~/components/BirdSearch.vue'
+
 const route = useRoute()
 
 const isBirds = computed(() => route.path === '/' || route.path.startsWith('/bird/'))
@@ -71,17 +73,21 @@ watch(y, (position) => {
       <span class="desktop-brand-name">featherBase</span>
     </RouterLink>
 
-    <button
-      ref="menuButton"
-      class="desktop-menu-toggle"
-      type="button"
-      aria-label="Navigation menu"
-      aria-controls="primary-links"
-      :aria-expanded="menuOpen"
-      @click="menuOpen = !menuOpen"
-    >
-      <span i-ph-dots-three-bold aria-hidden="true" />
-    </button>
+    <div class="site-nav-actions">
+      <BirdSearch v-if="isDesktop" class="site-nav-search" @focusin="closeMenu" />
+
+      <button
+        ref="menuButton"
+        class="desktop-menu-toggle"
+        type="button"
+        aria-label="Navigation menu"
+        aria-controls="primary-links"
+        :aria-expanded="menuOpen"
+        @click="menuOpen = !menuOpen"
+      >
+        <span i-ph-dots-three-bold aria-hidden="true" />
+      </button>
+    </div>
 
     <div id="primary-links" class="site-nav-links" :class="{ 'site-nav-links--open': menuOpen }">
       <RouterLink

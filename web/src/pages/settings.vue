@@ -4,14 +4,12 @@ import BirdCardShareOptions from '~/components/BirdCardShareOptions.vue'
 import { fetchDailyBird, fireUnlockConfetti, unlockMidnight, usePwaInstall } from '~/composables'
 import { isAviCommonsMode } from '~/composables/avicommons'
 import { birdImageUrl } from '~/composables/birdImageUrl'
-import { useHdVoice } from '~/composables/hdVoice'
 import { setTheme, settings } from '~/composables/settings'
 import { showToast } from '~/composables/toast'
 import type { PreparedBirdCard } from '~/composables/shareCard'
 import { prepareBirdCard, sharePreparedBirdCard } from '~/composables/shareCard'
 
 const { showInstallCard, hasNativePrompt, isIOS, isMacSafari, installApp } = usePwaInstall()
-const hdVoice = useHdVoice()
 const appVersion: string = import.meta.env.VITE_APP_VERSION
 const copyrightYear = new Date().getFullYear()
 const dataSourcesLabel = isAviCommonsMode()
@@ -37,7 +35,7 @@ const cacheClearFailed = ref(false)
 const cacheSize = ref<string | null>(null)
 
 async function birdCacheKeys() {
-  return (await caches.keys()).filter(key => /^featherbase-api-v\d+$/.test(key))
+  return (await caches.keys()).filter(key => /^featherbase-(?:api|data)-v\d+$/.test(key))
 }
 
 async function loadCacheSize() {
@@ -68,7 +66,6 @@ async function loadCacheSize() {
 
 onMounted(() => {
   loadCacheSize()
-  hdVoice.verifyCachePresence()
   if (!settings.midnightUnlocked)
     getPreparedDailyCard().catch(() => {})
 })
@@ -286,72 +283,6 @@ async function spreadTheWord() {
                 <span v-if="clearing" class="app-spinner" aria-hidden="true" />
                 <span v-else i-ph-trash-bold aria-hidden="true" />
               </button>
-            </div>
-            <div v-if="hdVoice.supported" class="spread-card-body storage-row">
-              <div class="spread-icon-wrap cache-icon-wrap" aria-hidden="true">
-                <div i-ph-waveform-duotone class="spread-icon cache-icon" />
-              </div>
-              <div class="spread-text">
-                <p class="spread-title">
-                  HD Voice
-                </p>
-                <p class="spread-desc">
-                  A more natural voice for reading bird guides aloud. Works offline after a one-time download.
-                </p>
-                <template v-if="hdVoice.status.value === 'downloading'">
-                  <p class="cache-size-label" role="status">
-                    Downloading… {{ hdVoice.progress.value }}%
-                  </p>
-                  <div class="hd-settings-progress" aria-hidden="true">
-                    <div class="hd-settings-progress-fill" :style="{ width: `${hdVoice.progress.value}%` }" />
-                  </div>
-                </template>
-                <p v-else-if="hdVoice.downloaded.value" class="cache-size-label">
-                  {{ hdVoice.enabled.value ? 'Ready for offline use' : 'Downloaded · Off' }}
-                </p>
-                <p v-else-if="hdVoice.status.value === 'error' && hdVoice.errorMessage.value" class="spread-desc" role="status">
-                  {{ hdVoice.errorMessage.value }}
-                </p>
-                <p v-else class="cache-size-label">
-                  ~95 MB one-time
-                </p>
-              </div>
-              <div class="hd-voice-actions">
-                <button
-                  v-if="!hdVoice.downloaded.value"
-                  type="button"
-                  class="settings-card-action"
-                  :aria-label="hdVoice.status.value === 'downloading' ? `Downloading HD Voice, ${hdVoice.progress.value}%` : 'Download HD Voice'"
-                  :title="hdVoice.status.value === 'downloading' ? `Downloading… ${hdVoice.progress.value}%` : 'Download HD Voice'"
-                  :disabled="hdVoice.status.value === 'downloading'"
-                  @click="hdVoice.downloadHdVoice"
-                >
-                  <span v-if="hdVoice.status.value === 'downloading'" class="app-spinner" aria-hidden="true" />
-                  <span v-else i-ph-download-simple-bold aria-hidden="true" />
-                </button>
-                <template v-else>
-                  <button
-                    type="button"
-                    class="settings-card-action"
-                    :aria-label="hdVoice.enabled.value ? 'Turn off HD Voice' : 'Turn on HD Voice'"
-                    :title="hdVoice.enabled.value ? 'Turn off HD Voice' : 'Turn on HD Voice'"
-                    :aria-pressed="hdVoice.enabled.value"
-                    @click="hdVoice.setHdVoiceEnabled(!hdVoice.enabled.value)"
-                  >
-                    <span v-if="hdVoice.enabled.value" i-ph-speaker-high-bold aria-hidden="true" />
-                    <span v-else i-ph-speaker-slash-bold aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    class="settings-card-action"
-                    aria-label="Remove HD Voice"
-                    title="Remove HD Voice"
-                    @click="hdVoice.removeHdVoice"
-                  >
-                    <span i-ph-trash-bold aria-hidden="true" />
-                  </button>
-                </template>
-              </div>
             </div>
           </div>
         </section>

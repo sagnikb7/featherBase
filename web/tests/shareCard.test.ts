@@ -209,3 +209,39 @@ it.each([
   expect(sy + sh).toBeLessThanOrEqual(height + 0.01)
   expect([dx, dy, dw, dh]).toEqual([28, 98, 574, 432])
 })
+
+it.each([
+  'https://static.avicommons.org/fuwduc-339539195-480.jpg',
+  'https://static.avicommons.org/tunswa-AKom1aC695IZABRL-480.jpg',
+])('routes AviCommons photo %s through the same-origin proxy first', async (aviUrl) => {
+  mockCardCanvas()
+  const requested: string[] = []
+  vi.stubGlobal('Image', class {
+    naturalWidth = 480
+    naturalHeight = 320
+    crossOrigin = ''
+    private _src = ''
+    onload?: () => void
+    onerror?: () => void
+
+    get src() {
+      return this._src
+    }
+
+    set src(value: string) {
+      this._src = value
+      requested.push(value)
+      queueMicrotask(() => {
+        if (value.startsWith('/v1.0/birds/image-proxy?url='))
+          this.onload?.()
+        else
+          this.onerror?.()
+      })
+    }
+  })
+
+  const bird = { name: 'Tundra Swan', scientificName: 'Cygnus columbianus', serialNumber: 11 } as Bird
+  await generateCard(bird, aviUrl)
+
+  expect(requested).toContain(`/v1.0/birds/image-proxy?url=${encodeURIComponent(aviUrl)}`)
+})

@@ -16,7 +16,6 @@
     "@iconify-json/ph": "^1.1.14",
     "@vueuse/core": "^10.11.0",
     "canvas-confetti": "^1.9.4",
-    "kokoro-js": "^1.2.1",
     "vue": "^3.5.48",
     "vue-router": "4.4.2"
   },

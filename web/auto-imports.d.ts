@@ -390,8 +390,6 @@ declare module 'vue' {
     readonly BOTD_REFRESH_INTERVAL_MS: UnwrapRef<typeof import('./src/composables/botd')['BOTD_REFRESH_INTERVAL_MS']>
     readonly DISCOVER_REFRESH_INTERVAL_MS: UnwrapRef<typeof import('./src/composables/discover')['DISCOVER_REFRESH_INTERVAL_MS']>
     readonly EffectScope: UnwrapRef<typeof import('vue')['EffectScope']>
-    readonly HD_VOICE_LABEL: UnwrapRef<typeof import('./src/composables/hdVoice')['HD_VOICE_LABEL']>
-    readonly HD_VOICE_RUNTIME_CACHE: UnwrapRef<typeof import('./src/composables/hdVoice')['HD_VOICE_RUNTIME_CACHE']>
     readonly HOME_FILTER_KEYS: UnwrapRef<typeof import('./src/composables/v3Bird')['HOME_FILTER_KEYS']>
     readonly RARITY_TINT_PERCENT: UnwrapRef<typeof import('./src/composables/rarity')['RARITY_TINT_PERCENT']>
     readonly V3_PIPELINE_SIGNATURE: UnwrapRef<typeof import('./src/composables/v3Bird')['V3_PIPELINE_SIGNATURE']>
@@ -462,7 +460,6 @@ declare module 'vue' {
     readonly isAviCommonsUrl: UnwrapRef<typeof import('./src/composables/avicommons')['isAviCommonsUrl']>
     readonly isBotd: UnwrapRef<typeof import('./src/composables/botd')['isBotd']>
     readonly isDefined: UnwrapRef<typeof import('@vueuse/core')['isDefined']>
-    readonly isHdVoiceFeatureEnabled: UnwrapRef<typeof import('./src/composables/hdVoice')['isHdVoiceFeatureEnabled']>
     readonly isPlainPrimaryClick: UnwrapRef<typeof import('./src/composables/v3Bird')['isPlainPrimaryClick']>
     readonly isProxy: UnwrapRef<typeof import('vue')['isProxy']>
     readonly isReactive: UnwrapRef<typeof import('vue')['isReactive']>
@@ -535,10 +532,8 @@ declare module 'vue' {
     readonly shallowReadonly: UnwrapRef<typeof import('vue')['shallowReadonly']>
     readonly shallowRef: UnwrapRef<typeof import('vue')['shallowRef']>
     readonly sharePreparedBirdCard: UnwrapRef<typeof import('./src/composables/shareCard')['sharePreparedBirdCard']>
-    readonly shouldPromptHdVoice: UnwrapRef<typeof import('./src/composables/hdVoice')['shouldPromptHdVoice']>
     readonly shouldTriggerInstallModal: UnwrapRef<typeof import('./src/composables/pwaInstall')['shouldTriggerInstallModal']>
     readonly showToast: UnwrapRef<typeof import('./src/composables/toast')['showToast']>
-    readonly splitIntoSentences: UnwrapRef<typeof import('./src/composables/hdVoice')['splitIntoSentences']>
     readonly syncRef: UnwrapRef<typeof import('@vueuse/core')['syncRef']>
     readonly syncRefs: UnwrapRef<typeof import('@vueuse/core')['syncRefs']>
     readonly takePreparedBird: UnwrapRef<typeof import('./src/composables/birdDetail')['takePreparedBird']>
@@ -627,7 +622,6 @@ declare module 'vue' {
     readonly useFullscreen: UnwrapRef<typeof import('@vueuse/core')['useFullscreen']>
     readonly useGamepad: UnwrapRef<typeof import('@vueuse/core')['useGamepad']>
     readonly useGeolocation: UnwrapRef<typeof import('@vueuse/core')['useGeolocation']>
-    readonly useHdVoice: UnwrapRef<typeof import('./src/composables/hdVoice')['useHdVoice']>
     readonly useId: UnwrapRef<typeof import('vue')['useId']>
     readonly useIdle: UnwrapRef<typeof import('@vueuse/core')['useIdle']>
     readonly useImage: UnwrapRef<typeof import('@vueuse/core')['useImage']>

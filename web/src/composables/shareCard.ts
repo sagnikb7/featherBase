@@ -110,7 +110,7 @@ const IUCN_COLORS: Record<string, string> = {
   NE: '#64748b',
 }
 
-function loadImg(src: string, timeoutMs = 4000): Promise<HTMLImageElement> {
+function loadImg(src: string, timeoutMs = 8000): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image()
     img.crossOrigin = 'anonymous'

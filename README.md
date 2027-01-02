@@ -90,6 +90,8 @@ pnpm docker:reset-db  # Wipe mongo_data volume and re-seed from scratch
 
 Measured across 5 steady-state runs (`cache: 'no-store'`) on macOS + OrbStack (`mongo:7`):
 
+#### Before `0.10.0` (Express API + Serverless Functions + GitHub Pages JPEGs)
+
 | Endpoint / Asset | Payload | Local Docker (avg) | Live Netlify + CDN (avg) | Speedup |
 | --- | ---: | ---: | ---: | ---: |
 | `/_health` | 15 B | **1.9 ms** | 384.6 ms | **~202×** |
@@ -99,6 +101,17 @@ Measured across 5 steady-state runs (`cache: 'no-store'`) on macOS + OrbStack (`
 | `/v1.0/birds/groups` | 2.2 KB | **9.6 ms** | 108.3 ms | **~11×** |
 | Bird photo JPEG (`#1`) | 22.4 KB | **5.4 ms** | 96.5 ms | **~18×** |
 | Bird list WebP thumb (`#1`) | **846 B** | **4.5 ms** | 80.4 ms | **~26.5× smaller** |
+
+#### After `0.10.1` (Static JSON + Browser Search + AviCommons CDN)
+
+| Endpoint / Asset | Local Payload | Local Docker (avg) | Cloud Payload (decoded / wire) | Live Cloud / CDN (avg) | Cloud Improvement vs. Pre-`0.10.0` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `/_health` | 15 B | **3.1 ms** | 15 B | 357.3 ms | *(unused by frontend)* |
+| `catalog.json` *(800 spp; powers list, search, Discover)* | 546.2 KB | **11.0 ms** | 546.2 KB / **86.2 KB gz** | **99.0 ms** *(once; then 0 ms in-browser)* | **~5.8× faster** first load, **0 ms** per search |
+| `birds/1.json` *(detail)* | 2.8 KB | **5.4 ms** | 2.8 KB / **1.3 KB gz** | **8.7 ms** | **~238× faster** vs cold *(~13.7× vs warm)* |
+| `birds.json` *(all 800; background SW install)* | 2.1 MB | **17.4 ms** | 2.1 MB / **378.1 KB gz** | **410.0 ms** | *(deferred 3 s after load)* |
+| Photo `#1` *(local JPG / AviCommons `480px`)* | 19.8 KB | **6.4 ms** | 31.8 KB *(180 d cache)* | **64.1 ms** | **~1.5× faster** |
+| Thumb `#1` *(local `.webp` / AviCommons `160px`)* | **846 B** | **3.2 ms** | 4.8 KB *(180 d cache)* | **19.2 ms** | **~4.2× faster** |
 
 ---
 
@@ -153,7 +166,6 @@ All automated test suites run deterministically using fixtures and fixed UTC clo
 | `BIRD_IMAGES_DIR` | Shell / Root `.env` | `../birdImages/assets/images/optimised_birds` | Host directory bind-mounted to `/app/public/images/birds:ro` in Docker |
 | `BIRD_THUMBS_DIR` | Shell / Root `.env` | `../birdImages/assets/images/thumbs` | Host directory bind-mounted to `/app/public/images/thumbs:ro` in Docker |
 | `VITE_IMAGE_SOURCE` | `web/.env.local` / Build arg | `github` (`local` in dev & Docker, `avicommons` on Netlify) | **Single media source switch** (`web/src/config/imageSources.json`): `local`, `github`, or `avicommons` |
-| `VITE_ENABLE_HD_VOICE` | `web/.env.local` / Build arg | `false` | **Baked at Vite build time.** Toggles experimental on-device Kokoro-82M voice synthesis |
 | `VITE_ASSETS_BASE_URL` | `web/.env.local` / Build env | *(empty: GitHub Pages)* | Optional host override when the images repository is published somewhere other than GitHub Pages |
 | `BIRD_DATA_DIR` | Shell / Root `.env` | `../birdImages/data` | Host directory with `catalog.json` and `birds.json`, used by Docker and `pnpm dev` |
 | `CORS_ORIGIN` | Root `.env` / Host | *(empty: disabled)* | Frontend origin allowed to call the API cross-origin, e.g. `https://birds.example.com`. |

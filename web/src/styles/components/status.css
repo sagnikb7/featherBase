@@ -89,7 +89,7 @@
   height: calc(100vh - 60px);
 }
 
-/* ── Shared Modal Dialog (Install App & HD Voice) ── */
+/* ── Shared Modal Dialog (Install App) ── */
 .app-modal-backdrop {
   position: fixed;
   inset: 0;

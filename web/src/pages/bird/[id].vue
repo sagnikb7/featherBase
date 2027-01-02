@@ -7,7 +7,6 @@ import BirdDietPanel from '~/components/BirdDietPanel.vue'
 import BirdImage from '~/components/BirdImage.vue'
 import BirdV3Monograph from '~/components/BirdV3Monograph.vue'
 import FieldTooltip from '~/components/FieldTooltip.vue'
-import HdVoiceModal from '~/components/HdVoiceModal.vue'
 import SerialBadge from '~/components/SerialBadge.vue'
 import { birdLocationLinks, fetchBirdDetail, prepareBird, takePreparedBird } from '~/composables/birdDetail'
 import { getAviCommonsAttribution, getAviCommonsImageUrl, isAviCommonsMode } from '~/composables/avicommons'
@@ -167,7 +166,6 @@ const previousUnavailable = computed(() => birdId.value <= 1 || previousSerial.v
 const {
   isSupported: speechSupported,
   isSpeaking,
-  isPreparing: isPreparingSpeech,
   activeVoiceName,
   speak: speakText,
   stop: stopSpeech,
@@ -177,7 +175,7 @@ function toggleSpeech() {
   if (!currentBird.value?.identification)
     return
   if (isSpeaking.value) {
-    stopSpeech(true)
+    stopSpeech()
     return
   }
   speakText(formatNarrationText(currentBird.value.name, currentBird.value.identification))
@@ -553,23 +551,16 @@ void getBirdData(routeBirdId.value)
                 class="detail-callout-listen"
                 :class="{ 'detail-callout-listen--active': isSpeaking }"
                 :aria-pressed="isSpeaking"
-                :aria-busy="isPreparingSpeech"
-                :aria-label="isPreparingSpeech ? 'Preparing audio, tap to cancel' : isSpeaking ? 'Stop reading identification' : `Listen to identification${activeVoiceName ? ` (${activeVoiceName})` : ''}`"
+                :aria-label="isSpeaking ? 'Stop reading identification' : `Listen to identification${activeVoiceName ? ` (${activeVoiceName})` : ''}`"
                 :title="activeVoiceName ? `Voice: ${activeVoiceName}` : 'Read aloud'"
                 @click="toggleSpeech"
               >
                 <span
-                  v-if="isPreparingSpeech"
-                  class="app-spinner detail-callout-listen-icon"
-                  aria-hidden="true"
-                />
-                <span
-                  v-else
                   :class="isSpeaking ? 'i-ph-stop-circle' : 'i-ph-speaker-high'"
                   class="detail-callout-listen-icon"
                   aria-hidden="true"
                 />
-                <span>{{ isPreparingSpeech ? 'Preparing…' : isSpeaking ? 'Stop' : 'Listen' }}</span>
+                <span>{{ isSpeaking ? 'Stop' : 'Listen' }}</span>
               </button>
             </div>
           </div>
@@ -777,7 +768,6 @@ void getBirdData(routeBirdId.value)
     <div v-if="isV3" class="bird-second-fold">
       <BirdV3Monograph :bird="currentBird" part="taxonomy" />
     </div>
-    <HdVoiceModal />
   </div>
   <div v-else class="not-found">
     <div i-ph-binoculars class="not-found-icon" />

@@ -20,8 +20,6 @@ const publicFiles = [
   'fonts/newsreader-latin.woff2',
 ]
 
-const ON_DEMAND_ASSET_RE = /^assets\/(?:kokoro|ort-wasm)/
-
 export function buildPwa(version: string): Plugin {
   let dataFiles: string[] = []
   return {
@@ -39,7 +37,7 @@ export function buildPwa(version: string): Plugin {
     generateBundle(_, bundle) {
       const source = readFileSync(new URL('./sw.js', import.meta.url), 'utf8')
       const assets = Object.keys(bundle)
-        .filter(file => file.startsWith('assets/') && !ON_DEMAND_ASSET_RE.test(file))
+        .filter(file => file.startsWith('assets/'))
         .sort()
       const hash = createHash('sha256').update(source).update(assets.join('\n')).update(dataFiles.join('\n'))
       for (const file of ['index.html', ...publicFiles.map(name => `public/${name}`)])

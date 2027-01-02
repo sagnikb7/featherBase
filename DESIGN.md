@@ -154,7 +154,7 @@ Route `/settings`. Layout uses a centered column up to 720px on smaller screens 
 
 On phones, use compact spacing and omit the page subtitle. About is always visible. Settings cards use raised surfaces. The active theme uses a tinted surface, an inset accent outline, and accent ink for the icon and label.
 
-**Theme picker & single-screen layout:** 3-column grid for light/dark/auto inside a raised `.theme-panel` on desktop (`>=1024px`); on phones (`<=640px`), render compact horizontal icon-plus-label pills and condensed `Community`, `Storage`, and `About` rows so the entire Settings page fits inside a single viewport without scrolling across phones, tablets, and laptops. Midnight sits inside the Appearance panel as a full-width row after the user completes the Bird of the Day share action. **Storage** merges Offline catalog and HD Voice into a single hairline-divided panel.
+**Theme picker & single-screen layout:** 3-column grid for light/dark/auto inside a raised `.theme-panel` on desktop (`>=1024px`); on phones (`<=640px`), render compact horizontal icon-plus-label pills and condensed `Community`, `Storage`, and `About` rows so the entire Settings page fits inside a single viewport without scrolling across phones, tablets, and laptops. Midnight sits inside the Appearance panel as a full-width row after the user completes the Bird of the Day share action.
 
 **Bird of the Day and Offline catalog:** Use matching 44px icon buttons in the right column. Settings prepares the daily card on open. If preparation outlasts the first tap, show a short prompt for a fresh share gesture. The user confirms they shared the bird to unlock Midnight.
 

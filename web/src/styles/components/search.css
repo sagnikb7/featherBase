@@ -63,7 +63,7 @@
   color: var(--color-accent);
 }
 
-.search-container input[type='text'] {
+.search-input-wrap input[type='text'] {
   width: 100%;
   padding: var(--space-3) var(--space-10) var(--space-3) var(--space-10);
   font-family: var(--font-sans);
@@ -79,19 +79,19 @@
   outline: none;
 }
 
-.search-container input[type='text']::placeholder {
+.search-input-wrap input[type='text']::placeholder {
   color: var(--color-text-faint);
   opacity: 1;
 }
 
-.search-container input[type='text']:focus {
+.search-input-wrap input[type='text']:focus {
   border-color: var(--color-accent);
   box-shadow:
     0 0 0 3px var(--color-accent-light),
     var(--shadow-sm);
 }
 
-.search-container input[type='text']:disabled {
+.search-input-wrap input[type='text']:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -525,9 +525,8 @@
 
   .home-page .search-container {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(15rem, 25vw, 24rem);
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
-    gap: 0 var(--space-5);
     padding-top: var(--space-2);
     margin-bottom: var(--space-3);
   }
@@ -546,23 +545,7 @@
     white-space: nowrap;
   }
 
-  .search-input-wrap {
-    grid-area: 1 / 2;
-  }
-
-  .search-dropdown {
-    left: auto;
-    right: 0;
-    width: max(100%, min(26rem, calc(100vw - 2 * var(--space-4))));
-  }
-
-  .search-container input[type='text'] {
-    min-height: 44px;
-    padding-block: var(--space-2);
-  }
-
   .group-chips {
-    grid-area: 1 / 1;
     flex-wrap: wrap;
     overflow: visible;
     mask-image: none;
@@ -788,7 +771,7 @@
 }
 
 /* ── Dark mode ── */
-.dark .search-container input[type='text'] {
+.dark .search-input-wrap input[type='text'] {
   background: var(--color-bg-input);
 }
 
@@ -825,12 +808,12 @@
     padding-inline: 10px;
   }
 
-  .search-container input[type='text'] {
+  .search-input-wrap input[type='text'] {
     min-height: 40px;
     padding-block: 7px;
   }
 
-  .search-container input[type='text']::placeholder {
+  .search-input-wrap input[type='text']::placeholder {
     font-size: var(--text-sm);
   }
 

@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import serverless from 'serverless-http';
 import app from '#src/app.js';
 import { CONSTANTS } from '#constants/common.js';
 import birdModel from '#models/birdBasicModel.js';
+import { isCatalogImage } from '#utils/catalogImage.js';
 
 const handle = serverless(app);
 const catalogImage = `${CONSTANTS.cdn.IMAGES_BASE}/fixture.jpg`;
 const aviCommonsImage = `${CONSTANTS.avicommons.IMAGES_BASE}/fuwduc-339539195-480.jpg`;
+const aviCommonsAlphaImage = `${CONSTANTS.avicommons.IMAGES_BASE}/tunswa-AKom1aC695IZABRL-480.jpg`;
 
 function request(path, query = '') {
   return handle({
@@ -58,6 +61,10 @@ describe('catalog image proxy', () => {
     assert.equal(okResponse.statusCode, 200);
     assert.equal(upstream.mock.calls[0].arguments[0].href, aviCommonsImage);
 
+    const alphaResponse = await requestImage(aviCommonsAlphaImage);
+    assert.equal(alphaResponse.statusCode, 200);
+    assert.equal(upstream.mock.calls[1].arguments[0].href, aviCommonsAlphaImage);
+
     for (const url of [
       aviCommonsImage.replace('https:', 'http:'),
       `${CONSTANTS.avicommons.IMAGES_BASE}/fuwduc-339539195-1200.jpg`,
@@ -66,7 +73,13 @@ describe('catalog image proxy', () => {
     ]) {
       assert.equal((await requestImage(url)).statusCode, 403);
     }
-    assert.equal(upstream.mock.callCount(), 1);
+    assert.equal(upstream.mock.callCount(), 2);
+
+    const lean = JSON.parse(readFileSync(new URL('../../web/src/data/avicommons-lean.json', import.meta.url), 'utf8'));
+    for (const [serial, [code, key]] of Object.entries(lean)) {
+      const candidate = new URL(`${CONSTANTS.avicommons.IMAGES_BASE}/${code}-${key}-480.jpg`);
+      assert.equal(isCatalogImage(candidate), true, `serial #${serial} rejected: ${candidate.href}`);
+    }
   });
 
   it('rejects unsupported content types and oversized images before forwarding them', async (t) => {
