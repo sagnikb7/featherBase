@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import { expect, it, vi } from 'vitest'
 
-const worker = readFileSync(new URL('../pwa/sw.js', import.meta.url), 'utf8')
-  .replace('__FEATHERBASE_RELEASE__', '{"id":"test","files":[],"entry":"assets/app.js"}')
+const source = readFileSync(new URL('../pwa/sw.js', import.meta.url), 'utf8')
+const release = { id: 'test', files: [], entry: 'assets/app.js' }
 const origin = 'https://featherbase.example'
 const cachedAt = 1_000_000
 
@@ -13,7 +13,8 @@ interface WorkerFetchEvent {
   waitUntil: (work: Promise<unknown>) => void
 }
 
-function setup(cached?: Response) {
+function setup(cached?: Response, apiOrigin?: string) {
+  const worker = source.replace('__FEATHERBASE_RELEASE__', JSON.stringify({ ...release, apiOrigin }))
   const cache = {
     match: vi.fn(async () => cached),
     put: vi.fn<(request: Request, response: Response) => Promise<void>>().mockResolvedValue(undefined),
@@ -32,10 +33,10 @@ function setup(cached?: Response) {
     URL,
   })
 
-  async function request(path: string) {
+  async function request(path: string, base = apiOrigin ?? origin) {
     const respondWith = vi.fn<(response: Promise<Response>) => void>()
     const waitUntil = vi.fn<(work: Promise<unknown>) => void>()
-    handlers.get('fetch')!({ request: new Request(origin + path), respondWith, waitUntil })
+    handlers.get('fetch')!({ request: new Request(base + path), respondWith, waitUntil })
     const response = await respondWith.mock.calls[0][0]
     await waitUntil.mock.calls[0]?.[0]
     return response
@@ -107,4 +108,14 @@ it('bypasses a cached photo-less species record to check the network, while keep
   const extinct = setup(extinctCached)
   await extinct.request('/v1.0/birds/33')
   expect(extinct.fetch).not.toHaveBeenCalled()
+})
+
+it('caches catalog data from a configured API origin and ignores other origins', async () => {
+  const apiOrigin = 'https://api.example'
+  const cached = Response.json({ source: 'cache' }, { headers: { 'X-Cached-At': String(cachedAt) } })
+  const { fetch, request } = setup(cached, apiOrigin)
+
+  expect(await (await request('/v1.0/birds/24')).json()).toEqual({ source: 'cache' })
+  expect(fetch).not.toHaveBeenCalled()
+  await expect(request('/v1.0/birds/24', 'https://other.example')).rejects.toThrow()
 })

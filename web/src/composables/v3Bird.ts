@@ -1,3 +1,4 @@
+import { baseUrl } from './apiBase'
 import { birdLocationLinks } from './birdDetail'
 import { groupColor } from './groupColor'
 import type { Bird, BirdListEntry, BirdOrnithologyVerification } from '~/types/common'
@@ -177,7 +178,7 @@ export async function resolveSimilarSpeciesSerial(query: string, signal?: AbortS
   if (trimmed.length < 3)
     return null
 
-  const response = await fetch(`/v1.0/birds?search=${encodeURIComponent(trimmed)}&size=8`, { signal })
+  const response = await fetch(`${baseUrl}/v1.0/birds?search=${encodeURIComponent(trimmed)}&size=8`, { signal })
   if (!response.ok)
     return null
 

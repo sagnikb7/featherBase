@@ -1,3 +1,4 @@
+import { baseUrl } from './apiBase'
 import type { DailyDiscoverPayload } from '~/types/common'
 
 const STORAGE_KEY = 'featherbase-daily-discover'
@@ -40,7 +41,7 @@ export function getCachedDailyDiscover(): { data: DailyDiscoverPayload, isFresh:
 }
 
 export async function fetchDailyDiscover(): Promise<DailyDiscoverPayload | null> {
-  const response = await fetch('/v1.0/birds/discover')
+  const response = await fetch(`${baseUrl}/v1.0/birds/discover`)
   if (!response.ok)
     return null
 

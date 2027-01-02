@@ -16,6 +16,8 @@ Mounted by [`src/routes/index.js`](../src/routes/index.js) under `/v1.0/birds` (
 
 Literal routes (`/groups`, `/daily`, `/discover`, `/image-proxy`) MUST always be declared before `/:id` in `birdRouter.js`. Invalid query or path parameters return `400`. The public HTTP API is strictly read-only.
 
+Responses are same-origin only unless `CORS_ORIGIN` is set, which adds `Access-Control-Allow-Origin` and a `cross-origin` resource policy for a frontend built with `VITE_API_BASE_URL`.
+
 ## List, Search & Discovery Facet Filters (`GET /v1.0/birds`)
 
 - **Pagination**: `page` (`>= 1`, default `1`), `size` (`1–100`, default `10`). Response `pagination` contains `{ page, size, total, totalPages, hasNext, hasPrevious }`.

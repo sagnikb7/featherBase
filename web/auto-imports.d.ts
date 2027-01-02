@@ -18,7 +18,7 @@ declare global {
   const V3_PIPELINE_SIGNATURE: typeof import('./src/composables/v3Bird')['V3_PIPELINE_SIGNATURE']
   const asyncComputed: typeof import('@vueuse/core')['asyncComputed']
   const autoResetRef: typeof import('@vueuse/core')['autoResetRef']
-  const baseUrl: typeof import('./src/composables/index')['baseUrl']
+  const baseUrl: typeof import('./src/composables/apiBase')['baseUrl']
   const birdCardCaption: typeof import('./src/composables/shareCard')['birdCardCaption']
   const birdImageProxyUrl: typeof import('./src/composables/birdImageUrl')['birdImageProxyUrl']
   const birdImageUrl: typeof import('./src/composables/birdImageUrl')['birdImageUrl']
@@ -386,7 +386,7 @@ declare module 'vue' {
     readonly V3_PIPELINE_SIGNATURE: UnwrapRef<typeof import('./src/composables/v3Bird')['V3_PIPELINE_SIGNATURE']>
     readonly asyncComputed: UnwrapRef<typeof import('@vueuse/core')['asyncComputed']>
     readonly autoResetRef: UnwrapRef<typeof import('@vueuse/core')['autoResetRef']>
-    readonly baseUrl: UnwrapRef<typeof import('./src/composables/index')['baseUrl']>
+    readonly baseUrl: UnwrapRef<typeof import('./src/composables/apiBase')['baseUrl']>
     readonly birdCardCaption: UnwrapRef<typeof import('./src/composables/shareCard')['birdCardCaption']>
     readonly birdImageProxyUrl: UnwrapRef<typeof import('./src/composables/birdImageUrl')['birdImageProxyUrl']>
     readonly birdImageUrl: UnwrapRef<typeof import('./src/composables/birdImageUrl')['birdImageUrl']>

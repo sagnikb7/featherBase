@@ -22,15 +22,19 @@ const publicFiles = [
 const ON_DEMAND_ASSET_RE = /^assets\/(?:kokoro|ort-wasm)/
 
 export function buildPwa(version: string): Plugin {
+  let apiOrigin = ''
   return {
     name: 'featherbase-pwa',
     apply: 'build',
+    configResolved({ env }) {
+      apiOrigin = env.VITE_API_BASE_URL ? new URL(env.VITE_API_BASE_URL).origin : ''
+    },
     generateBundle(_, bundle) {
       const source = readFileSync(new URL('./sw.js', import.meta.url), 'utf8')
       const assets = Object.keys(bundle)
         .filter(file => file.startsWith('assets/') && !ON_DEMAND_ASSET_RE.test(file))
         .sort()
-      const hash = createHash('sha256').update(source).update(assets.join('\n'))
+      const hash = createHash('sha256').update(source).update(assets.join('\n')).update(apiOrigin)
       for (const file of ['index.html', ...publicFiles.map(name => `public/${name}`)])
         hash.update(readFileSync(new URL(`../${file}`, import.meta.url)))
 
@@ -44,6 +48,7 @@ export function buildPwa(version: string): Plugin {
       const release = JSON.stringify({
         id: `${version}-${hash.digest('hex').slice(0, 12)}`,
         entry,
+        ...(apiOrigin && { apiOrigin }),
         files: [...assets, ...publicFiles],
       })
       this.emitFile({

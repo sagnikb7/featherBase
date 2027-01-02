@@ -36,6 +36,13 @@ const config = convict({
     env: 'DISABLE_HTTPS_UPGRADE',
     arg: 'disable_https_upgrade',
   },
+  corsOrigin: {
+    doc: 'origin allowed to call the API from another host; empty keeps the API same-origin only',
+    format: String,
+    default: '',
+    env: 'CORS_ORIGIN',
+    arg: 'cors_origin',
+  },
   enablePipelineDoc: {
     doc: 'allow /pipeline explainer doc in self-hosted local Docker environments',
     format: Boolean,
