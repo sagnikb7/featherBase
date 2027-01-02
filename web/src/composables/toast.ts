@@ -1,8 +1,8 @@
 import { ref } from 'vue'
 
-export type ToastTone = 'info' | 'success' | 'error'
+type ToastTone = 'info' | 'success' | 'error'
 
-export interface ToastItem {
+interface ToastItem {
   id: number
   message: string
   tone: ToastTone
@@ -11,7 +11,7 @@ export interface ToastItem {
 const toasts = ref<ToastItem[]>([])
 let nextId = 1
 
-export function dismissToast(id: number) {
+function dismissToast(id: number) {
   toasts.value = toasts.value.filter(t => t.id !== id)
 }
 

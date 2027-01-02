@@ -1,3 +1,4 @@
+// Mounted into the mongo:7 container at /docker-entrypoint-initdb.d (see docker-compose.yml).
 // Runs automatically in mongosh only when the mongo_data volume is initialized empty.
 // Converts 24-hex _id strings to ObjectId and ISO date strings to Date to match Atlas.
 const fs = require('fs');

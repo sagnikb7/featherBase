@@ -1,7 +1,7 @@
 /* eslint-disable no-console */
 /**
- * Thorough Playwright E2E verification suite for FeatherBase.
- * Runs against a live server (default http://localhost:8888):
+ * Standalone Playwright E2E verification suite for FeatherBase (invoked manually or by AI agents).
+ * Registered as a standalone entry in .fallowrc.json; runs against a live server (default http://localhost:8888):
  *   node web/e2e/verify.mjs
  */
 import assert from 'node:assert/strict'

@@ -2,13 +2,16 @@
   "$schema": "./node_modules/fallow/schema.json",
   "workspaces": { "patterns": ["web"] },
   "entry": [
+    "docker/mongo-init/*.js",
     "netlify/functions/*.mjs",
     "src/scripts/*.js",
     "src/tests/*.test.js",
+    "web/e2e/*.mjs",
     "web/src/pages/**/*.vue",
     "web/pwa/sw.js",
     "web/tests/*.test.ts"
   ],
+  "ignoreBinaries": ["cwebp"],
   "ignorePatterns": [
     "web/auto-imports.d.ts",
     "web/components.d.ts",

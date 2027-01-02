@@ -15,6 +15,7 @@ class BaseRepository {
     return data;
   }
 
+  // fallow-ignore-next-line unused-class-member -- standard BaseRepository primitive kept for DB scripts and endpoints
   async count(query) {
     return this.model.countDocuments(query);
   }
@@ -28,6 +29,7 @@ class BaseRepository {
     return data;
   }
 
+  // fallow-ignore-next-line unused-class-member -- standard BaseRepository primitive kept for DB scripts and endpoints
   async aggregate(pipeline) {
     return this.model.aggregate(pipeline);
   }

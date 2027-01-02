@@ -124,6 +124,8 @@ function main() {
       continue;
     }
 
+    // System `cwebp` CLI (`brew install webp`), invoked by the
+    // collect-bird-images / bird-data-pipeline agent workflow (`pnpm thumbs:generate`).
     execFileSync('cwebp', [
       '-quiet',
       '-q',

@@ -143,12 +143,6 @@
   margin-bottom: var(--space-5);
 }
 
-.bird-nav-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
 .bird-nav-btn {
   display: inline-flex;
   align-items: center;
@@ -433,7 +427,7 @@
   letter-spacing: 0.04em;
 }
 
-/* ── IUCN colors ── */
+/* ── IUCN colors (applied dynamically via `iucn-chip--${iucnKey}` in [id].vue) ── */
 .iucn-chip--lc {
   --iucn-dot: #4a7c3f;
 }

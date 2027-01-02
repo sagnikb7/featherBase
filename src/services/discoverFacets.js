@@ -8,7 +8,7 @@ import {
   getOrderGlossary,
 } from '#services/taxonomyGlossary.js';
 
-export const PALETTES = [
+const PALETTES = [
   {
     slug: 'sapphire',
     title: 'Sapphire, Cobalt & Violet',
@@ -53,7 +53,7 @@ export const PALETTES = [
   },
 ];
 
-export const DIET_GUILDS = [
+const DIET_GUILDS = [
   {
     slug: 'invertebrates',
     label: 'Insects & Invertebrates',
@@ -113,7 +113,7 @@ export const DIET_GUILDS = [
   },
 ];
 
-export const MOVEMENTS = [
+const MOVEMENTS = [
   { slug: 'resident', label: 'Year-Round Residents', values: ['resident'] },
   {
     slug: 'regional',
@@ -129,7 +129,7 @@ export const MOVEMENTS = [
   },
 ];
 
-export const IUCN_BUCKETS = [
+const IUCN_BUCKETS = [
   { slug: 'cr', label: 'Critically Endangered (CR)', values: ['CR'], tone: 'danger' },
   { slug: 'en', label: 'Endangered (EN)', values: ['EN'], tone: 'danger' },
   { slug: 'vu', label: 'Vulnerable (VU)', values: ['VU'], tone: 'warn' },
@@ -138,7 +138,7 @@ export const IUCN_BUCKETS = [
   { slug: 'threatened', label: 'Globally Threatened (CR, EN & VU)', values: ['CR', 'EN', 'VU'], hiddenBar: true },
 ];
 
-export const SIZE_BUCKETS = [
+const SIZE_BUCKETS = [
   { slug: 'tiny', label: 'Tiny', values: ['tiny'] },
   { slug: 'small', label: 'Small', values: ['small'] },
   { slug: 'medium', label: 'Medium', values: ['medium'] },
@@ -146,7 +146,7 @@ export const SIZE_BUCKETS = [
   { slug: 'very-large', label: 'Very Large', values: ['very large'] },
 ];
 
-export const HOTSPOTS = [
+const HOTSPOTS = [
   { slug: 'keoladeo', label: 'Keoladeo (Bharatpur), Rajasthan', re: /keoladeo|bharatpur/i },
   { slug: 'kaziranga', label: 'Kaziranga National Park, Assam', re: /kaziranga/i },
   { slug: 'chilika', label: 'Chilika Lake, Odisha', re: /chilika/i },
@@ -161,7 +161,7 @@ export const HOTSPOTS = [
   { slug: 'sundarbans', label: 'Sundarbans Mangroves, West Bengal', re: /sundarbans/i },
 ];
 
-export const RARITY_BUCKETS = [
+const RARITY_BUCKETS = [
   { slug: '1', level: 1, label: 'Common · Everyday & Backyard' },
   { slug: '2', level: 2, label: 'Uncommon · Regular in Habitat' },
   { slug: '3', level: 3, label: 'Rare · Regional Specialists' },
@@ -169,7 +169,7 @@ export const RARITY_BUCKETS = [
   { slug: '5', level: 5, label: 'Legendary · Vagrants & Icons' },
 ];
 
-export const HABITAT_REALMS = [
+const HABITAT_REALMS = [
   {
     slug: 'wetlands',
     label: 'Freshwater Wetlands & Rivers',

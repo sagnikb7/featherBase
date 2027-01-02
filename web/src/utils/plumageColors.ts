@@ -42,14 +42,14 @@ export const PLUMAGE_COLOR_HEX: Record<string, string> = {
 
 export const PLUMAGE_FALLBACK_HEX = '#9aa1a8'
 
-export interface PlumageSwatch {
+interface PlumageSwatch {
   name: string
   label: string
   hex: string
   isKnown: boolean
 }
 
-export function formatPlumageLabel(raw: string): string {
+function formatPlumageLabel(raw: string): string {
   const cleaned = raw.trim().toLowerCase()
   if (!cleaned)
     return ''

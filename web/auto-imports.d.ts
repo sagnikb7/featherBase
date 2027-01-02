@@ -376,9 +376,7 @@ declare module 'vue' {
     readonly BOTD_REFRESH_INTERVAL_MS: UnwrapRef<typeof import('./src/composables/botd')['BOTD_REFRESH_INTERVAL_MS']>
     readonly DISCOVER_REFRESH_INTERVAL_MS: UnwrapRef<typeof import('./src/composables/discover')['DISCOVER_REFRESH_INTERVAL_MS']>
     readonly EffectScope: UnwrapRef<typeof import('vue')['EffectScope']>
-    readonly HD_VOICE_ID: UnwrapRef<typeof import('./src/composables/hdVoice')['HD_VOICE_ID']>
     readonly HD_VOICE_LABEL: UnwrapRef<typeof import('./src/composables/hdVoice')['HD_VOICE_LABEL']>
-    readonly HD_VOICE_PROMPT_THRESHOLD: UnwrapRef<typeof import('./src/composables/hdVoice')['HD_VOICE_PROMPT_THRESHOLD']>
     readonly HD_VOICE_RUNTIME_CACHE: UnwrapRef<typeof import('./src/composables/hdVoice')['HD_VOICE_RUNTIME_CACHE']>
     readonly HOME_FILTER_KEYS: UnwrapRef<typeof import('./src/composables/v3Bird')['HOME_FILTER_KEYS']>
     readonly RARITY_TINT_PERCENT: UnwrapRef<typeof import('./src/composables/rarity')['RARITY_TINT_PERCENT']>
@@ -416,7 +414,6 @@ declare module 'vue' {
     readonly debouncedWatch: UnwrapRef<typeof import('@vueuse/core')['debouncedWatch']>
     readonly defineAsyncComponent: UnwrapRef<typeof import('vue')['defineAsyncComponent']>
     readonly defineComponent: UnwrapRef<typeof import('vue')['defineComponent']>
-    readonly dismissToast: UnwrapRef<typeof import('./src/composables/toast')['dismissToast']>
     readonly eagerComputed: UnwrapRef<typeof import('@vueuse/core')['eagerComputed']>
     readonly effectScope: UnwrapRef<typeof import('vue')['effectScope']>
     readonly extendRef: UnwrapRef<typeof import('@vueuse/core')['extendRef']>

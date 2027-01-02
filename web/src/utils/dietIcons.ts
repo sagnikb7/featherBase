@@ -12,7 +12,7 @@
 export const DIET_ICON_SNAPSHOT_COUNT = 650
 export const DIET_ICON_UNIQUE_COUNT = 387
 
-export interface DietIconGroup {
+interface DietIconGroup {
   id: string
   label: string
   icon: string
@@ -557,7 +557,7 @@ for (const group of DIET_ICON_GROUPS) {
     TERM_TO_GROUP.set(term, group)
 }
 
-export interface ResolvedDietItem {
+interface ResolvedDietItem {
   label: string
   normalized: string
   groupId: string

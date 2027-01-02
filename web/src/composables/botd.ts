@@ -3,7 +3,7 @@ import type { Bird } from '~/types/common'
 const STORAGE_KEY = 'featherbase-daily-bird'
 export const BOTD_REFRESH_INTERVAL_MS = 30 * 60 * 1000
 
-export interface BotdCacheEntry {
+interface BotdCacheEntry {
   serial: number
   date: string
   data?: Bird

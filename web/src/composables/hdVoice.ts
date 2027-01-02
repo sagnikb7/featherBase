@@ -8,11 +8,11 @@ const STORAGE_KEYS = {
   dismissed: 'fb:hd-voice:dismissed',
 } as const
 
-export const HD_VOICE_ID = 'af_heart'
+const HD_VOICE_ID = 'af_heart'
 export const HD_VOICE_LABEL = 'HD Voice'
-export const HD_VOICE_PROMPT_THRESHOLD = 2
+const HD_VOICE_PROMPT_THRESHOLD = 2
 
-export interface PromptEligibilityInput {
+interface PromptEligibilityInput {
   listenCount: number
   downloaded: boolean
   downloading: boolean
@@ -110,7 +110,7 @@ function isSupported(): boolean {
   return isHdVoiceFeatureEnabled() && typeof window !== 'undefined' && typeof Worker !== 'undefined' && typeof caches !== 'undefined'
 }
 
-export type HdVoiceStatus = 'idle' | 'downloading' | 'ready' | 'error'
+type HdVoiceStatus = 'idle' | 'downloading' | 'ready' | 'error'
 
 const listenCount = ref(readInt(STORAGE_KEYS.listenCount))
 const downloaded = ref(readBool(STORAGE_KEYS.downloaded))

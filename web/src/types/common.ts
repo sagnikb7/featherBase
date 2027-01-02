@@ -5,12 +5,14 @@ interface BirdNeighbors {
   next: number | null
 }
 
+// fallow-ignore-next-line unused-type -- shared API contract shape nested on Bird
 export interface BirdTaxonomyCounts {
   order: number | null
   family: number | null
   group: number | null
 }
 
+// fallow-ignore-next-line unused-type -- shared API contract shape nested on BirdTaxonomyMeta
 export interface TaxonGlossaryEntry {
   name: string
   commonName: string
@@ -19,6 +21,7 @@ export interface TaxonGlossaryEntry {
   wikipediaUrl?: string | null
 }
 
+// fallow-ignore-next-line unused-type -- shared API contract shape nested on Bird
 export interface BirdTaxonomyMeta {
   order: TaxonGlossaryEntry | null
   family: TaxonGlossaryEntry | null
@@ -144,6 +147,7 @@ export interface DiscoverPaletteModule {
   previewBirds: BirdListEntry[]
 }
 
+// fallow-ignore-next-line unused-type -- shared API contract shape nested on DiscoverInsightModule
 export interface DiscoverInsightBar {
   id: string
   label: string
@@ -153,10 +157,12 @@ export interface DiscoverInsightBar {
   query: Record<string, string>
 }
 
+// fallow-ignore-next-line unused-type -- shared API contract shape nested on DiscoverInsightModule
 export interface DiscoverExtremeBird extends BirdListEntry {
   metric: string
 }
 
+// fallow-ignore-next-line unused-type -- shared API contract shape nested on DailyDiscoverPayload
 export interface DiscoverInsightModule {
   themeId: string
   eyebrow: string
@@ -168,6 +174,7 @@ export interface DiscoverInsightModule {
   bars: DiscoverInsightBar[]
 }
 
+// fallow-ignore-next-line unused-type -- shared API contract shape nested on DailyDiscoverPayload
 export interface DiscoverFamilyModule {
   family: string
   commonName: string
@@ -177,6 +184,7 @@ export interface DiscoverFamilyModule {
   previewBirds: BirdListEntry[]
 }
 
+// fallow-ignore-next-line unused-type -- shared API contract shape nested on DailyDiscoverPayload
 export interface DiscoverSingularEntry {
   bird: BirdListEntry
   family: string

@@ -48,7 +48,7 @@ interface V3ReferenceInfo {
   verifiedDate: string | null
 }
 
-export interface HomeRouteFilters {
+interface HomeRouteFilters {
   view: string
   group: string
   order: string
@@ -64,7 +64,7 @@ export interface HomeRouteFilters {
   q: string
 }
 
-export interface V3TaxonomyRow {
+interface V3TaxonomyRow {
   label: string
   value: string
   commonName?: string | null

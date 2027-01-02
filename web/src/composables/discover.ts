@@ -3,7 +3,7 @@ import type { DailyDiscoverPayload } from '~/types/common'
 const STORAGE_KEY = 'featherbase-daily-discover'
 export const DISCOVER_REFRESH_INTERVAL_MS = 30 * 60 * 1000
 
-export interface DiscoverCacheEntry {
+interface DiscoverCacheEntry {
   date: string
   data: DailyDiscoverPayload
   fetchedAt?: number
