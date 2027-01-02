@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.1
+
+- Fixed Netlify Functions CommonJS bundling (`[empty-import-meta]`) in `taxonomyGlossary.js` by importing `data/taxonomy_glossary.json` statically via ES module import attributes (`with { type: 'json' }`) with `node_bundler = "esbuild"`, resolving `500` responses on `GET /v1.0/birds/discover` and `GET /v1.0/birds/:id` in serverless deployments, and added an `esbuild` CommonJS bundle regression test.
+- Resolved all full-repository Fallow `dead-code` findings (`36 → 0`), registered standalone Docker seed and Playwright E2E entry points in `.fallowrc.json`, annotated shared public contract types and `BaseRepository` primitives, and enabled frontend ESLint/Prettier checks in `.husky/pre-commit`.
+
 ## 0.9.0
 
 - Launched the daily-rotating **Discover** home page (`/` + `GET /v1.0/birds/discover`, deterministic at `00:00 UTC` with `localStorage` & Service Worker caching): pairs **Bird of the Day** with a 4-card **Primary Plumage Spotlight** (`colors[0]`), an interactive **Field Insight** breakdown (8 themes across diet, migration, IUCN Red List, body size extremes, sanctuaries, encounter rate, habitats, and largest families), **Explore Family** with sanitized natural-history prose and a **Taxonomy 101** (`Aves → Order → Family → Genus → Species`) tooltip, **Sole Representatives in India**, and a full **Browse by Bird Group** (`65` groups) directory. Clicking **`All 650`** (`/?view=all`) opens the complete `#0001..` serial Field Index.
