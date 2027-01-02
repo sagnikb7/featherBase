@@ -35,6 +35,7 @@ const basicMiddleware = (app) => {
           ],
           connectSrc: [
             "'self'",
+            CONSTANTS.cdn.HOST_URL,
             'https://huggingface.co',
             'https://*.huggingface.co',
             'https://*.hf.co',

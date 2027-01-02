@@ -18,8 +18,9 @@ import {
   resolveV3MovementFacts,
   resolveV3Reference,
 } from '../src/composables/v3Bird'
+import { serveCatalog } from './serveCatalog'
 
-const fetchMock = vi.fn<typeof fetch>()
+const lesserWhistlingDuck = { serialNumber: 2, name: 'Lesser Whistling Duck', scientificName: 'Dendrocygna javanica' }
 
 function makeBird(overrides: Partial<Bird> = {}): Bird {
   const ornithology: BirdOrnithologyVerification = {
@@ -75,7 +76,6 @@ function makeBird(overrides: Partial<Bird> = {}): Bird {
 }
 
 afterEach(() => {
-  fetchMock.mockReset()
   vi.unstubAllGlobals()
 })
 
@@ -166,20 +166,9 @@ describe('similar species normalization and lookup', () => {
   })
 
   it('resolves cataloged confusion species across hyphen and grey/gray differences', async () => {
-    vi.stubGlobal('fetch', fetchMock)
-    fetchMock.mockResolvedValueOnce(Response.json({
-      success: true,
-      data: [
-        { id: 2, serialNumber: 2, name: 'Lesser Whistling Duck', scientificName: 'Dendrocygna javanica' },
-      ],
-    }))
+    serveCatalog([lesserWhistlingDuck])
 
     expect(await resolveSimilarSpeciesSerial('Lesser Whistling-Duck')).toBe(2)
-
-    fetchMock.mockResolvedValueOnce(Response.json({
-      success: true,
-      data: [],
-    }))
     expect(await resolveSimilarSpeciesSerial('Barn Swallow')).toBeNull()
   })
 })
@@ -290,11 +279,7 @@ describe('habitat, provenance, and home route query helpers', () => {
 
 describe('buildV3MonographModel and navigateToSimilarSpecies', () => {
   it('builds complete monograph sections and jumps directly to a cataloged confusion species', async () => {
-    vi.stubGlobal('fetch', fetchMock)
-    fetchMock.mockResolvedValueOnce(Response.json({
-      success: true,
-      data: [{ id: 2, serialNumber: 2, name: 'Lesser Whistling Duck', scientificName: 'Dendrocygna javanica' }],
-    }))
+    serveCatalog([lesserWhistlingDuck])
 
     const model = buildV3MonographModel(makeBird({
       taxonomyMeta: {
@@ -331,8 +316,7 @@ describe('buildV3MonographModel and navigateToSimilarSpecies', () => {
   })
 
   it('adapts headings for sparse records and falls back to homepage search for uncataloged species', async () => {
-    vi.stubGlobal('fetch', fetchMock)
-    fetchMock.mockResolvedValueOnce(Response.json({ success: true, data: [] }))
+    serveCatalog([lesserWhistlingDuck])
 
     const sparseModel = buildV3MonographModel(makeBird({
       callDescription: null,

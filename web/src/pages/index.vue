@@ -5,9 +5,10 @@ import BirdListRow from '~/components/BirdListRow.vue'
 import DiscoverHome from '~/components/DiscoverHome.vue'
 import DiscoverPaletteShelf from '~/components/DiscoverPaletteShelf.vue'
 import SerialBadge from '~/components/SerialBadge.vue'
-import { baseUrl, fetchDailyBird } from '~/composables'
+import { fetchDailyBird } from '~/composables'
 import { birdImageUrl } from '~/composables/birdImageUrl'
 import { getCachedDailyBird } from '~/composables/botd'
+import { loadCatalog, queryBirds } from '~/composables/catalog'
 import { fetchDailyDiscover, getCachedDailyDiscover } from '~/composables/discover'
 import {
   HOME_FILTER_KEYS,
@@ -113,9 +114,8 @@ const dailyPhoto = computed(() => birdOfTheDay.value?.meta?.images?.map(birdImag
 const dailyDiscover = ref<DailyDiscoverPayload | null>(null)
 const discoverLoading = ref(true)
 
-let searchTimer: ReturnType<typeof setTimeout> | undefined
 let blurTimer: ReturnType<typeof setTimeout> | undefined
-let searchRequest: AbortController | undefined
+let latestSearch = 0
 
 function isNumericQuery(q: string) {
   return /^\d+$/.test(q)
@@ -142,15 +142,9 @@ const orderedChips = computed(() => {
 
 async function fetchGroups() {
   try {
-    const response = await fetch(`${baseUrl}/v1.0/birds/groups`)
-    const result = await response.json()
-    if (result.success) {
-      groups.value = result.data
-      if (typeof result.totalSpecies === 'number')
-        catalogTotal.value = result.totalSpecies
-      else
-        catalogTotal.value = result.data.reduce((sum: number, g: GroupEntry) => sum + (g.count || 0), 0)
-    }
+    const catalog = await loadCatalog()
+    groups.value = catalog.groups
+    catalogTotal.value = catalog.items.length
   }
   catch {
     // groups are non-critical
@@ -260,25 +254,13 @@ async function fetchBirds(page = 1) {
     else loadingMore.value = true
     error.value = null
 
-    const params = new URLSearchParams({ page: String(page), size: String(PAGE_SIZE) })
-    for (const key of HOME_FILTER_KEYS) {
-      if (activeFilters[key])
-        params.set(key, activeFilters[key])
-    }
-
-    const response = await fetch(`${baseUrl}/v1.0/birds?${params}`)
-    const result = await response.json()
-
-    if (result.success) {
-      birds.value = isFirstPage ? result.data : [...birds.value, ...result.data]
-      activeLens.value = result.lens || null
-      hasNext.value = result.pagination.hasNext
-      currentPage.value = result.pagination.page
-      totalCount.value = result.pagination.total
-    }
-    else {
-      throw new Error('Failed to fetch birds data')
-    }
+    const filters = Object.fromEntries(HOME_FILTER_KEYS.map(key => [key, activeFilters[key]]))
+    const result = await queryBirds({ ...filters, page, size: PAGE_SIZE })
+    birds.value = isFirstPage ? result.data : [...birds.value, ...result.data]
+    activeLens.value = result.lens || null
+    hasNext.value = result.pagination.hasNext
+    currentPage.value = result.pagination.page
+    totalCount.value = result.pagination.total
   }
   catch (err: any) {
     error.value = err.message
@@ -290,56 +272,37 @@ async function fetchBirds(page = 1) {
 }
 
 function stopSearch() {
-  clearTimeout(searchTimer)
-  searchRequest?.abort()
-  searchRequest = undefined
+  latestSearch++
   searching.value = false
 }
 
-async function searchBirds(query: string, request: AbortController) {
-  try {
-    const params = new URLSearchParams({ search: query, size: '8' })
-    const response = await fetch(`${baseUrl}/v1.0/birds?${params}`, { signal: request.signal })
-    const result = await response.json()
-    if (!response.ok || !result.success)
-      throw new Error('Search failed')
-
-    if (!request.signal.aborted)
-      searchResults.value = result.data
-  }
-  catch {
-    if (!request.signal.aborted)
-      searchFailed.value = true
-  }
-  finally {
-    if (searchRequest === request) {
-      searchRequest = undefined
-      searching.value = false
-    }
-  }
-}
-
-function triggerSearch(immediate = false) {
+async function triggerSearch() {
   clearTimeout(blurTimer)
   stopSearch()
-  searchResults.value = []
   searchFailed.value = false
   showDropdown.value = isSearchActive.value
-  if (!isSearchActive.value)
+  if (!isSearchActive.value) {
+    searchResults.value = []
     return
+  }
 
-  const request = new AbortController()
-  const query = normalizedSearch.value
-  searchRequest = request
+  const thisSearch = latestSearch
   searching.value = true
-  if (immediate)
-    void searchBirds(query, request)
-  else
-    searchTimer = setTimeout(() => searchBirds(query, request), 300)
-}
-
-function onSearchInput() {
-  triggerSearch(false)
+  try {
+    const { data } = await queryBirds({ search: normalizedSearch.value, size: 8 })
+    if (thisSearch === latestSearch)
+      searchResults.value = data
+  }
+  catch {
+    if (thisSearch === latestSearch) {
+      searchResults.value = []
+      searchFailed.value = true
+    }
+  }
+  finally {
+    if (thisSearch === latestSearch)
+      searching.value = false
+  }
 }
 
 function clearSearch() {
@@ -350,7 +313,7 @@ function clearSearch() {
     delete nextQuery.search
     void router.replace({ path: '/', query: nextQuery })
   }
-  onSearchInput()
+  void triggerSearch()
 }
 
 function openDropdown() {
@@ -426,7 +389,7 @@ function applyRouteFilters(query: Record<string, unknown>, initialLoad = false) 
 
   if (parsed.q !== searchQuery.value && (parsed.q || initialLoad)) {
     searchQuery.value = parsed.q
-    triggerSearch(true)
+    void triggerSearch()
   }
 
   if (isDiscoverMode.value) {
@@ -508,7 +471,7 @@ onUnmounted(() => {
               aria-describedby="bird-search-hint"
               autocomplete="off"
               maxlength="100"
-              @input="onSearchInput"
+              @input="triggerSearch"
               @focus="openDropdown"
             >
             <button
@@ -522,13 +485,13 @@ onUnmounted(() => {
             </button>
 
             <div v-if="showDropdown" class="search-dropdown">
-              <div v-if="searching" class="search-dropdown-status" role="status">
+              <div v-if="searching && !searchResults.length" class="search-dropdown-status" role="status">
                 <span class="search-spinner" aria-hidden="true" />
                 Searching birds…
               </div>
               <div v-else-if="searchFailed" class="search-dropdown-status" role="status">
                 Search is unavailable. Try again in a moment.
-                <button class="search-retry" type="button" @mousedown.prevent @click="onSearchInput">
+                <button class="search-retry" type="button" @mousedown.prevent @click="triggerSearch">
                   Retry
                 </button>
               </div>

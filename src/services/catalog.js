@@ -110,6 +110,10 @@ export const toCompactBird = (b) => ({
   thumbnail: b.thumbnail ?? null,
 });
 
+/**
+ * @param {ReturnType<typeof buildCatalogIndex>} index
+ * @param {Record<string, any>} [query] page, size, search, and any filters
+ */
 export const searchCatalog = (index, {
   page = 1,
   size = 10,

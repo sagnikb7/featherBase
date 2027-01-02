@@ -1,7 +1,7 @@
-import { baseUrl } from './apiBase'
 import { birdLocationLinks } from './birdDetail'
+import { queryBirds } from './catalog'
 import { groupColor } from './groupColor'
-import type { Bird, BirdListEntry, BirdOrnithologyVerification } from '~/types/common'
+import type { Bird, BirdOrnithologyVerification } from '~/types/common'
 
 export const V3_PIPELINE_SIGNATURE = 'fb-pipeline-v3.0'
 
@@ -173,22 +173,14 @@ export function buildSimilarSpeciesItems(similarSpecies?: string[] | null): Simi
   return items
 }
 
-export async function resolveSimilarSpeciesSerial(query: string, signal?: AbortSignal): Promise<number | null> {
+export async function resolveSimilarSpeciesSerial(query: string): Promise<number | null> {
   const trimmed = normalizeSimilarSpeciesQuery(query)
   if (trimmed.length < 3)
     return null
 
-  const response = await fetch(`${baseUrl}/v1.0/birds?search=${encodeURIComponent(trimmed)}&size=8`, { signal })
-  if (!response.ok)
-    return null
-
-  const payload: { success?: boolean, data?: BirdListEntry[] } = await response.json()
-  if (!payload.success || !Array.isArray(payload.data))
-    return null
-
+  const { data } = await queryBirds({ search: trimmed, size: 8 })
   const target = canonicalBirdName(trimmed)
-  const exact = payload.data.find(entry => canonicalBirdName(entry.name) === target)
-  return exact?.serialNumber ?? null
+  return data.find(entry => canonicalBirdName(entry.name) === target)?.serialNumber ?? null
 }
 
 export function resolveV3Locations(bestSeenAt?: Bird['bestSeenAt']): LocationDisplayItem[] {
@@ -373,7 +365,7 @@ export async function navigateToSimilarSpecies(
   signal?: AbortSignal,
 ): Promise<void> {
   try {
-    const serial = await resolveSimilarSpeciesSerial(item.query, signal)
+    const serial = await resolveSimilarSpeciesSerial(item.query)
     if (signal?.aborted)
       return
     if (serial && serial !== currentSerial)

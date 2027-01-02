@@ -5,7 +5,7 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite",
-    "lint": "eslint src tests pwa public/boot.js vite.config.ts vitest.config.ts uno.config.ts",
+    "lint": "eslint src tests pwa dev public/boot.js vite.config.ts vitest.config.ts uno.config.ts",
     "typecheck": "vue-tsc --noEmit",
     "preview": "vite preview",
     "test": "vitest run",

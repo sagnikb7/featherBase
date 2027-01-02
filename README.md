@@ -68,7 +68,7 @@ FeatherBase runs **100% offline** in Docker Compose with `mongo:7`, self-hosted 
 ### Prerequisites
 - Docker Desktop or OrbStack (Compose v2)
 - Local database snapshot in `data/local-dump/latest/` (`pnpm db:sync-local` or `pnpm db:dump` mirrors Atlas locally)
-- Optimized JPEGs in sibling repo `../birdImages/assets/images/optimised_birds` (override via `BIRD_IMAGES_DIR`)
+- The images repository cloned next to this one as `../birdImages` (`git clone https://github.com/sagnikb7/featherbase-images.git ../birdImages`). It holds the photos and the bird data; use `BIRD_IMAGES_DIR` and `BIRD_DATA_DIR` if it lives elsewhere. `pnpm dev` reads the same folders, and uses the published files when there is no clone
 
 ### Lifecycle Commands
 

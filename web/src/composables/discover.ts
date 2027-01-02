@@ -1,4 +1,6 @@
-import { baseUrl } from './apiBase'
+import { toCompactBird } from '../../../src/services/catalog.js'
+import { buildDailyDiscover } from '../../../src/services/discoverFacets.js'
+import { loadCatalog } from './catalog'
 import type { DailyDiscoverPayload } from '~/types/common'
 
 const STORAGE_KEY = 'featherbase-daily-discover'
@@ -41,12 +43,9 @@ export function getCachedDailyDiscover(): { data: DailyDiscoverPayload, isFresh:
 }
 
 export async function fetchDailyDiscover(): Promise<DailyDiscoverPayload | null> {
-  const response = await fetch(`${baseUrl}/v1.0/birds/discover`)
-  if (!response.ok)
-    return null
-
-  const { success, day, data } = await response.json()
-  if (!success || day !== todayKey() || !data)
+  const day = todayKey()
+  const data: DailyDiscoverPayload | null = buildDailyDiscover(day, await loadCatalog(), toCompactBird)
+  if (!data)
     return null
 
   try {

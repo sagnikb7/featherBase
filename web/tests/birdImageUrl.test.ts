@@ -9,10 +9,10 @@ afterEach(() => {
 })
 
 describe('bird photo URL', () => {
-  it('uses the catalog CDN URL in online mode', () => {
+  it('uses the published photo in online mode', () => {
     vi.stubEnv('VITE_IMG_DELIVERY_MODE', 'online')
-    expect(birdImageUrl(photo)).toBe(photo.cdn)
-    expect(birdImageUrl({ ...photo, cdn: null })).toBe('')
+    expect(birdImageUrl(photo)).toBe('https://sagnikb7.github.io/featherbase-images/assets/images/optimised_birds/osprey.jpg')
+    expect(birdImageUrl({ ...photo, file: null })).toBe('')
   })
 
   it('uses a local image file in offline mode and handles a missing file', () => {

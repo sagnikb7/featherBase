@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import type { Plugin } from 'vite'
+import { resolveAssetUrls } from '../src/utils/assetUrls'
 
 const publicFiles = [
   'boot.css',
@@ -23,18 +24,26 @@ const ON_DEMAND_ASSET_RE = /^assets\/(?:kokoro|ort-wasm)/
 
 export function buildPwa(version: string): Plugin {
   let apiOrigin = ''
+  let dataFiles: string[] = []
   return {
     name: 'featherbase-pwa',
     apply: 'build',
     configResolved({ env }) {
       apiOrigin = env.VITE_API_BASE_URL ? new URL(env.VITE_API_BASE_URL).origin : ''
+      dataFiles = [`${resolveAssetUrls(env).data}catalog.json`]
     },
+    // Starts the download before the app's own code has loaded.
+    transformIndexHtml: () => dataFiles.map(href => ({
+      tag: 'link',
+      attrs: { rel: 'preload', as: 'fetch', crossorigin: true, href },
+      injectTo: 'head' as const,
+    })),
     generateBundle(_, bundle) {
       const source = readFileSync(new URL('./sw.js', import.meta.url), 'utf8')
       const assets = Object.keys(bundle)
         .filter(file => file.startsWith('assets/') && !ON_DEMAND_ASSET_RE.test(file))
         .sort()
-      const hash = createHash('sha256').update(source).update(assets.join('\n')).update(apiOrigin)
+      const hash = createHash('sha256').update(source).update(assets.join('\n')).update(apiOrigin).update(dataFiles.join('\n'))
       for (const file of ['index.html', ...publicFiles.map(name => `public/${name}`)])
         hash.update(readFileSync(new URL(`../${file}`, import.meta.url)))
 
@@ -49,6 +58,7 @@ export function buildPwa(version: string): Plugin {
         id: `${version}-${hash.digest('hex').slice(0, 12)}`,
         entry,
         ...(apiOrigin && { apiOrigin }),
+        dataFiles,
         files: [...assets, ...publicFiles],
       })
       this.emitFile({

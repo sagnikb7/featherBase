@@ -88,6 +88,7 @@ declare global {
   const isReadonly: typeof import('vue')['isReadonly']
   const isRef: typeof import('vue')['isRef']
   const isV3PipelineBird: typeof import('./src/composables/v3Bird')['isV3PipelineBird']
+  const loadCatalog: typeof import('./src/composables/catalog')['loadCatalog']
   const makeDestructurable: typeof import('@vueuse/core')['makeDestructurable']
   const markRaw: typeof import('vue')['markRaw']
   const navigateToSimilarSpecies: typeof import('./src/composables/v3Bird')['navigateToSimilarSpecies']
@@ -120,6 +121,7 @@ declare global {
   const prepareBirdCard: typeof import('./src/composables/shareCard')['prepareBirdCard']
   const provide: typeof import('vue')['provide']
   const provideLocal: typeof import('@vueuse/core')['provideLocal']
+  const queryBirds: typeof import('./src/composables/catalog')['queryBirds']
   const rankVoice: typeof import('./src/composables/speech')['rankVoice']
   const reactify: typeof import('@vueuse/core')['reactify']
   const reactifyObject: typeof import('@vueuse/core')['reactifyObject']
@@ -454,6 +456,7 @@ declare module 'vue' {
     readonly isReadonly: UnwrapRef<typeof import('vue')['isReadonly']>
     readonly isRef: UnwrapRef<typeof import('vue')['isRef']>
     readonly isV3PipelineBird: UnwrapRef<typeof import('./src/composables/v3Bird')['isV3PipelineBird']>
+    readonly loadCatalog: UnwrapRef<typeof import('./src/composables/catalog')['loadCatalog']>
     readonly makeDestructurable: UnwrapRef<typeof import('@vueuse/core')['makeDestructurable']>
     readonly markRaw: UnwrapRef<typeof import('vue')['markRaw']>
     readonly navigateToSimilarSpecies: UnwrapRef<typeof import('./src/composables/v3Bird')['navigateToSimilarSpecies']>
@@ -486,6 +489,7 @@ declare module 'vue' {
     readonly prepareBirdCard: UnwrapRef<typeof import('./src/composables/shareCard')['prepareBirdCard']>
     readonly provide: UnwrapRef<typeof import('vue')['provide']>
     readonly provideLocal: UnwrapRef<typeof import('@vueuse/core')['provideLocal']>
+    readonly queryBirds: UnwrapRef<typeof import('./src/composables/catalog')['queryBirds']>
     readonly rankVoice: UnwrapRef<typeof import('./src/composables/speech')['rankVoice']>
     readonly reactify: UnwrapRef<typeof import('@vueuse/core')['reactify']>
     readonly reactifyObject: UnwrapRef<typeof import('@vueuse/core')['reactifyObject']>

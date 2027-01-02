@@ -8,6 +8,7 @@ const TTL = 5 * 60 * 1000
 const API_ORIGIN = release.apiOrigin || globalThis.location.origin
 
 const shellFiles = release.files.map(file => `/${file}`)
+const dataFiles = release.dataFiles.map(file => new URL(file, globalThis.location.origin).href)
 
 let offline = false
 
@@ -20,7 +21,19 @@ async function announceConnection(nextOffline) {
     client.postMessage({ type: offline ? 'NETWORK_OFFLINE' : 'NETWORK_ONLINE' })
 }
 
+// The first visit loads the data before this worker is in charge, so save it here for offline use.
+// The app still works without it, so a failure must not block the release.
+async function saveDataFiles() {
+  const cache = await caches.open(API_CACHE)
+  await Promise.allSettled(dataFiles.map(async (url) => {
+    const response = await fetch(url)
+    if (response.ok)
+      await saveApiResponse(cache, url, response)
+  }))
+}
+
 globalThis.addEventListener('install', (event) => {
+  event.waitUntil(saveDataFiles())
   event.waitUntil((async () => {
     const cache = await caches.open(SHELL_CACHE)
     try {
@@ -196,7 +209,13 @@ async function shellAsset(request, url) {
 globalThis.addEventListener('fetch', (event) => {
   const { request } = event
   const url = new URL(request.url)
-  if (request.method !== 'GET' || ![globalThis.location.origin, API_ORIGIN].includes(url.origin))
+  if (request.method !== 'GET')
+    return
+  if (dataFiles.includes(url.href)) {
+    respondToCatalog(event, url.pathname)
+    return
+  }
+  if (![globalThis.location.origin, API_ORIGIN].includes(url.origin))
     return
   if (isCatalogRequest(url)) {
     respondToCatalog(event, url.pathname)

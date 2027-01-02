@@ -1,13 +1,11 @@
+import { resolveAssetUrls } from '../utils/assetUrls'
 import { baseUrl } from './apiBase'
 import type { BirdThumbnail, Image } from '~/types/common'
 
 const CATALOG_CDN_PREFIX = 'https://sagnikb7.github.io/featherbase-images/assets/images/optimised_birds/'
 
 export function birdImageUrl(image: Image): string {
-  if (import.meta.env.VITE_IMG_DELIVERY_MODE === 'offline')
-    return image.file ? `/images/birds/${image.file}` : ''
-
-  return image.cdn ?? ''
+  return image.file ? resolveAssetUrls(import.meta.env).photos + image.file : ''
 }
 
 export function birdThumbUrl(serialNumber: number): string {

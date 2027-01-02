@@ -3,7 +3,8 @@ import { runInNewContext } from 'node:vm'
 import { expect, it, vi } from 'vitest'
 
 const source = readFileSync(new URL('../pwa/sw.js', import.meta.url), 'utf8')
-const release = { id: 'test', files: [], entry: 'assets/app.js' }
+const catalogUrl = 'https://cdn.example/data/catalog.json'
+const release = { id: 'test', files: [], dataFiles: [catalogUrl], entry: 'assets/app.js' }
 const origin = 'https://featherbase.example'
 const cachedAt = 1_000_000
 
@@ -118,4 +119,16 @@ it('caches catalog data from a configured API origin and ignores other origins',
   expect(await (await request('/v1.0/birds/24')).json()).toEqual({ source: 'cache' })
   expect(fetch).not.toHaveBeenCalled()
   await expect(request('/v1.0/birds/24', 'https://other.example')).rejects.toThrow()
+})
+
+it('opens the published catalog from the saved copy and refreshes an old one in the background', async () => {
+  const saved = (age: number) => Response.json([{ serialNumber: 1 }], { headers: { 'X-Cached-At': String(cachedAt - age) } })
+  const fresh = setup(saved(0))
+  expect(await (await fresh.request(catalogUrl, '')).json()).toEqual([{ serialNumber: 1 }])
+  expect(fresh.fetch).not.toHaveBeenCalled()
+
+  const old = setup(saved(300_000))
+  old.fetch.mockResolvedValueOnce(Response.json([{ serialNumber: 1 }, { serialNumber: 2 }]))
+  expect(await (await old.request(catalogUrl, '')).json()).toHaveLength(1)
+  expect(await old.cache.put.mock.calls[0][1].json()).toHaveLength(2)
 })
