@@ -98,10 +98,16 @@ export interface Image {
   tags: string[]
 }
 
+export interface BirdThumbnail {
+  file: string | null
+  cdn: string | null
+}
+
 export interface BirdListEntry {
   id: number
   serialNumber: number
   name: string
   scientificName: string
   commonGroup?: string
+  thumbnail?: BirdThumbnail | null
 }

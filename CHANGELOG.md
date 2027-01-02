@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0
+
+- Replaced leading serial badges on species list rows and the live search dropdown with crisp **`48×36` (4:3)** lazy-loaded species thumbnails (`44×33` in dropdown, `object-position: center 25%`, `i-ph-bird` fallback for unphotographed species), moving the compact BOTD-style `<SerialBadge>` inline right after the bird name.
+- Attached compact `thumbnail: { file, cdn }` metadata directly from the cached in-memory catalog index (`metaModel` bulk-loaded in parallel on cache warm — **0 extra DB queries per search/page**). Updated `docs/API.md`, `web/src/types/common.ts`, and backend tests.
+- Added **0ms client-side Bird of the Day caching** in `localStorage` with automatic UTC midnight rollover and silent background refresh after 30 minutes (`stale-while-revalidate`).
+- Fixed mobile Bird Details specs layout (Option A): single **3-column horizontal row** (`Size | Weight | Wingspan`) on `≤640px` so nothing peeks or clips behind the bottom nav bar, plus breathing room above the identification callout.
+
 ## 0.7.1
 
 - Fixed mobile horizontal overflow on species detail pages by hiding inactive field/plumage tooltips (`visibility: hidden`), anchoring right-column tooltips inward, and guarding two-column metadata tracks with `minmax(0, 1fr)`.

@@ -1,11 +1,43 @@
 import type { Bird } from '~/types/common'
 
 const STORAGE_KEY = 'featherbase-daily-bird'
+export const BOTD_REFRESH_INTERVAL_MS = 30 * 60 * 1000
 
-interface BotdEntry { serial: number, date: string }
+export interface BotdCacheEntry {
+  serial: number
+  date: string
+  data?: Bird
+  fetchedAt?: number
+}
 
 function todayKey() {
   return new Date().toISOString().slice(0, 10)
+}
+
+function readCache(): BotdCacheEntry | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (!raw)
+      return null
+    const entry: BotdCacheEntry = JSON.parse(raw)
+    if (entry.date !== todayKey() || typeof entry.serial !== 'number')
+      return null
+    return entry
+  }
+  catch {
+    return null
+  }
+}
+
+export function getCachedDailyBird(): { bird: Bird, isFresh: boolean } | null {
+  const entry = readCache()
+  if (!entry?.data?.serialNumber)
+    return null
+  const age = typeof entry.fetchedAt === 'number' ? Date.now() - entry.fetchedAt : Number.POSITIVE_INFINITY
+  return {
+    bird: entry.data,
+    isFresh: age >= 0 && age < BOTD_REFRESH_INTERVAL_MS,
+  }
 }
 
 export async function fetchDailyBird(): Promise<Bird | null> {
@@ -19,7 +51,13 @@ export async function fetchDailyBird(): Promise<Bird | null> {
     return null
 
   try {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ serial: data.serialNumber, date: day }))
+    const entry: BotdCacheEntry = {
+      serial: data.serialNumber,
+      date: day,
+      data,
+      fetchedAt: Date.now(),
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(entry))
   }
   catch {}
 
@@ -27,14 +65,6 @@ export async function fetchDailyBird(): Promise<Bird | null> {
 }
 
 export function isBotd(serialNumber: number): boolean {
-  try {
-    const raw = sessionStorage.getItem(STORAGE_KEY)
-    if (!raw)
-      return false
-    const entry: BotdEntry = JSON.parse(raw)
-    return entry.date === todayKey() && entry.serial === serialNumber
-  }
-  catch {
-    return false
-  }
+  const entry = readCache()
+  return entry !== null && entry.serial === serialNumber
 }

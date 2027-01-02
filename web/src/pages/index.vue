@@ -4,6 +4,7 @@ import BirdImage from '~/components/BirdImage.vue'
 import BirdListRow from '~/components/BirdListRow.vue'
 import InstallBanner from '~/components/InstallBanner.vue'
 import { baseUrl, fetchDailyBird } from '~/composables'
+import { getCachedDailyBird } from '~/composables/botd'
 import SerialBadge from '~/components/SerialBadge.vue'
 import { birdImageUrl } from '~/composables/birdImageUrl'
 import { formatFieldIndexHeading, parseHomeRouteFilters } from '~/composables/v3Bird'
@@ -137,11 +138,29 @@ function selectGroup(group: string) {
 }
 
 async function fetchBirdOfTheDay() {
+  const cached = getCachedDailyBird()
+  if (cached) {
+    birdOfTheDay.value = cached.bird
+    botdLoading.value = false
+    if (cached.isFresh)
+      return
+  }
+
   try {
-    birdOfTheDay.value = await fetchDailyBird()
+    const fresh = await fetchDailyBird()
+    if (!fresh) {
+      if (!cached)
+        birdOfTheDay.value = null
+      return
+    }
+    if (!cached
+      || fresh.serialNumber !== cached.bird.serialNumber
+      || fresh.updated_at !== cached.bird.updated_at) {
+      birdOfTheDay.value = fresh
+    }
   }
   catch {
-    // non-critical
+    // Keep cached daily bird when offline or refresh fails.
   }
   finally {
     botdLoading.value = false

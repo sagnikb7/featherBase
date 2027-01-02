@@ -5,6 +5,7 @@
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import birdModel from '#models/birdBasicModel.js';
+import metaModel from '#models/metaModel.js';
 import { clearBirdCache, getAllBirds, getGroups, getTaxonomyCounts } from '#services/birdService.js';
 
 const FIXTURE_BIRDS = [
@@ -103,6 +104,7 @@ let getMock;
 beforeEach((t) => {
   clearBirdCache();
   getMock = t.mock.method(birdModel, 'get', async () => FIXTURE_BIRDS);
+  t.mock.method(metaModel, 'get', async () => []);
 });
 
 describe('getAllBirds — in-memory catalog caching', () => {

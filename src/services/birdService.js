@@ -13,6 +13,14 @@ const prefixMatch = (list, query) =>
 
 const clearBirdCache = () => cache.flushAll();
 
+const toThumbnail = (image) => {
+  if (!image?.file && !image?.cdn) return null;
+  const { IMAGES_BASE } = CONSTANTS.cdn;
+  const file = image.file || null;
+  const cdn = image.cdn || (file ? `${IMAGES_BASE}/${file}` : null);
+  return { file, cdn };
+};
+
 const getBirdById = async (id) => {
   const [[data], [metaData]] = await Promise.all([
     birdModel.get({ serialNumber: id }, null, null, { limit: 1 }),
@@ -120,11 +128,23 @@ const getCatalogIndex = async () => {
   const cached = cache.get('catalogIndex');
   if (cached) return cached;
 
-  const rows = await birdModel.get({}, { serialNumber: 1 }, CATALOG_PROJECTION);
+  const [rows, metaRows] = await Promise.all([
+    birdModel.get({}, { serialNumber: 1 }, CATALOG_PROJECTION),
+    metaModel.get({}, null, { _id: 0, serialNumber: 1, images: 1 }),
+  ]);
+
+  const thumbBySerial = new Map();
+  for (const meta of metaRows || []) {
+    if (meta?.serialNumber == null) continue;
+    const thumb = toThumbnail(meta.images?.[0]);
+    if (thumb) thumbBySerial.set(meta.serialNumber, thumb);
+  }
+
   const items = [...rows]
     .sort((a, b) => (a.serialNumber ?? 0) - (b.serialNumber ?? 0))
     .map((row) => ({
       ...row,
+      thumbnail: thumbBySerial.get(row.serialNumber) ?? null,
       orderLower: (row.order || '').toLowerCase(),
       familyLower: (row.family || '').toLowerCase(),
       groupLower: (row.commonGroup || '').toLowerCase(),
@@ -197,6 +217,7 @@ const toCompactBird = (b) => ({
   name: b.name,
   scientificName: b.scientificName,
   commonGroup: b.commonGroup,
+  thumbnail: b.thumbnail ?? null,
 });
 
 const getAllBirds = async ({ page = 1, size = 10, search, family, group, order } = {}) => {

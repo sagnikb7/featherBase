@@ -22,7 +22,9 @@ function useCatalog(t, entries = birds) {
   const distinct = t.mock.method(birdModel, 'distinct', async () => [...serials].reverse());
   const get = t.mock.method(birdModel, 'get', async ({ serialNumber } = {}) =>
     (serialNumber == null ? entries : entries.filter((bird) => bird.serialNumber === serialNumber)));
-  t.mock.method(metaModel, 'get', async () => [{ images: [{ file: 'fixture.jpg', tags: ['adult'] }] }]);
+  t.mock.method(metaModel, 'get', async () => [
+    { serialNumber: 24, images: [{ file: 'fixture.jpg', tags: ['adult'] }] },
+  ]);
   return { distinct, get };
 }
 
@@ -80,11 +82,16 @@ describe('birds HTTP routes', () => {
 
     assert.equal(result.status, 200);
     assert.equal(result.headers['cache-control'], 'public, max-age=300, stale-while-revalidate=3600');
-    assert.deepEqual(result.body, {
-      success: true,
-      data: [{ id: 24, serialNumber: 24, name: 'Osprey' }],
-      pagination: { page: 1, size: 1, total: 1, totalPages: 1, hasNext: false, hasPrevious: false },
+    assert.deepEqual(result.body.pagination, {
+      page: 1, size: 1, total: 1, totalPages: 1, hasNext: false, hasPrevious: false,
     });
+    assert.equal(result.body.success, true);
+    assert.equal(result.body.data.length, 1);
+    assert.equal(result.body.data[0].id, 24);
+    assert.equal(result.body.data[0].serialNumber, 24);
+    assert.equal(result.body.data[0].name, 'Osprey');
+    assert.equal(result.body.data[0].thumbnail?.file, 'fixture.jpg');
+    assert.match(result.body.data[0].thumbnail?.cdn || '', /^https:\/\/.+\/fixture\.jpg$/);
   });
 
   it('serves the UTC date and full detail with images from the literal daily route', async (t) => {
