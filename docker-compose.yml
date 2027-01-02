@@ -38,6 +38,7 @@ services:
       - "${PORT:-8888}:8888"
     volumes:
       - ${BIRD_IMAGES_DIR:-../birdImages/assets/images/optimised_birds}:/app/public/images/birds:ro
+      - ${BIRD_DATA_DIR:-../birdImages/data}:/app/public/data:ro
       - ./docs/pipeline-explainer.html:/app/docs/pipeline-explainer.html:ro
       - ./docs/pipeline:/app/docs/pipeline:ro
       - ./DataCollector/wiki_archive:/app/DataCollector/wiki_archive:ro

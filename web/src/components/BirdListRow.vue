@@ -18,7 +18,7 @@ const cdnThumbSrc = computed(() => {
   const thumb = props.bird.thumbnail
   if (!thumb)
     return ''
-  return birdImageUrl({ file: thumb.file, cdn: thumb.cdn, tags: [] })
+  return birdImageUrl(thumb)
 })
 const thumbSrc = computed(() => {
   if (thumbStage.value === 'local')

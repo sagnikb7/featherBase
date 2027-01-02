@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import type { Bird, SingleBirdResponse } from '~/types/common'
-import { baseUrl, generateCard } from '~/composables'
+import type { Bird } from '~/types/common'
+import { generateCard } from '~/composables'
+import { birdImageUrl } from '~/composables/birdImageUrl'
+import { loadBirds } from '~/composables/catalog'
 
 const RARITY_LABELS = ['', 'common', 'uncommon', 'rare', 'very-rare', 'legendary']
-const ONLINE_MODE = import.meta.env.VITE_IMG_DELIVERY_MODE !== 'offline'
 
 const birds = ref<Bird[]>([])
 const status = ref('idle')
@@ -12,36 +13,17 @@ const loadError = ref('')
 
 function getImageUrl(bird: Bird): string {
   const img = bird.meta?.images?.[0]
-  if (!img)
-    return ''
-  return ONLINE_MODE ? (img.cdn ?? '') : `/images/birds/${img.file}`
+  return img ? birdImageUrl(img) : ''
 }
 
-async function fetchBirdById(id: number): Promise<Bird | null> {
-  try {
-    const res = await fetch(`${baseUrl}/v1.0/birds/${id}`)
-    const data: SingleBirdResponse = await res.json()
-    return data?.data?.name ? data.data : null
-  }
-  catch { return null }
-}
-
-async function loadBirds() {
+async function pickBirds() {
   status.value = 'loading'
   loadError.value = ''
-  const found: Bird[] = []
-  const targetRarities = new Set([1, 2, 3, 4, 5])
-
-  for (let id = 1; id <= 200 && targetRarities.size > 0; id++) {
-    const bird = await fetchBirdById(id)
-    if (bird && targetRarities.has(bird.rarity)) {
-      found.push(bird)
-      targetRarities.delete(bird.rarity)
-    }
-  }
+  const catalog = [...(await loadBirds().catch(() => new Map<number, Bird>())).values()]
+  const found = [1, 2, 3, 4, 5].flatMap(rarity => catalog.find(bird => bird.rarity === rarity) ?? [])
 
   if (found.length === 0) {
-    loadError.value = 'Could not fetch any birds. Is the backend running?'
+    loadError.value = 'Could not load the bird data.'
     status.value = 'idle'
     return
   }
@@ -72,7 +54,7 @@ async function generateAll() {
   status.value = 'done'
 }
 
-loadBirds()
+void pickBirds()
 </script>
 
 <template>
@@ -81,7 +63,7 @@ loadBirds()
       Card Generation Test
     </h1>
     <p style="color: var(--color-text-muted); font-size: 14px; margin-bottom: 24px;">
-      Fetches one real bird per rarity tier from the API, generates trading cards with actual images,
+      Fetches one real bird per rarity tier from the catalog, generates trading cards with actual images,
       and downloads them. Move to <code>reference/cards/</code>.
     </p>
 

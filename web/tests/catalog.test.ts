@@ -1,0 +1,60 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { assetsFetch, serveCatalog } from './serveCatalog'
+
+const birds = [
+  { serialNumber: 1, name: 'Brown Fish Owl', scientificName: 'Ketupa zeylonensis', order: 'Strigiformes', family: 'Strigidae', commonGroup: 'Owls', colors: ['brown'], rarity: 2, image: 'owl.jpg' },
+  { serialNumber: 2, name: 'Grey Francolin', scientificName: 'Ortygornis pondicerianus', order: 'Galliformes', family: 'Phasianidae', commonGroup: 'Pheasants', colors: ['grey'], rarity: 1 },
+  { serialNumber: 5, name: 'Owlet Moth-eater', scientificName: 'Testus testus', order: 'Strigiformes', family: 'Strigidae', commonGroup: 'Owls', colors: ['brown'], rarity: 1 },
+]
+const PUBLISHED = 'https://sagnikb7.github.io/featherbase-images/data/catalog.json'
+
+let catalog: typeof import('../src/composables/catalog')
+async function names(query: Parameters<typeof catalog.queryBirds>[0]) {
+  return (await catalog.queryBirds(query)).data.map(bird => bird.name)
+}
+
+beforeEach(async () => {
+  vi.resetModules()
+  catalog = await import('../src/composables/catalog')
+  serveCatalog(birds)
+})
+
+afterEach(() => {
+  vi.unstubAllEnvs()
+  vi.unstubAllGlobals()
+})
+
+describe('searching in the browser', () => {
+  it('downloads the catalog once and ranks results like the API', async () => {
+    expect(await names({ search: 'owl' })).toEqual(['Owlet Moth-eater', 'Brown Fish Owl'])
+    expect(await names({ search: 'gray francolin' })).toEqual(['Grey Francolin'])
+    expect(await names({ search: '5' })).toEqual(['Owlet Moth-eater'])
+    expect(await names({ search: 'penguin' })).toEqual([])
+    expect(assetsFetch.mock.calls).toEqual([[PUBLISHED]])
+  })
+
+  it('filters, pages, and describes the active filter', async () => {
+    const result = await catalog.queryBirds({ family: 'strigidae', group: '', page: 2, size: 1 })
+    expect(result.data.map(bird => bird.serialNumber)).toEqual([5])
+    expect(result.pagination).toMatchObject({ page: 2, total: 2, hasNext: false })
+    expect(result.lens?.key).toBe('family')
+    expect((await catalog.queryBirds({ iucn: ' THREATENED ' })).data).toEqual([])
+  })
+
+  it('rejects filter values that do not exist', async () => {
+    await expect(catalog.queryBirds({ palette: 'not-a-palette' })).rejects.toThrow('Failed to fetch birds data')
+  })
+
+  it('tries again after a failed download', async () => {
+    assetsFetch.mockResolvedValueOnce(new Response(null, { status: 503 }))
+    await expect(catalog.queryBirds({ search: 'owl' })).rejects.toThrow()
+    expect(await names({ search: 'owl' })).toHaveLength(2)
+  })
+})
+
+it('reads the data from a configured address or from this site in offline mode', async () => {
+  const { resolveAssetUrls } = await import('../src/utils/assetUrls')
+  expect(resolveAssetUrls({ VITE_ASSETS_BASE_URL: 'https://cdn.example/' }).data).toBe('https://cdn.example/data/')
+  expect(resolveAssetUrls({ VITE_IMG_DELIVERY_MODE: 'offline', VITE_ASSETS_BASE_URL: 'https://cdn.example' }))
+    .toEqual({ data: '/data/', photos: '/images/birds/' })
+})

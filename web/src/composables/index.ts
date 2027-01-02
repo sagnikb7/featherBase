@@ -1,4 +1,3 @@
-export * from './apiBase'
 export * from './botd'
 export * from './networkStatus'
 export * from './confetti'

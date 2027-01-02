@@ -38,7 +38,7 @@ watch(
 
     await Promise.all(pending.map(async (item) => {
       try {
-        const serial = await resolveSimilarSpeciesSerial(item.query, controller.signal)
+        const serial = await resolveSimilarSpeciesSerial(item.query)
         if (!controller.signal.aborted)
           resolvedSerials[item.query] = serial
       }

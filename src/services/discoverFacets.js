@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { seedFromKey } from '#utils/seed.js';
 import {
   MONOTYPIC_INDIA_FAMILIES,
   conciseParagraph,
@@ -221,10 +221,6 @@ export const VALID_SIZES = SIZE_BUCKETS.map((s) => s.slug);
 export const VALID_HOTSPOTS = HOTSPOTS.map((h) => h.slug);
 export const VALID_RARITIES = RARITY_BUCKETS.map((r) => r.slug);
 export const VALID_HABITAT_REALMS = HABITAT_REALMS.map((h) => h.slug);
-
-function seedFromKey(key) {
-  return createHash('sha256').update(key).digest().readUInt32BE(0);
-}
 
 function seededShuffle(items, seed) {
   let s = seed >>> 0;

@@ -1,71 +1,63 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { BOTD_REFRESH_INTERVAL_MS, fetchDailyBird, getCachedDailyBird, isBotd } from '../src/composables/botd'
+import type { Bird } from '../src/types/common'
+import { assetsFetch, serveCatalog } from './serveCatalog'
 
-const bird = { serialNumber: 418, name: 'Osprey' }
-const fetchMock = vi.fn()
+const birds = [
+  { serialNumber: 417, name: 'Black Kite', imageStatus: 'no_images_available' },
+  { serialNumber: 418, name: 'Osprey' },
+]
+const osprey = birds[1]
+let botd: typeof import('../src/composables/botd')
 
-function respond(day: string, data: typeof bird | null = bird, status = 200) {
-  fetchMock.mockResolvedValueOnce(new Response(
-    JSON.stringify({ success: status === 200, day, data }),
-    { status },
-  ))
-}
-
-beforeEach(() => {
+beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date('2026-12-30T23:00:00Z'))
-  fetchMock.mockReset()
-  vi.stubGlobal('fetch', fetchMock)
+  vi.resetModules()
+  botd = await import('../src/composables/botd')
+  serveCatalog(birds)
   localStorage.clear()
 })
 
 afterEach(() => {
   vi.useRealTimers()
-  vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
-describe('daily bird client', () => {
-  it('uses the shared endpoint, caches full bird in localStorage, and expires at UTC midnight', async () => {
-    respond('2026-12-30')
+describe('daily bird', () => {
+  it('never picks a bird without photos while another is available', async () => {
+    for (let day = 1; day <= 8; day++) {
+      vi.setSystemTime(new Date(Date.UTC(2027, 0, day)))
+      expect((await botd.fetchDailyBird())?.name).toBe('Osprey')
+    }
+  })
 
-    await expect(fetchDailyBird()).resolves.toEqual(bird)
-    expect(fetchMock).toHaveBeenCalledTimes(1)
-    expect(fetchMock).toHaveBeenCalledWith('/v1.0/birds/daily')
-    expect(isBotd(418)).toBe(true)
-    expect(isBotd(417)).toBe(false)
+  it('caches the full bird in localStorage and expires it at UTC midnight', async () => {
+    await expect(botd.fetchDailyBird()).resolves.toEqual(osprey)
+    expect(botd.isBotd(418)).toBe(true)
+    expect(botd.isBotd(417)).toBe(false)
+    expect(botd.getCachedDailyBird()).toEqual({ bird: osprey, isFresh: true })
 
-    // Fresh cache hit within refresh interval
-    expect(getCachedDailyBird()).toEqual({ bird, isFresh: true })
+    // Stale after the refresh interval, but still usable for instant paint.
+    vi.setSystemTime(new Date(Date.now() + botd.BOTD_REFRESH_INTERVAL_MS + 1000))
+    expect(botd.getCachedDailyBird()).toEqual({ bird: osprey, isFresh: false })
 
-    // Stale after refresh interval (still usable for instant paint)
-    vi.setSystemTime(new Date(Date.now() + BOTD_REFRESH_INTERVAL_MS + 1000))
-    expect(getCachedDailyBird()).toEqual({ bird, isFresh: false })
-
-    // Expired at UTC midnight
     vi.setSystemTime(new Date('2026-12-31T00:00:00Z'))
-    expect(isBotd(418)).toBe(false)
-    expect(getCachedDailyBird()).toBeNull()
+    expect(botd.isBotd(418)).toBe(false)
+    expect(botd.getCachedDailyBird()).toBeNull()
   })
 
-  it('ignores a cached response from an earlier UTC date', async () => {
-    respond('2026-12-29')
-
-    await expect(fetchDailyBird()).resolves.toBeNull()
-    expect(isBotd(418)).toBe(false)
-    expect(getCachedDailyBird()).toBeNull()
-  })
-
-  it('treats an empty catalog as no daily bird', async () => {
-    respond('2026-12-30', null, 404)
-
-    await expect(fetchDailyBird()).resolves.toBeNull()
-    expect(isBotd(418)).toBe(false)
+  it('treats an empty catalog as no daily bird, and a failed download as an error', async () => {
+    serveCatalog([])
+    await expect(botd.fetchDailyBird()).resolves.toBeNull()
+    vi.resetModules()
+    botd = await import('../src/composables/botd')
+    assetsFetch.mockResolvedValueOnce(new Response(null, { status: 503 }))
+    await expect(botd.fetchDailyBird()).rejects.toThrow()
+    expect(botd.isBotd(418)).toBe(false)
   })
 
   it('returns the bird when localStorage is unavailable', async () => {
-    respond('2026-12-30')
     vi.stubGlobal('localStorage', {
       setItem() {
         throw new DOMException('Storage blocked', 'SecurityError')
@@ -73,8 +65,7 @@ describe('daily bird client', () => {
       getItem: () => null,
     })
 
-    await expect(fetchDailyBird()).resolves.toEqual(bird)
-    expect(isBotd(418)).toBe(false)
-    expect(getCachedDailyBird()).toBeNull()
+    await expect(botd.fetchDailyBird()).resolves.toEqual(osprey as Partial<Bird>)
+    expect(botd.getCachedDailyBird()).toBeNull()
   })
 })

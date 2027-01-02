@@ -1,4 +1,4 @@
-import { birdImageProxyUrl } from './birdImageUrl'
+import { isAviCommonsUrl } from './avicommons'
 import { formatSerial } from './format'
 import { getIucnStatusLabel } from './iucn'
 import { getRarity } from './rarity'
@@ -185,12 +185,15 @@ function drawFrame(ctx: CanvasRenderingContext2D, theme: RarityTheme, botd: bool
 async function resolvePhoto(imageUrl: string): Promise<HTMLImageElement | null> {
   if (!imageUrl)
     return null
-  const paths = [imageUrl, birdImageProxyUrl(imageUrl)].filter(Boolean)
-  for (const path of paths) {
+  // static.avicommons.org omits Access-Control-Allow-Origin, so canvas exports fall back to the same-origin proxy.
+  const candidates = isAviCommonsUrl(imageUrl)
+    ? [`/v1.0/birds/image-proxy?url=${encodeURIComponent(imageUrl)}`, imageUrl]
+    : [imageUrl]
+  for (const src of candidates) {
     try {
-      return await loadImg(path)
+      return await loadImg(src)
     }
-    catch { /* Try the image proxy before falling back to placeholder. */ }
+    catch { /* Try next candidate before falling back to placeholder. */ }
   }
   return null
 }

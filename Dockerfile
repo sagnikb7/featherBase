@@ -11,6 +11,8 @@ ENV VITE_IMG_DELIVERY_MODE=${VITE_IMG_DELIVERY_MODE}
 COPY web/package.json web/pnpm-lock.yaml ./web/
 RUN pnpm --dir web install --frozen-lockfile
 COPY package.json ./
+COPY src ./src
+COPY data/taxonomy_glossary.json ./data/taxonomy_glossary.json
 COPY web ./web
 RUN pnpm --dir web build
 
@@ -45,3 +47,4 @@ CMD ["node", "index.js"]
 #   docker build --target portable --build-context birdimages=../birdImages -t featherbase:offline .
 FROM runtime AS portable
 COPY --from=birdimages assets/images/optimised_birds ./public/images/birds
+COPY --from=birdimages data ./public/data

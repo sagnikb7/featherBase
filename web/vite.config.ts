@@ -9,6 +9,7 @@ import UnoCSS from 'unocss/vite'
 import VueRouter from 'unplugin-vue-router/vite'
 import { VueRouterAutoImports } from 'unplugin-vue-router'
 import { version } from '../package.json'
+import { localAssets } from './dev/localAssets'
 import { buildPwa } from './pwa/build'
 
 const PIPELINE_PATHS = new Set(['/pipeline', '/pipeline/', '/pipeline-explainer.html'])
@@ -94,24 +95,15 @@ export default defineConfig({
   server: {
     port: 8418,
     strictPort: true,
-    proxy: {
-      '/v1.0': {
-        target: 'http://localhost:8888',
-        changeOrigin: true,
-      },
-      '/_health': {
-        target: 'http://localhost:8888',
-        changeOrigin: true,
-      },
-      '/images': {
-        target: 'http://localhost:8888',
-        changeOrigin: true,
-      },
+    fs: {
+      // The catalog logic and its glossary live outside web/.
+      allow: [__dirname, path.resolve(__dirname, '../src'), path.resolve(__dirname, '../data')],
     },
   },
 
   plugins: [
     localPipelineDocPlugin(),
+    localAssets(),
     buildPwa(version),
     Vue(),
 

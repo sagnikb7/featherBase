@@ -116,7 +116,7 @@ To guarantee zero overwrites or broken `/bird/:serial` URLs:
    - `GET /v1.0/birds/image-proxy?url=...` ([`src/utils/catalogImage.js`](../src/utils/catalogImage.js)) proxies only HTTPS URLs inside `IMAGES_BASE` with same-origin headers so HTML5 Canvas can render shareable trading cards without CORS tainting.
 3. **Frontend `VITE_IMG_DELIVERY_MODE` ([`web/src/composables/birdImageUrl.ts`](../web/src/composables/birdImageUrl.ts))**:
    - `online` *(default in production)*: `<BirdImage>` loads `image.cdn` directly from `sagnikb7.github.io`.
-   - `offline` *(local dev without internet)*: `<BirdImage>` requests `/images/birds/${image.file}`, which Vite ([`web/vite.config.ts`](../web/vite.config.ts)) proxies to Express static files in `featherBase/public/images/birds/`.
+   - `offline` *(local dev without internet)*: `<BirdImage>` requests `/images/birds/${image.file}`, which Vite ([`web/dev/localAssets.ts`](../web/dev/localAssets.ts)) serves from the sibling `birdImages` clone.
 
 ---
 
