@@ -52,8 +52,7 @@ The masthead pairs the ivory bird mark with an upright Newsreader wordmark. Set 
 3. **8 Group Chips** — Seeded-shuffled daily using `seededShuffle()` (`todaySeed`). Consistent order within a UTC day; rotates overnight.
 
 **Daily Discover Modules (`DiscoverHome.vue`):**
-- **Bird of the Day (BOTD):** Chosen deterministically by UTC date, rendered on a dedicated contrast-checked tonal surface (`--color-bg-botd`) with an even hairline boundary matching `.discover-panel`, `✦ Bird of the Day` pill + UTC date, common name, italic scientific name, 2-line identification preview on desktop, `SerialBadge`, and `Explore species →`.
-- **Plumage Spotlight:** 4-card photo shelf (`4×1` desktop, `2×2` phone) showcasing today's primary plumage (`colors[0]`) palette with swatch dots and `Explore all N →`.
+- **Hero Row (`>=1024px` equal-height 2-column bento):** Pairs **Bird of the Day** (left vertical editorial card with locked `3:2` photograph above kicker pill, common name, italic scientific name, 2-line identification preview, `SerialBadge`, and `Explore species →`) beside **Plumage Spotlight** (right raised panel with `2×2` photo card shelf showcasing today's primary plumage `colors[0]` palette with swatch dots and `All N →`). Below `1024px`, both stack cleanly with `2×2` Plumage Spotlight below BOTD.
 - **Editorial Split (`>=1024px` 2-column, `<1024px` stacked):**
   - **Field Insight Card:** Dynamic `{count} of {total}` headline + 5–6 tappable `<RouterLink>` horizontal bar rows (`min-height: 44px` on mobile) using `--color-accent` (or `--color-danger-text` for Red List CR/EN) over `--color-bg-muted`. No third-party chart libraries.
   - **Explore Family Card:** Family common name + italic Latin name + sanitized glossary prose + 3 `BirdListRow` previews + `Explore all N →`.
@@ -93,7 +92,7 @@ Rotate short placeholder hints at all widths for names, catalog numbers, scienti
 
 On phones, keep the photo controls 8px from the identity block. Use any space left after sizing the photo to separate identification, `Plumage`, and `Size | Weight | Wingspan` biometrics, which close `.bird-overview` cleanly above the bottom tabs (`Diet` and `Habitat & Range` start below the fold so `Diet` is never bisected by the tab bar). At all widths, pair the species names with the share CTA (`Serial + Share icon`). Keep the scientific name at roughly half the common name’s size. Give the share button an accessible “Share bird card” label.
 
-On desktop (`>640px`), `.bird-nav-row` above the species title uses the same four-digit `DM Mono` neighbor serial numbers as mobile (`‹ 0189` and `0191 ›`) while leaving `.bird-gallery` and `.bird-gallery--with-controls` untouched. Below-overview panels (`Habitat & Range`, `Diet`, `Field Notes`, `Classification & Reference`) use `grid-template-rows: auto` and `align-items: start` so shorter cards never stretch empty space or slice awkwardly at the bottom viewport edge.
+On desktop (`>640px`), `.bird-nav-row` above the species title uses the same four-digit `DM Mono` neighbor serial numbers as mobile (`‹ 0189` and `0191 ›`) while leaving `.bird-gallery` and `.bird-gallery--with-controls` untouched. Below-overview panels use `grid-template-rows: auto` and `align-items: start` so shorter cards never stretch empty space. On desktop (`>=1024px`), **Habitat & Range** (`order: 0`) pairs directly beside **Field Notes** (`order: 1`) on Row 3, with **Diet** (`order: 2`) and **Classification & Reference** (`order: 3`) on Row 4 — eliminating empty voids and preventing viewport bisection of Field Notes.
 
 Use `i-ph-arrow-right` (`→`) on internal filter pills and lineage links, and `i-ph-arrow-up-right` (`↗`) on external links (`Where to look`, `eBird`, `Wikipedia`).
 
@@ -151,11 +150,11 @@ The home mark, favicon, Apple touch icon, and 192px and 512px install icons use 
 
 ### 3.8 Settings Page
 
-Route `/settings`. Layout uses a centered column up to 720px on smaller screens and two columns from 1024px.
+Route `/settings`. Layout uses a centered column up to 720px on smaller screens and a balanced editorial two-column layout (`max-width: 1120px`, hairline card borders matching Discover/Detail) from 1024px with a header subtitle and version pill. First-time visitors and missing/invalid theme preferences default to Dark (`#0c1210`).
 
 On phones, use compact spacing and omit the page subtitle. About is always visible. Settings cards use raised surfaces. The active theme uses a tinted surface, an inset accent outline, and accent ink for the icon and label.
 
-**Theme picker & single-screen mobile layout:** 3-column grid for light/dark/auto; on phones (`<=640px`), render compact horizontal icon-plus-label pills and condensed `Community`, `Storage`, and `About` rows so the entire Settings page fits inside a single mobile browser viewport (`700px+`) without scrolling. Midnight is a full-width row (`grid-column: 1 / -1`) and appears after the user completes the Bird of the Day share action.
+**Theme picker & single-screen layout:** 3-column grid for light/dark/auto with compact CSS miniature preview swatches on desktop (`>=1024px`) inside a raised `.theme-panel`; on phones (`<=640px`), render compact horizontal icon-plus-label pills and condensed `Community`, `Storage`, and `About` rows so the entire Settings page fits inside a single viewport without scrolling across phones, tablets, and laptops. Midnight sits inside the Appearance panel as a full-width row after the user completes the Bird of the Day share action. **Storage** merges Offline catalog and HD Voice into a single hairline-divided panel.
 
 **Bird of the Day and Offline catalog:** Use matching 44px icon buttons in the right column. Settings prepares the daily card on open. If preparation outlasts the first tap, show a short prompt for a fresh share gesture. The user confirms they shared the bird to unlock Midnight.
 

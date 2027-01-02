@@ -14,7 +14,7 @@ function loadSettings(): Settings {
     if (raw) {
       const parsed = JSON.parse(raw)
       return {
-        theme: VALID_THEMES.includes(parsed.theme) ? (parsed.theme as Theme) : 'auto',
+        theme: VALID_THEMES.includes(parsed.theme) ? (parsed.theme as Theme) : 'dark',
         midnightUnlocked: Boolean(parsed.midnightUnlocked),
       }
     }

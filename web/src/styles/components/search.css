@@ -456,13 +456,23 @@
     padding-inline: 0;
   }
 
-  .botd-card:not(.botd-card--text) {
-    grid-template-columns: minmax(0, 1fr) clamp(234px, min(28vw, 35svh), 390px);
-    margin-bottom: var(--space-3);
+  .botd-card {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    max-width: none;
+    height: 100%;
   }
 
   .botd-copy {
-    padding: clamp(14px, 1.8svh, 24px) clamp(20px, 2.2vw, 32px);
+    flex: 1;
+    justify-content: space-between;
+    padding: clamp(14px, 1.8svh, 22px) clamp(18px, 1.8vw, 26px);
+  }
+
+  .botd-card--text .botd-copy {
+    flex: 1;
+    justify-content: center;
   }
 
   .botd-kicker {
@@ -470,7 +480,7 @@
   }
 
   .botd-name {
-    font-size: clamp(1.6rem, 3.2svh, 2.5rem);
+    font-size: clamp(1.6rem, 3.2svh, 2.35rem);
   }
 
   .botd-summary {
@@ -478,10 +488,14 @@
   }
 
   .botd-footer {
-    margin-top: var(--space-3);
+    margin-top: auto;
+    padding-top: var(--space-3);
   }
 
   .botd-media {
+    order: -1;
+    flex: none;
+    width: 100%;
     aspect-ratio: 3 / 2;
     min-height: 0;
   }

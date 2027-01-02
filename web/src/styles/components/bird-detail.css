@@ -956,8 +956,22 @@
     row-gap: 6px;
   }
 
-  .bird-v3-panel {
-    margin-block-start: var(--space-6);
+  .bird-habitat {
+    order: 0;
+  }
+
+  .bird-field-notes {
+    order: 1;
+    margin-block-start: 0;
+  }
+
+  .bird-diet {
+    order: 2;
+  }
+
+  .bird-taxonomy-panel {
+    order: 3;
+    margin-block-start: 0;
   }
 }
 
@@ -1665,7 +1679,7 @@
   font-weight: 600;
 }
 
-@media (min-width: 641px) {
+@media (641px <= width < 1024px) {
   .bird-v3-panel {
     order: 2;
   }

@@ -137,12 +137,15 @@ async function main() {
         const deskBird = await page.evaluate(() => {
           const vh = window.innerHeight
           const habBottom = Math.round(document.querySelector('.bird-habitat').getBoundingClientRect().bottom)
-          const dietBottom = Math.round(document.querySelector('.bird-diet').getBoundingClientRect().bottom)
-          return { vh, habBottom, dietBottom }
+          const fieldNotes = document.querySelector('.bird-field-notes')
+          const secondPanel = fieldNotes || document.querySelector('.bird-diet')
+          const secondBottom = secondPanel ? Math.round(secondPanel.getBoundingClientRect().bottom) : habBottom
+          const secondLabel = fieldNotes ? 'Field Notes' : 'Diet'
+          return { vh, habBottom, secondBottom, secondLabel }
         })
         assert.ok(
-          deskBird.habBottom <= deskBird.vh + 1 && deskBird.dietBottom <= deskBird.vh + 1,
-          `[${vp.name}] Desktop Bird #597 Habitat (${deskBird.habBottom}) and Diet (${deskBird.dietBottom}) must fit inside ${deskBird.vh}`,
+          deskBird.habBottom <= deskBird.vh + 1 && deskBird.secondBottom <= deskBird.vh + 1,
+          `[${vp.name}] Desktop Bird #597 Habitat (${deskBird.habBottom}) and ${deskBird.secondLabel} (${deskBird.secondBottom}) must fit inside ${deskBird.vh}`,
         )
       }
 
@@ -170,10 +173,20 @@ async function main() {
       console.log(`✓ Viewport layout & zero-bisection verified on ${vp.name}`)
     }
 
-    // ── 4. Exploration-Triggered PWA Install Modal Check ──
-    const pwaCtx = await browser.newContext({ viewport: { width: 393, height: 801 }, isMobile: true })
+    // ── 4. Fresh-Load Dark Mode Default & Exploration-Triggered PWA Install Modal Check ──
+    const pwaCtx = await browser.newContext({
+      viewport: { width: 393, height: 801 },
+      isMobile: true,
+      colorScheme: 'light',
+    })
     const pwaPage = await pwaCtx.newPage()
     await pwaPage.goto(`${BASE}/`, { waitUntil: 'networkidle' })
+    const defaultDark = await pwaPage.evaluate(() => ({
+      hasDarkClass: document.documentElement.classList.contains('dark'),
+      themeColor: document.querySelector('meta[name="theme-color"]')?.getAttribute('content'),
+    }))
+    assert.equal(defaultDark.hasDarkClass, true, 'Fresh load must default to dark mode even when OS prefers light')
+    assert.equal(defaultDark.themeColor, '#0c1210', 'Fresh load theme-color meta must use dark canvas #0c1210')
     await pwaPage.evaluate(() => {
       const ev = new Event('beforeinstallprompt', { cancelable: true })
       ev.prompt = async () => {}
@@ -188,7 +201,7 @@ async function main() {
     await pwaPage.getByRole('button', { name: 'Not now' }).click()
     assert.equal(await pwaPage.locator('.install-modal').count(), 0, 'Not now must dismiss install modal')
     await pwaCtx.close()
-    console.log('✓ Exploration-triggered PWA Install Modal verified')
+    console.log('✓ Fresh-load dark mode default & exploration-triggered PWA Install Modal verified')
 
     // ── 5. Mobile Detail Interactions & Optional HD Voice Check ──
     const mobileCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true })

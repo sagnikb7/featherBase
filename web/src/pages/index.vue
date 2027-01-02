@@ -583,55 +583,57 @@ onUnmounted(() => {
       </div>
 
       <template v-if="isDiscoverMode">
-        <div v-if="botdLoading" class="botd-card botd-skeleton" aria-hidden="true">
-          <div class="botd-copy">
-            <div class="botd-skeleton-label" />
-            <div class="botd-skeleton-name" />
-            <div class="botd-footer botd-skeleton-footer" />
+        <div class="discover-hero-row">
+          <div v-if="botdLoading" class="botd-card botd-skeleton" aria-hidden="true">
+            <div class="botd-copy">
+              <div class="botd-skeleton-label" />
+              <div class="botd-skeleton-name" />
+              <div class="botd-footer botd-skeleton-footer" />
+            </div>
+            <div class="botd-media" />
           </div>
-          <div class="botd-media" />
+
+          <RouterLink
+            v-else-if="birdOfTheDay"
+            :to="`/bird/${birdOfTheDay.serialNumber}`"
+            class="botd-card"
+            :class="{ 'botd-card--text': !dailyPhoto }"
+          >
+            <div class="botd-copy">
+              <div class="botd-kicker">
+                <span class="botd-chip">
+                  <span i-ph-sun-horizon-duotone class="botd-chip-icon" aria-hidden="true" />
+                  Bird of the Day
+                </span>
+              </div>
+              <h2 class="botd-name">
+                {{ birdOfTheDay.name }}
+              </h2>
+              <p v-if="birdOfTheDay.scientificName" class="botd-sci">
+                {{ birdOfTheDay.scientificName }}
+              </p>
+              <p v-if="birdOfTheDay.identification" class="botd-summary">
+                {{ birdOfTheDay.identification }}
+              </p>
+              <div class="botd-footer">
+                <SerialBadge :serial="birdOfTheDay.serialNumber" />
+                <span v-if="birdOfTheDay.commonGroup" class="botd-group">{{ birdOfTheDay.commonGroup }}</span>
+                <span class="botd-cta">
+                  Explore species <span i-ph-arrow-right aria-hidden="true" />
+                </span>
+              </div>
+            </div>
+
+            <div v-if="dailyPhoto" class="botd-media">
+              <BirdImage :src="dailyPhoto" :colors="birdOfTheDay.colors" />
+            </div>
+          </RouterLink>
+
+          <DiscoverPaletteShelf
+            :palette="dailyDiscover?.palette"
+            :loading="discoverLoading"
+          />
         </div>
-
-        <RouterLink
-          v-else-if="birdOfTheDay"
-          :to="`/bird/${birdOfTheDay.serialNumber}`"
-          class="botd-card"
-          :class="{ 'botd-card--text': !dailyPhoto }"
-        >
-          <div class="botd-copy">
-            <div class="botd-kicker">
-              <span class="botd-chip">
-                <span i-ph-sun-horizon-duotone class="botd-chip-icon" aria-hidden="true" />
-                Bird of the Day
-              </span>
-            </div>
-            <h2 class="botd-name">
-              {{ birdOfTheDay.name }}
-            </h2>
-            <p v-if="birdOfTheDay.scientificName" class="botd-sci">
-              {{ birdOfTheDay.scientificName }}
-            </p>
-            <p v-if="birdOfTheDay.identification" class="botd-summary">
-              {{ birdOfTheDay.identification }}
-            </p>
-            <div class="botd-footer">
-              <SerialBadge :serial="birdOfTheDay.serialNumber" />
-              <span v-if="birdOfTheDay.commonGroup" class="botd-group">{{ birdOfTheDay.commonGroup }}</span>
-              <span class="botd-cta">
-                Explore species <span i-ph-arrow-right aria-hidden="true" />
-              </span>
-            </div>
-          </div>
-
-          <div v-if="dailyPhoto" class="botd-media">
-            <BirdImage :src="dailyPhoto" :colors="birdOfTheDay.colors" />
-          </div>
-        </RouterLink>
-
-        <DiscoverPaletteShelf
-          :palette="dailyDiscover?.palette"
-          :loading="discoverLoading"
-        />
       </template>
     </div>
 

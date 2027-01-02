@@ -148,259 +148,273 @@ async function spreadTheWord() {
 <template>
   <div class="settings-page">
     <header class="settings-hero">
-      <h1 class="settings-title">
-        Settings
-      </h1>
+      <div class="settings-hero-copy">
+        <h1 class="settings-title">
+          Settings
+        </h1>
+        <p class="settings-hero-subtitle">
+          Appearance, offline access, and guide info.
+        </p>
+      </div>
+      <span class="settings-hero-meta">v{{ appVersion }}</span>
     </header>
 
     <div class="settings-body">
-      <section class="settings-section">
-        <h2 class="settings-section-title">
-          Appearance
-        </h2>
+      <div class="settings-col">
+        <section class="settings-section">
+          <h2 class="settings-section-title">
+            Appearance
+          </h2>
 
-        <div class="theme-picker">
-          <button
-            v-for="opt in themeOptions"
-            :key="opt.value"
-            class="theme-option"
-            :aria-pressed="settings.theme === opt.value"
-            @click="setTheme(opt.value)"
-          >
-            <div :class="opt.icon" class="theme-option-icon" />
-            <span class="theme-option-label">{{ opt.label }}</span>
-            <span class="theme-option-desc">{{ opt.description }}</span>
-          </button>
-        </div>
-
-        <!-- No <Transition> wrapper — unplugin-vue-router devtools crashes on null vnode children -->
-        <button
-          v-if="settings.midnightUnlocked"
-          class="theme-option theme-option--midnight"
-          :class="{ 'midnight-just-unlocked': spreadResult === 'success' }"
-          :aria-pressed="settings.theme === 'midnight'"
-          @click="setTheme(midnightOption.value)"
-        >
-          <div :class="midnightOption.icon" class="theme-option-icon" />
-          <div class="midnight-text">
-            <span class="theme-option-label">{{ midnightOption.label }}</span>
-            <span class="theme-option-desc">{{ midnightOption.description }}</span>
-          </div>
-          <span class="midnight-badge">✦ Unlocked</span>
-        </button>
-      </section>
-
-      <!-- Hidden once midnight is unlocked -->
-      <section v-if="!settings.midnightUnlocked" class="settings-section">
-        <h2 class="settings-section-title">
-          Community
-        </h2>
-
-        <div class="spread-card">
-          <div class="spread-card-body">
-            <div class="spread-icon-wrap" aria-hidden="true">
-              <div i-ph-paper-plane-tilt-duotone class="spread-icon" />
+          <div class="theme-panel">
+            <div class="theme-picker">
+              <button
+                v-for="opt in themeOptions"
+                :key="opt.value"
+                class="theme-option"
+                :aria-pressed="settings.theme === opt.value"
+                @click="setTheme(opt.value)"
+              >
+                <span class="theme-swatch" :class="`theme-swatch--${opt.value}`" aria-hidden="true" />
+                <div class="theme-option-head">
+                  <div :class="opt.icon" class="theme-option-icon" />
+                  <span class="theme-option-label">{{ opt.label }}</span>
+                </div>
+                <span class="theme-option-desc">{{ opt.description }}</span>
+              </button>
             </div>
-            <div class="spread-text">
-              <p class="spread-title">
-                Bird of the Day
-              </p>
-              <p class="spread-desc">
-                Share it to unlock <strong>Midnight</strong>.
-              </p>
-            </div>
+
+            <!-- No <Transition> wrapper — unplugin-vue-router devtools crashes on null vnode children -->
             <button
-              type="button"
-              class="settings-card-action"
-              :disabled="spreading"
-              :aria-label="spreading ? 'Preparing card' : 'Share today’s bird'"
-              title="Share today’s bird"
-              @click="spreadTheWord"
+              v-if="settings.midnightUnlocked"
+              class="theme-option theme-option--midnight"
+              :class="{ 'midnight-just-unlocked': spreadResult === 'success' }"
+              :aria-pressed="settings.theme === 'midnight'"
+              @click="setTheme(midnightOption.value)"
             >
-              <span v-if="spreading" class="app-spinner" aria-hidden="true" />
-              <span v-else i-ph-export-bold aria-hidden="true" />
+              <span class="theme-swatch theme-swatch--midnight" aria-hidden="true" />
+              <div :class="midnightOption.icon" class="theme-option-icon" />
+              <div class="midnight-text">
+                <span class="theme-option-label">{{ midnightOption.label }}</span>
+                <span class="theme-option-desc">{{ midnightOption.description }}</span>
+              </div>
+              <span class="midnight-badge">✦ Unlocked</span>
             </button>
           </div>
+        </section>
 
-          <p v-if="spreadResult === 'ready'" class="settings-card-note" role="status">
-            Card ready. Tap Share again.
-          </p>
-          <div v-if="spreadResult === 'pending'" class="settings-card-note">
-            <button type="button" class="share-text-action" @click="confirmShare">
-              I shared it · Unlock Midnight
-            </button>
-          </div>
-          <div v-if="shareFollowUp" class="settings-card-note">
-            <BirdCardShareOptions v-bind="shareFollowUp" />
-          </div>
-          <p v-if="spreadResult === 'error'" class="spread-feedback" role="alert">
-            Couldn’t prepare today’s card. Try again.
-          </p>
-        </div>
-      </section>
+        <!-- Hidden once midnight is unlocked -->
+        <section v-if="!settings.midnightUnlocked" class="settings-section">
+          <h2 class="settings-section-title">
+            Community
+          </h2>
 
-      <section v-if="showInstallCard" class="settings-section">
-        <h2 class="settings-section-title">
-          Install
-        </h2>
-        <div class="settings-card">
-          <div class="settings-row install-row">
-            <div class="install-row-label">
-              <div i-ph-device-mobile-camera-duotone class="install-row-icon" />
-              <div>
-                <p class="install-row-title">
-                  Add to Home Screen
+          <div class="spread-card">
+            <div class="spread-card-body">
+              <div class="spread-icon-wrap" aria-hidden="true">
+                <div i-ph-paper-plane-tilt-duotone class="spread-icon" />
+              </div>
+              <div class="spread-text">
+                <p class="spread-title">
+                  Bird of the Day
                 </p>
-                <p class="install-row-sub">
-                  {{ isIOS ? 'Share → Add to Home Screen' : isMacSafari ? 'File → Add to Dock…' : 'Open FeatherBase from your home screen' }}
+                <p class="spread-desc">
+                  Share it to unlock <strong>Midnight</strong>.
                 </p>
               </div>
-            </div>
-            <button v-if="hasNativePrompt" class="install-pill-btn" @click="installApp">
-              Install
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section class="settings-section">
-        <h2 class="settings-section-title">
-          Storage
-        </h2>
-        <div class="spread-card">
-          <div class="spread-card-body">
-            <div class="spread-icon-wrap cache-icon-wrap" aria-hidden="true">
-              <div i-ph-broom-duotone class="spread-icon cache-icon" />
-            </div>
-            <div class="spread-text">
-              <p class="spread-title">
-                Offline catalog
-              </p>
-              <p class="spread-desc">
-                Saved species for offline browsing.<span v-if="cacheSize" class="cache-size-inline"> · {{ cacheSize }}</span>
-              </p>
-              <p v-if="cacheClearFailed" class="spread-desc" role="status">
-                Couldn’t clear offline data. Try again.
-              </p>
-            </div>
-            <button
-              type="button"
-              class="settings-card-action"
-              :aria-label="clearing ? 'Clearing offline data' : 'Clear offline data'"
-              title="Clear offline data"
-              :disabled="clearing || !cacheSize"
-              @click="clearCache"
-            >
-              <span v-if="clearing" class="app-spinner" aria-hidden="true" />
-              <span v-else i-ph-trash-bold aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-        <div v-if="hdVoice.supported" class="spread-card" style="margin-top: var(--space-3);">
-          <div class="spread-card-body">
-            <div class="spread-icon-wrap cache-icon-wrap" aria-hidden="true">
-              <div i-ph-waveform-duotone class="spread-icon cache-icon" />
-            </div>
-            <div class="spread-text">
-              <p class="spread-title">
-                HD Voice
-              </p>
-              <p class="spread-desc">
-                A more natural voice for reading bird guides aloud. Works offline after a one-time download.
-              </p>
-              <template v-if="hdVoice.status.value === 'downloading'">
-                <p class="cache-size-label" role="status">
-                  Downloading… {{ hdVoice.progress.value }}%
-                </p>
-                <div class="hd-settings-progress" aria-hidden="true">
-                  <div class="hd-settings-progress-fill" :style="{ width: `${hdVoice.progress.value}%` }" />
-                </div>
-              </template>
-              <p v-else-if="hdVoice.downloaded.value" class="cache-size-label">
-                {{ hdVoice.enabled.value ? 'Ready for offline use' : 'Downloaded · Off' }}
-              </p>
-              <p v-else-if="hdVoice.status.value === 'error' && hdVoice.errorMessage.value" class="spread-desc" role="status">
-                {{ hdVoice.errorMessage.value }}
-              </p>
-              <p v-else class="cache-size-label">
-                ~95 MB one-time
-              </p>
-            </div>
-            <div class="hd-voice-actions">
               <button
-                v-if="!hdVoice.downloaded.value"
                 type="button"
                 class="settings-card-action"
-                :aria-label="hdVoice.status.value === 'downloading' ? `Downloading HD Voice, ${hdVoice.progress.value}%` : 'Download HD Voice'"
-                :title="hdVoice.status.value === 'downloading' ? `Downloading… ${hdVoice.progress.value}%` : 'Download HD Voice'"
-                :disabled="hdVoice.status.value === 'downloading'"
-                @click="hdVoice.downloadHdVoice"
+                :disabled="spreading"
+                :aria-label="spreading ? 'Preparing card' : 'Share today’s bird'"
+                title="Share today’s bird"
+                @click="spreadTheWord"
               >
-                <span v-if="hdVoice.status.value === 'downloading'" class="app-spinner" aria-hidden="true" />
-                <span v-else i-ph-download-simple-bold aria-hidden="true" />
+                <span v-if="spreading" class="app-spinner" aria-hidden="true" />
+                <span v-else i-ph-export-bold aria-hidden="true" />
               </button>
-              <template v-else>
-                <button
-                  type="button"
-                  class="settings-card-action"
-                  :aria-label="hdVoice.enabled.value ? 'Turn off HD Voice' : 'Turn on HD Voice'"
-                  :title="hdVoice.enabled.value ? 'Turn off HD Voice' : 'Turn on HD Voice'"
-                  :aria-pressed="hdVoice.enabled.value"
-                  @click="hdVoice.setHdVoiceEnabled(!hdVoice.enabled.value)"
-                >
-                  <span v-if="hdVoice.enabled.value" i-ph-speaker-high-bold aria-hidden="true" />
-                  <span v-else i-ph-speaker-slash-bold aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  class="settings-card-action"
-                  aria-label="Remove HD Voice"
-                  title="Remove HD Voice"
-                  @click="hdVoice.removeHdVoice"
-                >
-                  <span i-ph-trash-bold aria-hidden="true" />
-                </button>
-              </template>
+            </div>
+
+            <p v-if="spreadResult === 'ready'" class="settings-card-note" role="status">
+              Card ready. Tap Share again.
+            </p>
+            <div v-if="spreadResult === 'pending'" class="settings-card-note">
+              <button type="button" class="share-text-action" @click="confirmShare">
+                I shared it · Unlock Midnight
+              </button>
+            </div>
+            <div v-if="shareFollowUp" class="settings-card-note">
+              <BirdCardShareOptions v-bind="shareFollowUp" />
+            </div>
+            <p v-if="spreadResult === 'error'" class="spread-feedback" role="alert">
+              Couldn’t prepare today’s card. Try again.
+            </p>
+          </div>
+        </section>
+
+        <section v-if="showInstallCard" class="settings-section">
+          <h2 class="settings-section-title">
+            Install
+          </h2>
+          <div class="settings-card">
+            <div class="settings-row install-row">
+              <div class="install-row-label">
+                <div i-ph-device-mobile-camera-duotone class="install-row-icon" />
+                <div>
+                  <p class="install-row-title">
+                    Add to Home Screen
+                  </p>
+                  <p class="install-row-sub">
+                    {{ isIOS ? 'Share → Add to Home Screen' : isMacSafari ? 'File → Add to Dock…' : 'Open FeatherBase from your home screen' }}
+                  </p>
+                </div>
+              </div>
+              <button v-if="hasNativePrompt" class="install-pill-btn" @click="installApp">
+                Install
+              </button>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
-      <section class="settings-section" aria-labelledby="settings-about-title">
-        <h2 id="settings-about-title" class="settings-section-title">
-          About
-        </h2>
-        <div class="settings-card">
-          <p class="settings-about-copy">
-            FeatherBase is an offline-ready field guide to the birds of the Indian subcontinent.
-          </p>
-          <div class="settings-row settings-row--desktop-only">
-            <span class="settings-row-label">App</span>
-            <span class="settings-row-value">FeatherBase</span>
+      <div class="settings-col">
+        <section class="settings-section">
+          <h2 class="settings-section-title">
+            Storage
+          </h2>
+          <div class="spread-card storage-card">
+            <div class="spread-card-body storage-row">
+              <div class="spread-icon-wrap cache-icon-wrap" aria-hidden="true">
+                <div i-ph-broom-duotone class="spread-icon cache-icon" />
+              </div>
+              <div class="spread-text">
+                <p class="spread-title">
+                  Offline catalog
+                </p>
+                <p class="spread-desc">
+                  Saved species for offline browsing.<span v-if="cacheSize" class="cache-size-inline"> · {{ cacheSize }}</span>
+                </p>
+                <p v-if="cacheClearFailed" class="spread-desc" role="status">
+                  Couldn’t clear offline data. Try again.
+                </p>
+              </div>
+              <button
+                type="button"
+                class="settings-card-action"
+                :aria-label="clearing ? 'Clearing offline data' : 'Clear offline data'"
+                title="Clear offline data"
+                :disabled="clearing || !cacheSize"
+                @click="clearCache"
+              >
+                <span v-if="clearing" class="app-spinner" aria-hidden="true" />
+                <span v-else i-ph-trash-bold aria-hidden="true" />
+              </button>
+            </div>
+            <div v-if="hdVoice.supported" class="spread-card-body storage-row">
+              <div class="spread-icon-wrap cache-icon-wrap" aria-hidden="true">
+                <div i-ph-waveform-duotone class="spread-icon cache-icon" />
+              </div>
+              <div class="spread-text">
+                <p class="spread-title">
+                  HD Voice
+                </p>
+                <p class="spread-desc">
+                  A more natural voice for reading bird guides aloud. Works offline after a one-time download.
+                </p>
+                <template v-if="hdVoice.status.value === 'downloading'">
+                  <p class="cache-size-label" role="status">
+                    Downloading… {{ hdVoice.progress.value }}%
+                  </p>
+                  <div class="hd-settings-progress" aria-hidden="true">
+                    <div class="hd-settings-progress-fill" :style="{ width: `${hdVoice.progress.value}%` }" />
+                  </div>
+                </template>
+                <p v-else-if="hdVoice.downloaded.value" class="cache-size-label">
+                  {{ hdVoice.enabled.value ? 'Ready for offline use' : 'Downloaded · Off' }}
+                </p>
+                <p v-else-if="hdVoice.status.value === 'error' && hdVoice.errorMessage.value" class="spread-desc" role="status">
+                  {{ hdVoice.errorMessage.value }}
+                </p>
+                <p v-else class="cache-size-label">
+                  ~95 MB one-time
+                </p>
+              </div>
+              <div class="hd-voice-actions">
+                <button
+                  v-if="!hdVoice.downloaded.value"
+                  type="button"
+                  class="settings-card-action"
+                  :aria-label="hdVoice.status.value === 'downloading' ? `Downloading HD Voice, ${hdVoice.progress.value}%` : 'Download HD Voice'"
+                  :title="hdVoice.status.value === 'downloading' ? `Downloading… ${hdVoice.progress.value}%` : 'Download HD Voice'"
+                  :disabled="hdVoice.status.value === 'downloading'"
+                  @click="hdVoice.downloadHdVoice"
+                >
+                  <span v-if="hdVoice.status.value === 'downloading'" class="app-spinner" aria-hidden="true" />
+                  <span v-else i-ph-download-simple-bold aria-hidden="true" />
+                </button>
+                <template v-else>
+                  <button
+                    type="button"
+                    class="settings-card-action"
+                    :aria-label="hdVoice.enabled.value ? 'Turn off HD Voice' : 'Turn on HD Voice'"
+                    :title="hdVoice.enabled.value ? 'Turn off HD Voice' : 'Turn on HD Voice'"
+                    :aria-pressed="hdVoice.enabled.value"
+                    @click="hdVoice.setHdVoiceEnabled(!hdVoice.enabled.value)"
+                  >
+                    <span v-if="hdVoice.enabled.value" i-ph-speaker-high-bold aria-hidden="true" />
+                    <span v-else i-ph-speaker-slash-bold aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    class="settings-card-action"
+                    aria-label="Remove HD Voice"
+                    title="Remove HD Voice"
+                    @click="hdVoice.removeHdVoice"
+                  >
+                    <span i-ph-trash-bold aria-hidden="true" />
+                  </button>
+                </template>
+              </div>
+            </div>
           </div>
-          <div class="settings-row">
-            <span class="settings-row-label">App version</span>
-            <span class="settings-row-value">{{ appVersion }}</span>
+        </section>
+
+        <section class="settings-section" aria-labelledby="settings-about-title">
+          <h2 id="settings-about-title" class="settings-section-title">
+            About
+          </h2>
+          <div class="settings-card">
+            <p class="settings-about-copy">
+              FeatherBase is an offline-ready field guide to the birds of the Indian subcontinent.
+            </p>
+            <div class="settings-row settings-row--desktop-only">
+              <span class="settings-row-label">App</span>
+              <span class="settings-row-value">FeatherBase</span>
+            </div>
+            <div class="settings-row">
+              <span class="settings-row-label">App version</span>
+              <span class="settings-row-value settings-row-mono">{{ appVersion }}</span>
+            </div>
+            <div class="settings-row">
+              <span class="settings-row-label">Data sources</span>
+              <span class="settings-row-value">eBird, Wikipedia &amp; LLMs</span>
+            </div>
+            <a
+              href="https://github.com/sagnikb7/featherBase"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="settings-row settings-row-link"
+            >
+              <span class="settings-row-label">Source</span>
+              <span class="settings-row-value settings-row-github">
+                <div i-ph-github-logo class="settings-github-icon" />
+                sagnikb7/featherBase
+                <div i-ph-arrow-up-right class="settings-external-icon" />
+              </span>
+            </a>
           </div>
-          <div class="settings-row">
-            <span class="settings-row-label">Data sources</span>
-            <span class="settings-row-value">eBird, Wikipedia &amp; LLMs</span>
-          </div>
-          <a
-            href="https://github.com/sagnikb7/featherBase"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="settings-row settings-row-link"
-          >
-            <span class="settings-row-label">Source</span>
-            <span class="settings-row-value settings-row-github">
-              <div i-ph-github-logo class="settings-github-icon" />
-              sagnikb7/featherBase
-              <div i-ph-arrow-up-right class="settings-external-icon" />
-            </span>
-          </a>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
     <footer class="settings-footer">
       © 2025–{{ copyrightYear }} FeatherBase

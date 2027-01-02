@@ -1249,14 +1249,12 @@
         <div class="kpi-card">
           <svg class="ring-svg" width="64" height="64" viewBox="0 0 42 42" aria-hidden="true">
             <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-pending)" stroke-width="4.6" />
-            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v1)" stroke-width="4.6" stroke-dasharray="43.8 56.2" stroke-dashoffset="0" />
-            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v2)" stroke-width="4.6" stroke-dasharray="36.6 63.4" stroke-dashoffset="0" />
-            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v3)" stroke-width="4.6" stroke-dasharray="29.4 70.6" stroke-dashoffset="0" />
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v3)" stroke-width="4.6" stroke-dasharray="46.6 53.4" stroke-dashoffset="0" />
           </svg>
           <div class="kpi-meta">
             <div class="kpi-label">Species data collected</div>
-            <div class="kpi-value">610 / 1,394</div>
-            <div class="kpi-detail">510 rich v2/v3 · 100 v1 · 784 left</div>
+            <div class="kpi-value">650 / 1,394</div>
+            <div class="kpi-detail">650 v3 verified · 0 v1/v2 · 744 left</div>
           </div>
         </div>
 
@@ -1264,12 +1262,12 @@
         <div class="kpi-card">
           <svg class="ring-svg" width="64" height="64" viewBox="0 0 42 42" aria-hidden="true">
             <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-pending)" stroke-width="4.6" />
-            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v3)" stroke-width="4.6" stroke-dasharray="36.6 63.4" stroke-dashoffset="0" />
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-v3)" stroke-width="4.6" stroke-dasharray="46.6 53.4" stroke-dashoffset="0" />
           </svg>
           <div class="kpi-meta">
             <div class="kpi-label">v3 two-agent verified</div>
-            <div class="kpi-value">510 / 1,394</div>
-            <div class="kpi-detail">Batches 01–50 &amp; 61 in MongoDB</div>
+            <div class="kpi-value">650 / 1,394</div>
+            <div class="kpi-detail">Batches 01–65 in MongoDB</div>
           </div>
         </div>
 
@@ -1277,12 +1275,12 @@
         <div class="kpi-card">
           <svg class="ring-svg" width="64" height="64" viewBox="0 0 42 42" aria-hidden="true">
             <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-pending)" stroke-width="4.6" />
-            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-img-ok)" stroke-width="4.6" stroke-dasharray="43.76 56.24" stroke-dashoffset="0" />
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--status-img-ok)" stroke-width="4.6" stroke-dasharray="46.63 53.37" stroke-dashoffset="0" />
           </svg>
           <div class="kpi-meta">
             <div class="kpi-label">Image collection resolved</div>
-            <div class="kpi-value">610 / 1,394</div>
-            <div class="kpi-detail">607 in CDN (2,417 JPGs) + 3 extinct</div>
+            <div class="kpi-value">650 / 1,394</div>
+            <div class="kpi-detail">647 in CDN (2,559 JPGs) + 3 extinct</div>
           </div>
         </div>
 
@@ -1309,14 +1307,14 @@
               <h2 class="section-heading">Track A — Species data &amp; verification</h2>
               <p class="section-sub">Hover segments to inspect exact serial ranges across v3, legacy v2, v1, and ungenerated species.</p>
             </div>
-            <span class="serial-badge">43.8% in DB / staged</span>
+            <span class="serial-badge">46.6% in DB / staged</span>
           </div>
 
-          <div class="progress-bar-track" role="img" aria-label="Data progress: 510 v3 verified, 0 April v2, 100 v1 baseline, 784 remaining">
+          <div class="progress-bar-track" role="img" aria-label="Data progress: 650 v3 verified, 0 April v2, 0 v1 baseline, 744 remaining">
             <div
               class="progress-seg"
-              style="width: 36.6%; background: var(--status-v3);"
-              onmousemove="showTip(event, 'v3_verified (fb-pipeline-v3.0): 510 species — #0001–0500 & #0601–0610 (all in MongoDB)')"
+              style="width: 46.6%; background: var(--status-v3);"
+              onmousemove="showTip(event, 'v3_verified (fb-pipeline-v3.0): 650 species — #0001–0650 (all in MongoDB)')"
               onmouseleave="hideTip()"
             ></div>
             <div
@@ -1327,14 +1325,14 @@
             ></div>
             <div
               class="progress-seg"
-              style="width: 7.2%; background: var(--status-v1);"
-              onmousemove="showTip(event, 'v1_needs_v2 (legacy-v1-2024): 100 species — #0501–0600')"
+              style="width: 0%; background: var(--status-v1);"
+              onmousemove="showTip(event, 'v1_needs_v2 (legacy-v1-2024): 0 species remaining')"
               onmouseleave="hideTip()"
             ></div>
             <div
               class="progress-seg"
-              style="width: 56.2%; background: var(--status-pending);"
-              onmousemove="showTip(event, 'pending_new: 784 new species remaining — #0611–1394')"
+              style="width: 53.4%; background: var(--status-pending);"
+              onmousemove="showTip(event, 'pending_new: 744 new species remaining — #0651–1394')"
               onmouseleave="hideTip()"
             ></div>
           </div>
@@ -1345,7 +1343,7 @@
                 <span class="swatch" style="background: var(--status-v3);"></span>
                 <span>Done — Two-agent verified (<code>fb-pipeline-v3.0</code>)</span>
               </span>
-              <span class="ledger-count">510 spp · 0001–0500, 0601–0610</span>
+              <span class="ledger-count">650 spp · 0001–0650</span>
             </div>
             <div class="ledger-row">
               <span class="ledger-left">
@@ -1359,14 +1357,14 @@
                 <span class="swatch" style="background: var(--status-v1);"></span>
                 <span>In catalog (v1 baseline) — Needs v3 enrichment</span>
               </span>
-              <span class="ledger-count">100 spp · 0501–0600</span>
+              <span class="ledger-count">0 spp · all upgraded</span>
             </div>
             <div class="ledger-row">
               <span class="ledger-left">
                 <span class="swatch" style="background: var(--status-pending);"></span>
                 <span>Remaining — New species to generate &amp; verify</span>
               </span>
-              <span class="ledger-count">784 spp · 0611–1394</span>
+              <span class="ledger-count">744 spp · 0651–1394</span>
             </div>
           </div>
         </article>
@@ -1376,28 +1374,28 @@
           <div class="panel-header">
             <div>
               <h2 class="section-heading">Track B — Image collection &amp; compression</h2>
-              <p class="section-sub">All 610 cataloged species (#0001–0610) are resolved and skipped in 0 ms; only #0611–1394 need photo collection.</p>
+              <p class="section-sub">All 650 cataloged species (#0001–0650) are resolved and skipped in 0 ms; only #0651–1394 need photo collection.</p>
             </div>
-            <span class="serial-badge">43.8% resolved</span>
+            <span class="serial-badge">46.6% resolved</span>
           </div>
 
-          <div class="progress-bar-track" role="img" aria-label="Image progress: 607 complete in CDN, 3 extinct with no images, 784 remaining">
+          <div class="progress-bar-track" role="img" aria-label="Image progress: 647 complete in CDN, 3 extinct with no images, 744 remaining">
             <div
               class="progress-seg"
-              style="width: 43.5%; background: var(--status-img-ok);"
-              onmousemove="showTip(event, 'complete: 607 species (2,417 mozjpeg JPEGs in birdImages CDN — auto-skipped)')"
+              style="width: 46.4%; background: var(--status-img-ok);"
+              onmousemove="showTip(event, 'complete: 647 species (2,559 mozjpeg JPEGs in birdImages CDN, 647 local thumbs — auto-skipped)')"
               onmouseleave="hideTip()"
             ></div>
             <div
               class="progress-seg"
-              style="width: 0.9%; background: var(--status-img-na);"
+              style="width: 0.2%; min-width: 4px; background: var(--status-img-na);"
               onmousemove="showTip(event, 'no_images_available: 3 extinct/unphotographed species (#0033 Pink-headed duck, #0064 Manipur bush quail, #0065 Himalayan quail)')"
               onmouseleave="hideTip()"
             ></div>
             <div
               class="progress-seg"
-              style="width: 55.6%; background: var(--status-pending);"
-              onmousemove="showTip(event, 'pending: 784 new species (#0611–1394) awaiting CC-licensed / CDN photos')"
+              style="width: 53.4%; background: var(--status-pending);"
+              onmousemove="showTip(event, 'pending: 744 new species (#0651–1394) awaiting CC-licensed / CDN photos')"
               onmouseleave="hideTip()"
             ></div>
           </div>
@@ -1408,7 +1406,7 @@
                 <span class="swatch" style="background: var(--status-img-ok);"></span>
                 <span>Done — Optimised &amp; published in <code>birdImages</code> CDN</span>
               </span>
-              <span class="ledger-count">607 spp · 2,417 JPGs</span>
+              <span class="ledger-count">647 spp · 2,559 JPGs</span>
             </div>
             <div class="ledger-row">
               <span class="ledger-left">
@@ -1422,14 +1420,14 @@
                 <span class="swatch" style="background: var(--status-v2);"></span>
                 <span>Wikipedia clean Markdown archived (<code>wiki_archive/</code>)</span>
               </span>
-              <span class="ledger-count">510 / 1,394 cached</span>
+              <span class="ledger-count">650 / 1,394 cached</span>
             </div>
             <div class="ledger-row">
               <span class="ledger-left">
                 <span class="swatch" style="background: var(--status-pending);"></span>
                 <span>Remaining — New species needing photos</span>
               </span>
-              <span class="ledger-count">784 spp · 0611–1394</span>
+              <span class="ledger-count">744 spp · 0651–1394</span>
             </div>
           </div>
         </article>
@@ -1568,7 +1566,7 @@
               <g id="fnode-imgskip" class="flow-node" tabindex="0" role="button" onclick="inspectStage('imgskip')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectStage('imgskip');}">
                 <rect x="470" y="224" width="180" height="52" rx="26" class="node-box" />
                 <text x="560" y="247" text-anchor="middle" font-size="12" font-weight="600" fill="var(--status-img-ok)">Instant 0 ms skip</text>
-                <text x="560" y="264" text-anchor="middle" font-size="12" fill="var(--ink-muted)">607 done + 3 extinct</text>
+                <text x="560" y="264" text-anchor="middle" font-size="12" fill="var(--ink-muted)">647 done + 3 extinct</text>
               </g>
 
               <g id="fnode-imgcollect" class="flow-node" tabindex="0" role="button" onclick="inspectStage('imgcollect')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();inspectStage('imgcollect');}">
@@ -1693,9 +1691,9 @@
           <div class="sim-box">
             <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px;">
               <label for="batch-slider" style="font-weight: 600; font-size: 0.9rem;">Simulate remaining batches</label>
-              <span id="sim-count" class="serial-badge">119 batches (1,190 spp)</span>
+              <span id="sim-count" class="serial-badge">75 batches (744 spp)</span>
             </div>
-            <input id="batch-slider" class="sim-slider" type="range" min="1" max="119" value="119" oninput="updateCostSim()" />
+            <input id="batch-slider" class="sim-slider" type="range" min="1" max="75" value="75" oninput="updateCostSim()" />
 
             <div class="ledger-list">
               <div class="ledger-row">
@@ -1725,7 +1723,7 @@
             <h2 class="section-heading">Recorded run costs &amp; token usage</h2>
             <p class="section-sub">Estimated API-equivalent cost using the 75/25 Hydrogen + Neon blend (<code>$1.875/1M in</code>, <code>$0.469/1M cache read</code>, <code>$9.375/1M out</code>). Prior-session batches without granular cache splits use the <code>~$0.68 / 10 spp</code> simulator rate.</p>
           </div>
-          <span class="serial-badge">510 spp · ~$30.73 total</span>
+          <span class="serial-badge">650 spp · ~$37.92 total</span>
         </div>
         <div style="overflow-x: auto;">
           <table style="width: 100%; border-collapse: collapse; font-size: 0.86rem;">
@@ -2482,30 +2480,21 @@
       let isLight = true;
       let note = 'New Wikipedia species appended safely above #0600.';
 
-      if (batchNo >= 1 && batchNo <= 40) {
+      if (batchNo >= 1 && batchNo <= 65) {
         dataStatus = 'v3 verified — 10/10 stamped fb-pipeline-v3.0 in MongoDB (data/birdsV2/' + batchNo + '.json)';
         dataColor = 'var(--status-v3)';
         isLight = false;
-        note = batchNo === 1
-          ? 'Includes Fulvous whistling duck (#0001) & Lesser whistling duck (#0002); pushed to MongoDB with images complete.'
-          : 'Enriched from archived Wikipedia Markdown + eBird taxonomy and pushed to MongoDB (images auto-skipped).';
-      } else if (batchNo === 61) {
-        dataStatus = 'v3 verified — 10/10 stamped fb-pipeline-v3.0 in MongoDB (data/birdsV2/61.json)';
-        dataColor = 'var(--status-v3)';
-        isLight = false;
-        note = 'Full 10-species batch: Barnacle goose (#0601) through Rufous-backed dwarf kingfisher (#0610), pushed to MongoDB with all 40 images in birdImages CDN.';
-      } else if (batchNo >= 41 && batchNo <= 50) {
-        dataStatus = 'April v2 enriched — 10/10 legacy-v2-2026.04 (eligible for v3 re-audit)';
-        dataColor = 'var(--status-v2)';
-        isLight = false;
-        note = 'Previously enriched in April 2026; can be re-audited later with --track reverify-legacy.';
-      } else if (batchNo >= 51 && batchNo <= 60) {
-        dataStatus = 'v1 baseline in MongoDB — 10/10 awaiting v3 enrichment';
-        dataColor = 'var(--status-v1)';
-        isLight = false;
-        note = batchNo === 51
-          ? 'Recommended next local enrichment batch (#0501–0510 -> data/birdsV2/51.json).'
-          : 'Existing v1 MongoDB records with locked serials.';
+        if (batchNo === 1) {
+          note = 'Includes Fulvous whistling duck (#0001) & Lesser whistling duck (#0002); pushed to MongoDB with images complete.';
+        } else if (batchNo === 61) {
+          note = 'Full 10-species batch: Barnacle goose (#0601) through Rufous-backed dwarf kingfisher (#0610), pushed to MongoDB with all 40 images in birdImages CDN.';
+        } else if (batchNo >= 62 && batchNo <= 65) {
+          note = 'New species batch (#0611–0650) verified and pushed to MongoDB with images complete in birdImages CDN.';
+        } else {
+          note = 'Enriched from archived Wikipedia Markdown + eBird taxonomy and pushed to MongoDB (images auto-skipped).';
+        }
+      } else if (batchNo === 66) {
+        note = 'Recommended next new-species batch (#0651–0660 -> data/birdsV2/66.json).';
       }
 
       let imgStatus = 'Pending image collection (0/' + count + ' imaged)';
@@ -2519,7 +2508,7 @@
         imgStatus = 'Resolved — 8 in birdImages CDN + 2 unphotographed (#0064, #0065)';
         imgColor = 'var(--status-img-na)';
         note = 'Contains #0064 Manipur bush quail & #0065 Himalayan quail, marked no_images_available.';
-      } else if (batchNo <= 61) {
+      } else if (batchNo <= 65) {
         imgStatus = 'Complete — 10/10 optimised in birdImages CDN (0 ms auto-skip)';
         imgColor = 'var(--status-img-ok)';
       }
@@ -2537,8 +2526,8 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         const lightCell = (matrixMode === 'data' && info.isLight)
-          || (matrixMode === 'img' && b > 61)
-          || (matrixMode === 'split' && b > 61);
+          || (matrixMode === 'img' && b > 65)
+          || (matrixMode === 'split' && b > 65);
         btn.className = 'batch-cell'
           + (b === selectedBatch ? ' is-selected' : '')
           + (lightCell ? ' is-light-cell' : '');
@@ -2662,7 +2651,7 @@
       });
       rows.push(
         '<tr style="font-weight: 600;">' +
-          '<td colspan="6" style="padding: 10px;">Total across 51 completed v3 batches (510 species)</td>' +
+          '<td colspan="6" style="padding: 10px;">Total across 65 completed v3 batches (650 species)</td>' +
           '<td style="padding: 10px; text-align: right; color: var(--accent);">~$' + totalCost.toFixed(2) + '</td>' +
         '</tr>'
       );
@@ -2775,7 +2764,7 @@
         cmd: 'Default behavior (pass --force only to re-scrape)',
         files: '0 network requests, 0 browser launches',
         engine: 'shouldSkipBirdImageScrape()',
-        guard: 'Skips all 607 imaged species plus #0033 Pink-headed duck, #0064 Manipur bush quail, and #0065 Himalayan quail.'
+        guard: 'Skips all 647 imaged species plus #0033 Pink-headed duck, #0064 Manipur bush quail, and #0065 Himalayan quail.'
       },
       imgcollect: {
         badge: 'Track B1',
@@ -2839,7 +2828,7 @@
     // ── Cost Simulator (Tab 3) ──
     function updateCostSim() {
       const batches = Number(document.getElementById('batch-slider').value);
-      const spp = batches * 10;
+      const spp = Math.min(batches * 10, 744);
       const tokensM = (batches * 0.282).toFixed(1);
       const carbon = (batches * 1.42).toFixed(2);
       const hybrid = (batches * 0.68).toFixed(2);
@@ -2878,7 +2867,7 @@
             '<rect x="24" y="48" width="184" height="58" rx="6" fill="var(--surface-inset)" stroke="var(--border)"/>' +
             '<text x="34" y="68" font-size="12" font-weight="600" fill="var(--ink)">[1/5] pipeline-status.js</text>' +
             '<text x="34" y="85" font-size="11" fill="var(--ink-muted)">Filters to pending serials only</text>' +
-            '<text x="34" y="99" font-size="10.5" fill="var(--status-img-ok)">607 complete + 3 extinct = 0 ms skip</text>' +
+            '<text x="34" y="99" font-size="10.5" fill="var(--status-img-ok)">647 complete + 3 extinct = 0 ms skip</text>' +
 
             '<rect x="24" y="128" width="184" height="60" rx="6" fill="var(--surface-inset)" stroke="var(--border)"/>' +
             '<text x="34" y="148" font-size="12" font-weight="600" fill="var(--ink)">Node --env-file wrapper</text>' +
@@ -2930,7 +2919,7 @@
             '<path d="M 590 214 L 590 244 L 212 244" class="flow-edge-dashed" marker-end="url(#sk-arr)"/>' +
           '</svg>',
         steps: [
-          { badge: 'Step 1/5', env: 'macOS · Node', title: 'Pending-only status filter', body: 'Calls pipeline-status.js --serials "<range>". Any species marked complete (607) or no_images_available (3) exits in 0 ms before touching Docker.', io: 'Reads: india_birds_master.csv → Emits: pending serial list' },
+          { badge: 'Step 1/5', env: 'macOS · Node', title: 'Pending-only status filter', body: 'Calls pipeline-status.js --serials "<range>". Any species marked complete (647) or no_images_available (3) exits in 0 ms before touching Docker.', io: 'Reads: india_birds_master.csv → Emits: pending serial list' },
           { badge: 'Step 2/5', env: 'Docker · Chromium', title: 'Quote-safe env + bind-mount scrape', body: 'Node --env-file strips quotes from birdsImgCollector/.env and runs docker with -e MONGO_URI (no secret on CLI), RW ./images mount, and RO ../birdImages mount.', io: 'Writes: birdsImgCollector/images/*.jpg + Atlas meta.images' },
           { badge: 'Step 3/5', env: 'macOS · arm64', title: 'mozjpeg web compression & cleanup', body: 'Runs ImageBench CLI (--preset web --metadata remove-all), verifies every staged filename exists in birdImages, then deletes raw staged JPGs.', io: 'Moves: images/*.jpg → birdImages/.../optimised_birds/*.jpg' },
           { badge: 'Step 4/5', env: 'macOS · Node', title: 'Master CSV inventory refresh', body: 'Reconciles birdImages directory filenames back into DataCollector/india_birds_master.csv so has_images=true and image_count=4 are persisted.', io: 'Updates: DataCollector/india_birds_master.csv' },
@@ -3022,7 +3011,7 @@
             '<rect x="266" y="64" width="196" height="104" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>' +
             '<text x="278" y="88" font-size="12" font-weight="700" fill="var(--ink)">2 · MongoDB Atlas Read</text>' +
             '<text x="278" y="108" font-size="11" fill="var(--ink-muted)">• Sorted by serialNumber: 1</text>' +
-            '<text x="278" y="126" font-size="11" fill="var(--ink-muted)">• 610 birds + 607 meta docs</text>' +
+            '<text x="278" y="126" font-size="11" fill="var(--ink-muted)">• 650 birds + 647 meta docs</text>' +
             '<text x="278" y="144" font-size="10.5" fill="var(--accent)">• Read-only against production</text>' +
 
             '<rect x="504" y="24" width="396" height="84" rx="7" fill="var(--surface)" stroke="var(--status-img-ok)" stroke-width="1.6"/>' +

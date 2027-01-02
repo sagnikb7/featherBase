@@ -4,12 +4,12 @@
   let preference = 'dark'
   try {
     const saved = JSON.parse(localStorage.getItem('featherbase-settings') || 'null')
-    if (saved)
+    if (saved && saved.theme)
       preference = saved.theme
   }
   catch {}
   const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-  const mode = Object.hasOwn(colors, preference) ? preference : system
+  const mode = Object.hasOwn(colors, preference) ? preference : (preference === 'auto' ? system : 'dark')
   root.classList.toggle('dark', mode !== 'light')
   root.classList.toggle('midnight', mode === 'midnight')
   document.querySelector('meta[name="theme-color"]').content = colors[mode]
