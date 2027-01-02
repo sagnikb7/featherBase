@@ -457,7 +457,28 @@
   }
 
   .botd-card:not(.botd-card--text) {
-    grid-template-columns: minmax(0, 1fr) clamp(260px, 30vw, 420px);
+    grid-template-columns: minmax(0, 1fr) clamp(234px, min(28vw, 35svh), 390px);
+    margin-bottom: var(--space-3);
+  }
+
+  .botd-copy {
+    padding: clamp(14px, 1.8svh, 24px) clamp(20px, 2.2vw, 32px);
+  }
+
+  .botd-kicker {
+    margin-bottom: var(--space-2);
+  }
+
+  .botd-name {
+    font-size: clamp(1.6rem, 3.2svh, 2.5rem);
+  }
+
+  .botd-summary {
+    margin-top: var(--space-2);
+  }
+
+  .botd-footer {
+    margin-top: var(--space-3);
   }
 
   .botd-media {
@@ -735,7 +756,7 @@
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     gap: var(--space-2);
-    padding-top: var(--space-3);
+    padding-top: var(--space-2);
   }
 
   .page-hero {
@@ -752,18 +773,18 @@
   }
 
   .page-hero-mark {
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
   }
 
   .search-container {
-    margin: 0 auto var(--space-3);
+    margin: 0 auto var(--space-2);
     padding-inline: 10px;
   }
 
   .search-container input[type='text'] {
-    min-height: 44px;
-    padding-block: var(--space-2);
+    min-height: 40px;
+    padding-block: 7px;
   }
 
   .search-container input[type='text']::placeholder {
@@ -771,30 +792,30 @@
   }
 
   .group-chips {
-    margin-top: var(--space-3);
+    margin-top: var(--space-2);
   }
 
   .group-chip {
-    min-height: 36px;
-    padding-inline: var(--space-3);
+    min-height: 34px;
+    padding: 4px var(--space-3);
   }
 
   .botd-card {
     margin-left: 10px;
     margin-right: 10px;
-    margin-bottom: var(--space-3);
+    margin-bottom: var(--space-2);
   }
 
   .botd-copy {
-    padding: var(--space-3);
+    padding: 10px var(--space-3);
   }
 
   .botd-media {
-    min-height: 136px;
+    min-height: 112px;
   }
 
   .botd-name {
-    font-size: var(--text-xl);
+    font-size: 1.15rem;
   }
 
   .botd-sci {
@@ -808,7 +829,12 @@
   }
 
   .botd-kicker {
-    margin-bottom: var(--space-2);
+    margin-bottom: 6px;
+  }
+
+  .botd-kicker .botd-chip {
+    min-block-size: 24px;
+    font-size: 11px;
   }
 
   .botd-cta {
@@ -818,7 +844,7 @@
   }
 
   .botd-footer {
-    margin-block: var(--space-2) 0;
+    margin-block: 6px 0;
   }
 
   .index-header {

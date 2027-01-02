@@ -16,7 +16,7 @@ declare module 'vue' {
     DiscoverPaletteShelf: typeof import('./src/components/DiscoverPaletteShelf.vue')['default']
     FieldTooltip: typeof import('./src/components/FieldTooltip.vue')['default']
     HdVoiceModal: typeof import('./src/components/HdVoiceModal.vue')['default']
-    InstallBanner: typeof import('./src/components/InstallBanner.vue')['default']
+    InstallAppModal: typeof import('./src/components/InstallAppModal.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     SerialBadge: typeof import('./src/components/SerialBadge.vue')['default']

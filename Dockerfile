@@ -8,9 +8,9 @@ RUN corepack enable && corepack prepare pnpm@10.34.5 --activate
 FROM base AS web-build
 ARG VITE_IMG_DELIVERY_MODE=offline
 ENV VITE_IMG_DELIVERY_MODE=${VITE_IMG_DELIVERY_MODE}
-COPY package.json pnpm-lock.yaml ./
 COPY web/package.json web/pnpm-lock.yaml ./web/
 RUN pnpm --dir web install --frozen-lockfile
+COPY package.json ./
 COPY web ./web
 RUN pnpm --dir web build
 

@@ -845,9 +845,9 @@
   .bird-detail {
     grid-template-rows: auto;
     align-items: start;
-    padding-block: var(--space-3) var(--space-8);
+    padding-block: var(--space-2) var(--space-8);
     column-gap: var(--space-5);
-    row-gap: var(--space-4);
+    row-gap: var(--space-3);
   }
 
   .bird-detail-image {
@@ -876,11 +876,15 @@
   }
 
   .bird-detail-intro .bird-nav-row {
-    margin-block-end: var(--space-2);
+    margin-block-end: var(--space-1);
+  }
+
+  .bird-detail-intro .bird-nav-btn {
+    min-height: 28px;
   }
 
   .bird-detail-intro :is(.bird-identity, .bird-badges) {
-    margin-block-end: var(--space-3);
+    margin-block-end: var(--space-2);
   }
 
   .bird-detail-intro .detail-callout-wrap {
@@ -891,23 +895,107 @@
     margin-block-end: 0;
   }
 
+  .bird-detail-intro .detail-callout-actions {
+    margin-top: 6px;
+  }
+
+  .bird-detail-intro .detail-callout-listen {
+    min-height: 28px;
+  }
+
   .intro-meta {
     align-self: start;
     margin-block-end: 0;
   }
 
+  .intro-meta.intro-meta--v3 {
+    gap: var(--space-2);
+  }
+
+  .intro-meta-plumage {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .intro-meta-plumage .plumage-swatch-list {
+    padding-top: 0;
+  }
+
+  .intro-meta-specs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2) var(--space-4);
+    padding-top: var(--space-2);
+  }
+
   .bird-detail-panel {
     align-self: start;
-    padding-block: var(--space-4);
-    padding-inline: var(--space-5);
+    padding: var(--space-3) var(--space-4);
   }
 
   .bird-detail-panel .panel-title {
-    margin-block-end: var(--space-3);
+    font-size: var(--text-base);
+    margin-block-end: 6px;
+  }
+
+  .bird-detail-panel .tag-row {
+    gap: 6px;
+  }
+
+  .bird-detail-panel .detail-tag {
+    padding: 3px 10px;
+    font-size: 12px;
+  }
+
+  .bird-detail-panel .location-chip {
+    min-height: 26px;
+    padding: 2px 9px;
   }
 
   .detail-meta--stacked {
-    row-gap: var(--space-3);
+    row-gap: 6px;
+  }
+
+  .bird-v3-panel {
+    margin-block-start: var(--space-6);
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 820px) {
+  .bird-detail {
+    padding-block-start: 4px;
+    row-gap: 8px;
+  }
+
+  .bird-detail-intro .bird-name {
+    font-size: clamp(1.75rem, 3.4svh, 2.35rem);
+    line-height: 1.08;
+  }
+
+  .bird-detail-intro .detail-callout {
+    font-size: 0.84375rem;
+    line-height: 1.44;
+  }
+
+  .bird-detail-panel {
+    padding: 8px 14px;
+  }
+
+  .bird-detail-panel .tag-row {
+    gap: 4px 6px;
+  }
+
+  .bird-detail-panel .detail-tag {
+    padding: 2px 9px;
+    line-height: 1.25;
+  }
+
+  .bird-detail-panel .location-chip {
+    min-height: 24px;
+  }
+
+  .bird-detail-panel .detail-meta-label {
+    line-height: 1.2;
   }
 }
 
@@ -1030,7 +1118,8 @@
     left: var(--space-3);
   }
 
-  .bird-habitat {
+  .bird-diet,
+  .bird-overview + .bird-habitat {
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   }
 
@@ -1041,7 +1130,7 @@
       100svh - var(--bottom-tab-height) - env(safe-area-inset-top, 0px) -
         env(safe-area-inset-bottom, 0px)
     );
-    padding-bottom: var(--space-6);
+    padding-bottom: var(--space-4);
   }
 
   .bird-gallery {
@@ -1123,8 +1212,8 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
-    gap: var(--space-3);
-    padding-block-start: var(--space-2);
+    gap: var(--space-2);
+    padding-block-start: var(--space-1);
     padding-block-end: 0;
     margin-top: 0;
     border-radius: 0;
@@ -1186,7 +1275,8 @@
   }
 
   .bird-detail-intro .detail-callout {
-    margin: var(--space-2) 0 0;
+    margin: var(--space-1) 0 0;
+    line-height: 1.45;
   }
 
   .detail-callout--clamped {
@@ -1231,15 +1321,9 @@
 
   .bird-overview .intro-meta {
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    margin-block-start: var(--space-4);
-    padding-block: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .bird-overview .bird-diet {
     margin-block-start: auto;
-    padding-block: var(--space-5) 0;
-    background: transparent;
+    padding-block: var(--space-3) 0;
+    overflow-wrap: anywhere;
   }
 
   .bird-diet .panel-title {
@@ -1247,9 +1331,47 @@
   }
 }
 
-@media (max-width: 640px) and (max-height: 640px) {
+@media (max-width: 640px) and (max-height: 730px) {
+  .detail-callout--clamped {
+    -webkit-line-clamp: 2;
+  }
+
+  .detail-callout-actions {
+    margin-top: 2px;
+  }
+
+  .detail-callout-listen,
+  .detail-callout-toggle {
+    min-height: 28px;
+    padding-block: 1px;
+  }
+
+  .bird-badges {
+    row-gap: 4px;
+  }
+
+  .bird-share-cta {
+    min-block-size: 38px;
+  }
+
+  .carousel-dot,
+  .gallery-species-button {
+    min-height: 36px;
+    min-block-size: 36px;
+  }
+
   .bird-overview {
-    padding-bottom: var(--space-4);
+    padding-bottom: 6px;
+  }
+
+  .bird-overview .intro-meta {
+    padding-block-start: 6px;
+  }
+}
+
+@media (max-width: 640px) and (max-height: 680px) {
+  .bird-overview {
+    padding-bottom: 6px;
   }
 
   .bird-detail .bird-detail-image {
@@ -1262,38 +1384,7 @@
   }
 
   .bird-gallery + .bird-detail-intro {
-    row-gap: var(--space-2);
-  }
-
-  .bird-overview .intro-meta {
-    margin-block-start: var(--space-3);
-  }
-
-  .bird-overview .bird-diet {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: baseline;
-    gap: var(--space-2);
-    padding-block-start: var(--space-3);
-  }
-
-  .bird-diet .panel-title {
-    margin: 0;
-  }
-
-  .bird-diet .tag-row {
-    display: block;
-    font-size: var(--text-sm);
-  }
-
-  .bird-diet .detail-tag {
-    display: inline;
-    padding: 0;
-    background: transparent;
-  }
-
-  .bird-diet .detail-tag:not(:last-child)::after {
-    content: ', ';
+    row-gap: var(--space-1);
   }
 }
 
@@ -1476,9 +1567,26 @@
 }
 
 @media (max-width: 640px) {
+  .bird-overview .intro-meta.intro-meta--v3 {
+    gap: var(--space-2);
+  }
+
+  .intro-meta-plumage {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .intro-meta-plumage .plumage-swatch-list {
+    padding-top: 0;
+  }
+
   .intro-meta-specs {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-2) var(--space-3);
+    padding-top: var(--space-2);
   }
 
   .intro-meta-specs .detail-meta-item {

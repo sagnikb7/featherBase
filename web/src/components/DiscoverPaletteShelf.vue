@@ -58,10 +58,10 @@ const paletteSwatches = computed(() => getPlumageSwatches(props.palette?.colors)
     </div>
 
     <div class="discover-palette-grid">
-      <a
+      <RouterLink
         v-for="bird in palette.previewBirds"
         :key="bird.serialNumber"
-        :href="`/bird/${bird.serialNumber}`"
+        :to="`/bird/${bird.serialNumber}`"
         class="discover-photo-card"
       >
         <div class="discover-photo-media">
@@ -79,7 +79,7 @@ const paletteSwatches = computed(() => getPlumageSwatches(props.palette?.colors)
           </div>
           <span class="discover-photo-sci">{{ bird.scientificName }}</span>
         </div>
-      </a>
+      </RouterLink>
     </div>
   </section>
 </template>

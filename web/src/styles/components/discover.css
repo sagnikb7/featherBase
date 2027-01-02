@@ -688,8 +688,42 @@
 
 /* ── Desktop (>=1024px) ── */
 @media (min-width: 1024px) {
+  .home-opening--discover {
+    display: flex;
+    flex-direction: column;
+    min-block-size: calc(100svh - 52px);
+    padding-bottom: var(--space-3);
+  }
+
   .discover-palette {
+    flex: 1;
     max-width: none;
+    margin-bottom: 0;
+    padding: clamp(14px, 1.8svh, 22px) var(--space-5);
+    gap: clamp(10px, 1.4svh, 16px);
+  }
+
+  .discover-palette .discover-section-copy {
+    gap: 2px;
+  }
+
+  .discover-palette .discover-palette-grid {
+    flex: 1;
+  }
+
+  .discover-palette .discover-photo-media {
+    flex: 1;
+    aspect-ratio: auto;
+    min-height: 104px;
+  }
+
+  .discover-palette .discover-photo-media .bird-img {
+    object-position: center 25%;
+  }
+
+  .discover-palette .discover-photo-caption {
+    padding: 8px 12px;
+    gap: 2px;
   }
 
   .discover-feed,
@@ -715,6 +749,42 @@
   }
 }
 
+/* ── Tablet (641px..1023px) ── */
+@media (641px <= width < 1024px) {
+  .home-opening--discover {
+    display: flex;
+    flex-direction: column;
+    min-block-size: calc(
+      100svh - var(--bottom-tab-height) - env(safe-area-inset-top, 0px) -
+        env(safe-area-inset-bottom, 0px)
+    );
+    padding-bottom: var(--space-3);
+  }
+
+  .home-opening--discover > .search-container {
+    width: 100%;
+  }
+
+  .discover-palette {
+    flex: 1;
+    width: calc(100% - 2 * var(--space-4));
+    margin-bottom: 0;
+    padding: var(--space-4);
+    gap: var(--space-3);
+  }
+
+  .discover-palette .discover-palette-grid {
+    flex: 1;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+
+  .discover-palette .discover-photo-media {
+    flex: 1;
+    aspect-ratio: auto;
+    min-height: 96px;
+  }
+}
+
 /* ── Phone (<=640px) ── */
 @media (max-width: 640px) {
   .home-opening--discover {
@@ -724,7 +794,7 @@
       100svh - var(--bottom-tab-height) - env(safe-area-inset-top, 0px) -
         env(safe-area-inset-bottom, 0px)
     );
-    padding-bottom: var(--space-4);
+    padding-bottom: 10px;
   }
 
   .home-opening--discover > .search-container {
@@ -732,8 +802,77 @@
   }
 
   .discover-palette {
+    flex: 1;
     max-width: none;
-    margin: auto 10px 0;
+    margin: 0 10px;
+    padding: var(--space-3);
+    gap: 10px;
+  }
+
+  .discover-palette .discover-palette-grid {
+    flex: 1;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+
+  .discover-palette .discover-section-head {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .discover-palette .discover-section-copy {
+    flex: 1;
+    gap: 2px;
+  }
+
+  .discover-palette .discover-title {
+    font-size: 1.0625rem;
+    line-height: 1.2;
+  }
+
+  .discover-palette .discover-subtitle {
+    margin-top: 1px;
+    font-size: 12px;
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .discover-palette .discover-cta-link {
+    min-height: 28px;
+  }
+
+  .discover-palette .discover-photo-media {
+    flex: 1;
+    aspect-ratio: auto;
+    min-height: 58px;
+  }
+
+  .discover-palette .discover-photo-media .bird-img {
+    object-position: center 25%;
+  }
+
+  .discover-palette .discover-photo-caption {
+    padding: 6px 8px;
+    gap: 0;
+  }
+
+  .discover-palette .discover-photo-title-line {
+    align-items: center;
+    gap: 6px;
+  }
+
+  .discover-palette .discover-photo-name {
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .discover-palette .discover-photo-sci {
+    display: none;
   }
 
   .discover-feed {
@@ -741,7 +880,7 @@
     padding-inline: 10px;
   }
 
-  .discover-panel {
+  .discover-panel:not(.discover-palette) {
     padding: var(--space-4);
     gap: var(--space-4);
   }
@@ -754,24 +893,13 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .discover-photo-caption {
-    padding: var(--space-2);
-  }
-
   .discover-photo-card {
-    --badge-height: 1.1375rem;
-    --badge-width: 2.5rem;
-    --badge-font-size: 0.75rem;
+    --badge-height: 1.0625rem;
+    --badge-width: 2.35rem;
+    --badge-font-size: 0.7rem;
   }
 
-  .discover-photo-name {
-    font-size: var(--text-sm);
-    line-height: 1.3;
-  }
-
-  .discover-cta-link,
-  .discover-cta-btn,
-  .taxonomy-101-btn,
+  .discover-feed :is(.discover-cta-link, .discover-cta-btn, .taxonomy-101-btn),
   .lens-reset-btn {
     min-height: 40px;
   }

@@ -9,7 +9,7 @@ import { showToast } from '~/composables/toast'
 import type { PreparedBirdCard } from '~/composables/shareCard'
 import { prepareBirdCard, sharePreparedBirdCard } from '~/composables/shareCard'
 
-const { showInstallCard, isIOS, installApp } = usePwaInstall()
+const { showInstallCard, hasNativePrompt, isIOS, isMacSafari, installApp } = usePwaInstall()
 const hdVoice = useHdVoice()
 const appVersion: string = import.meta.env.VITE_APP_VERSION
 const copyrightYear = new Date().getFullYear()
@@ -241,7 +241,6 @@ async function spreadTheWord() {
 
       <section v-if="showInstallCard" class="settings-section">
         <h2 class="settings-section-title">
-          <div i-ph-device-mobile-duotone class="settings-section-icon" />
           Install
         </h2>
         <div class="settings-card">
@@ -253,11 +252,11 @@ async function spreadTheWord() {
                   Add to Home Screen
                 </p>
                 <p class="install-row-sub">
-                  {{ isIOS ? 'Share → Add to Home Screen' : 'Open FeatherBase from your home screen' }}
+                  {{ isIOS ? 'Share → Add to Home Screen' : isMacSafari ? 'File → Add to Dock…' : 'Open FeatherBase from your home screen' }}
                 </p>
               </div>
             </div>
-            <button v-if="!isIOS" class="install-pill-btn" @click="installApp">
+            <button v-if="hasNativePrompt" class="install-pill-btn" @click="installApp">
               Install
             </button>
           </div>
@@ -278,10 +277,7 @@ async function spreadTheWord() {
                 Offline catalog
               </p>
               <p class="spread-desc">
-                Saved species for offline browsing.
-              </p>
-              <p v-if="cacheSize" class="cache-size-label">
-                {{ cacheSize }} cached
+                Saved species for offline browsing.<span v-if="cacheSize" class="cache-size-inline"> · {{ cacheSize }}</span>
               </p>
               <p v-if="cacheClearFailed" class="spread-desc" role="status">
                 Couldn’t clear offline data. Try again.
@@ -376,9 +372,9 @@ async function spreadTheWord() {
         </h2>
         <div class="settings-card">
           <p class="settings-about-copy">
-            FeatherBase is an offline-ready field guide to the birds of the Indian subcontinent — built for backyard spotters, curious travelers, and dedicated birders.
+            FeatherBase is an offline-ready field guide to the birds of the Indian subcontinent.
           </p>
-          <div class="settings-row">
+          <div class="settings-row settings-row--desktop-only">
             <span class="settings-row-label">App</span>
             <span class="settings-row-value">FeatherBase</span>
           </div>

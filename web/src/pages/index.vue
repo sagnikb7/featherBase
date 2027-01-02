@@ -4,7 +4,6 @@ import BirdImage from '~/components/BirdImage.vue'
 import BirdListRow from '~/components/BirdListRow.vue'
 import DiscoverHome from '~/components/DiscoverHome.vue'
 import DiscoverPaletteShelf from '~/components/DiscoverPaletteShelf.vue'
-import InstallBanner from '~/components/InstallBanner.vue'
 import SerialBadge from '~/components/SerialBadge.vue'
 import { baseUrl, fetchDailyBird } from '~/composables'
 import { birdImageUrl } from '~/composables/birdImageUrl'
@@ -583,8 +582,6 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <InstallBanner />
-
       <template v-if="isDiscoverMode">
         <div v-if="botdLoading" class="botd-card botd-skeleton" aria-hidden="true">
           <div class="botd-copy">
@@ -595,9 +592,9 @@ onUnmounted(() => {
           <div class="botd-media" />
         </div>
 
-        <a
+        <RouterLink
           v-else-if="birdOfTheDay"
-          :href="`/bird/${birdOfTheDay.serialNumber}`"
+          :to="`/bird/${birdOfTheDay.serialNumber}`"
           class="botd-card"
           :class="{ 'botd-card--text': !dailyPhoto }"
         >
@@ -608,7 +605,9 @@ onUnmounted(() => {
                 Bird of the Day
               </span>
             </div>
-            <h2 class="botd-name">{{ birdOfTheDay.name }}</h2>
+            <h2 class="botd-name">
+              {{ birdOfTheDay.name }}
+            </h2>
             <p v-if="birdOfTheDay.scientificName" class="botd-sci">
               {{ birdOfTheDay.scientificName }}
             </p>
@@ -627,7 +626,7 @@ onUnmounted(() => {
           <div v-if="dailyPhoto" class="botd-media">
             <BirdImage :src="dailyPhoto" :colors="birdOfTheDay.colors" />
           </div>
-        </a>
+        </RouterLink>
 
         <DiscoverPaletteShelf
           :palette="dailyDiscover?.palette"

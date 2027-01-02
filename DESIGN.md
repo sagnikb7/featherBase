@@ -91,7 +91,7 @@ Rotate short placeholder hints at all widths for names, catalog numbers, scienti
 | Scientific name weight | 300 | 400 |
 | Serial number size | `--text-sm` | `--text-base` |
 
-On phones, keep the photo controls 8px from the identity block. Use any space left after sizing the photo to separate identification, measurements, and Diet. Diet closes the first viewport above the tabs, and Habitat & Range starts below the fold. The overview can grow and scroll when a short viewport or longer entry needs more room. At all widths, pair the species names with the share CTA (`Serial + Share icon`). Keep the scientific name at roughly half the common name’s size. Give the share button an accessible “Share bird card” label.
+On phones, keep the photo controls 8px from the identity block. Use any space left after sizing the photo to separate identification, `Plumage`, and `Size | Weight | Wingspan` biometrics, which close `.bird-overview` cleanly above the bottom tabs (`Diet` and `Habitat & Range` start below the fold so `Diet` is never bisected by the tab bar). At all widths, pair the species names with the share CTA (`Serial + Share icon`). Keep the scientific name at roughly half the common name’s size. Give the share button an accessible “Share bird card” label.
 
 On desktop (`>640px`), `.bird-nav-row` above the species title uses the same four-digit `DM Mono` neighbor serial numbers as mobile (`‹ 0189` and `0191 ›`) while leaving `.bird-gallery` and `.bird-gallery--with-controls` untouched. Below-overview panels (`Habitat & Range`, `Diet`, `Field Notes`, `Classification & Reference`) use `grid-template-rows: auto` and `align-items: start` so shorter cards never stretch empty space or slice awkwardly at the bottom viewport edge.
 
@@ -155,7 +155,7 @@ Route `/settings`. Layout uses a centered column up to 720px on smaller screens 
 
 On phones, use compact spacing and omit the page subtitle. About is always visible. Settings cards use raised surfaces. The active theme uses a tinted surface, an inset accent outline, and accent ink for the icon and label.
 
-**Theme picker:** 3-column grid for light/dark/auto. Midnight is a full-width row (`grid-column: 1 / -1`) and appears after the user completes the Bird of the Day share action.
+**Theme picker & single-screen mobile layout:** 3-column grid for light/dark/auto; on phones (`<=640px`), render compact horizontal icon-plus-label pills and condensed `Community`, `Storage`, and `About` rows so the entire Settings page fits inside a single mobile browser viewport (`700px+`) without scrolling. Midnight is a full-width row (`grid-column: 1 / -1`) and appears after the user completes the Bird of the Day share action.
 
 **Bird of the Day and Offline catalog:** Use matching 44px icon buttons in the right column. Settings prepares the daily card on open. If preparation outlasts the first tap, show a short prompt for a fresh share gesture. The user confirms they shared the bird to unlock Midnight.
 
@@ -204,7 +204,7 @@ Use the theme accent for a two-pixel keyboard focus outline. Place the outline i
 - Give primary touch controls at least 44 CSS px of height. Photo dots can sit closer together if each hit area is at least 24 by 24 CSS px. Verify taps and keyboard focus separately. [WCAG target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)
 - Keep the gallery clear of overlapping controls. Photo dots and swipes change photos, and labeled species links change entries. When changing gallery framing, measure a sample of 10–20 local source photos. Review photos with off-center subjects at short and tall phone sizes, including Mandarin Duck and White-winged Duck. Check an unusual aspect ratio too.
 - Keep the bottom tabs above the safe area, and reveal them when focus enters the tab bar. Respect reduced motion.
-- **Mobile first-viewport fold (no bisected sections):** Size the opening mobile viewport unit (`calc(100svh - var(--bottom-tab-height) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))`) — such as `.home-opening--discover` on Home and `.bird-overview` on Bird Detail — so the first screen closes gracefully at the end of a complete card or section above the bottom navigation bar. Never leave a small 20–50px sliver where the next card's eyebrow or heading peeks up and gets bisected by the tab bar.
+- **Viewport fold across phones, tablets, and laptops (no bisected sections):** Size opening viewport units (`calc(100svh - var(--bottom-tab-height) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))` below `1024px`, and `calc(100svh - 52px)` on desktop `>=1024px`) — such as `.home-opening--discover` on Home and `.bird-overview` on Bird Detail — so the first screen closes gracefully at the end of a complete card or section, and keep `/settings` single-screen without vertical scroll across phones and laptops. Never bisect a card (such as `Plumage Spotlight` or `Diet`) or leave a 20–50px sliver peeking up at the viewport edge. Guard all 8 device viewports with `pnpm test:e2e`.
 - Let the entry name wrap before reducing text size. Use dividers and consistent padding to separate rows.
 
 ---

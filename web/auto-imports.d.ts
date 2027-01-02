@@ -49,6 +49,7 @@ declare global {
   const debouncedWatch: typeof import('@vueuse/core')['debouncedWatch']
   const defineAsyncComponent: typeof import('vue')['defineAsyncComponent']
   const defineComponent: typeof import('vue')['defineComponent']
+  const dismissInstallModal: typeof import('./src/composables/pwaInstall')['dismissInstallModal']
   const dismissToast: typeof import('./src/composables/toast')['dismissToast']
   const eagerComputed: typeof import('@vueuse/core')['eagerComputed']
   const effectScope: typeof import('vue')['effectScope']
@@ -127,6 +128,7 @@ declare global {
   const reactiveOmit: typeof import('@vueuse/core')['reactiveOmit']
   const reactivePick: typeof import('@vueuse/core')['reactivePick']
   const readonly: typeof import('vue')['readonly']
+  const recordInstallExploration: typeof import('./src/composables/pwaInstall')['recordInstallExploration']
   const ref: typeof import('vue')['ref']
   const refAutoReset: typeof import('@vueuse/core')['refAutoReset']
   const refDebounced: typeof import('@vueuse/core')['refDebounced']
@@ -150,6 +152,7 @@ declare global {
   const shallowRef: typeof import('vue')['shallowRef']
   const sharePreparedBirdCard: typeof import('./src/composables/shareCard')['sharePreparedBirdCard']
   const shouldPromptHdVoice: typeof import('./src/composables/hdVoice')['shouldPromptHdVoice']
+  const shouldTriggerInstallModal: typeof import('./src/composables/pwaInstall')['shouldTriggerInstallModal']
   const showToast: typeof import('./src/composables/toast')['showToast']
   const splitIntoSentences: typeof import('./src/composables/hdVoice')['splitIntoSentences']
   const syncRef: typeof import('@vueuse/core')['syncRef']
@@ -491,6 +494,7 @@ declare module 'vue' {
     readonly reactiveOmit: UnwrapRef<typeof import('@vueuse/core')['reactiveOmit']>
     readonly reactivePick: UnwrapRef<typeof import('@vueuse/core')['reactivePick']>
     readonly readonly: UnwrapRef<typeof import('vue')['readonly']>
+    readonly recordInstallExploration: UnwrapRef<typeof import('./src/composables/pwaInstall')['recordInstallExploration']>
     readonly ref: UnwrapRef<typeof import('vue')['ref']>
     readonly refAutoReset: UnwrapRef<typeof import('@vueuse/core')['refAutoReset']>
     readonly refDebounced: UnwrapRef<typeof import('@vueuse/core')['refDebounced']>
@@ -514,6 +518,7 @@ declare module 'vue' {
     readonly shallowRef: UnwrapRef<typeof import('vue')['shallowRef']>
     readonly sharePreparedBirdCard: UnwrapRef<typeof import('./src/composables/shareCard')['sharePreparedBirdCard']>
     readonly shouldPromptHdVoice: UnwrapRef<typeof import('./src/composables/hdVoice')['shouldPromptHdVoice']>
+    readonly shouldTriggerInstallModal: UnwrapRef<typeof import('./src/composables/pwaInstall')['shouldTriggerInstallModal']>
     readonly showToast: UnwrapRef<typeof import('./src/composables/toast')['showToast']>
     readonly splitIntoSentences: UnwrapRef<typeof import('./src/composables/hdVoice')['splitIntoSentences']>
     readonly syncRef: UnwrapRef<typeof import('@vueuse/core')['syncRef']>

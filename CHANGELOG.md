@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.2
+
+- Made opening viewports responsive and bisection-free across **all phone, tablet, laptop, and desktop heights** (`360×640` through `1920×1080`):
+  - **Home (`/`)**: Fluid `.home-opening--discover` layout on phones, tablets, and desktops (`calc(100svh - 56px)` on desktop with `svh`-scaled `3:2` BOTD media and fluid `Plumage Spotlight` cards) so all 4 `Plumage Spotlight` cards and captions fit uncut above the fold while `Field Insight` stays cleanly below.
+  - **Bird Detail (`/bird/:id`)**: Moved mobile `Diet` cleanly below `.bird-overview` (preserving desktop 2-column order and leaving `.bird-gallery` untouched) so `Plumage` + `Size | Weight | Wingspan` close the phone opening viewport without bisecting `Diet`, and compacted desktop detail panel padding so `Habitat & Range` + `Diet` fit inside `740px+` laptop viewports.
+  - **Settings (`/settings`)**: Redesigned mobile and desktop Settings spacing (compact horizontal `Light | Dark | Auto` pills, inline cache size, and streamlined `About` rows) so `/settings` fits on a single screen with zero vertical scrolling across phones, tablets, and laptops.
+- Replaced the passive inline home install strip with an **exploration-triggered PWA Install Modal** (`InstallAppModal.vue` + `pwaInstall.ts`, supporting Chromium `beforeinstallprompt`, iOS Safari *Add to Home Screen*, and macOS Safari *Add to Dock…*) that invites engaged visitors once they scroll or navigate into the catalog, sharing zero-duplication `.app-modal` styles with `HdVoiceModal.vue`.
+- Added Vitest unit tests (`pwaInstall.test.ts`) and an 8-viewport Playwright layout & PWA install regression matrix (`pnpm test:e2e` / `web/e2e/verify.mjs`) guarding Home, Bird Detail, and Settings against card bisection and unintended scroll.
+
 ## 0.9.1
 
 - Fixed Netlify Functions CommonJS bundling (`[empty-import-meta]`) in `taxonomyGlossary.js` by importing `data/taxonomy_glossary.json` statically via ES module import attributes (`with { type: 'json' }`) with `node_bundler = "esbuild"`, resolving `500` responses on `GET /v1.0/birds/discover` and `GET /v1.0/birds/:id` in serverless deployments, and added an `esbuild` CommonJS bundle regression test.
