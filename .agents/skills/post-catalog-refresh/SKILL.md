@@ -6,7 +6,8 @@ description: >-
   data/local-dump/latest/birds.json. Activate whenever the user asks to
   recompute plumage color hex codes, diff new diet icons/guilds, expand
   MONOTYPIC_INDIA_FAMILIES, normalize legacy order typos, refresh the taxonomy
-  glossary, or unlock the full-catalog Discover page features.
+  glossary, regenerate the AviCommons lean lookup JSON, or unlock the
+  full-catalog Discover page features.
 ---
 
 # FeatherBase Post-Catalog Refresh (~1,394 Species)
@@ -190,6 +191,11 @@ console.log("no_images_available:", unavailable);
 ```
 
 - If `missingThumbs` is non-empty, regenerate with `pnpm thumbs:generate` (requires `cwebp`).
+- Regenerate the AviCommons lean lookup JSON for Netlify deployments from the archived `data/avicommons/2026.json` snapshot (current baseline: `793/800` matched, including the `#248` → `lessap2` override):
+  ```sh
+  pnpm avicommons:generate
+  ```
+  Inspect any newly unmatched species logged by the script (or download a newer annual snapshot from `https://avicommons.org/<year>.json` if available).
 - Note whether `weightG` and `wingspanCm` coverage exceeds `85%` (unlocks Biometric Extremes v2) and whether `similarSpecies[]` resolution is high enough for the daily Lookalike Pair card.
 
 ---

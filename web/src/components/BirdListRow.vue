@@ -1,16 +1,20 @@
 <script setup lang="ts">
 import type { BirdListEntry } from '~/types/common'
 import SerialBadge from '~/components/SerialBadge.vue'
+import { isAviCommonsMode } from '~/composables/avicommons'
 import { birdImageUrl, birdThumbUrl } from '~/composables/birdImageUrl'
 import { groupColor } from '~/composables/groupColor'
 
 const props = defineProps<{ bird: BirdListEntry }>()
 
+const aviCommonsMode = isAviCommonsMode()
 const thumbStage = ref<'local' | 'cdn' | 'failed'>('local')
 const localThumbSrc = computed(() =>
-  props.bird.thumbnail ? birdThumbUrl(props.bird.serialNumber) : '',
+  aviCommonsMode || props.bird.thumbnail ? birdThumbUrl(props.bird.serialNumber) : '',
 )
 const cdnThumbSrc = computed(() => {
+  if (aviCommonsMode)
+    return ''
   const thumb = props.bird.thumbnail
   if (!thumb)
     return ''

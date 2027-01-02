@@ -10,6 +10,7 @@ import FieldTooltip from '~/components/FieldTooltip.vue'
 import HdVoiceModal from '~/components/HdVoiceModal.vue'
 import SerialBadge from '~/components/SerialBadge.vue'
 import { birdLocationLinks, fetchBirdDetail, prepareAdjacentBird, resolveBirdNeighbors, takePreparedBird } from '~/composables/birdDetail'
+import { getAviCommonsAttribution, getAviCommonsImageUrl, isAviCommonsMode } from '~/composables/avicommons'
 import { birdImageUrl } from '~/composables/birdImageUrl'
 import { formatBirdSize, formatBirdWeight, formatBirdWingspan, formatSerial } from '~/composables/format'
 import { RARITY_TINT_PERCENT } from '~/composables/rarity'
@@ -86,9 +87,18 @@ const weightDisplay = computed(() => formatBirdWeight(currentBird.value?.weightG
 const wingspanDisplay = computed(() => formatBirdWingspan(currentBird.value?.wingspanCm))
 const archivalNotice = computed(() => isV3.value ? resolveArchivalNotice(currentBird.value, images.value.length) : null)
 
+const birdId = computed(() => currentBird.value?.serialNumber ?? routeBirdId.value)
+const aviCommonsMode = isAviCommonsMode()
 const currentImageUrl = computed(() => {
   const img = images.value[activeImage.value]
-  return img ? birdImageUrl(img) : ''
+  return img ? birdImageUrl(img, birdId.value) : ''
+})
+const imageCredit = computed(() => (aviCommonsMode && images.value.length ? getAviCommonsAttribution(birdId.value) : null))
+const imageCreditText = computed(() => {
+  const credit = imageCredit.value
+  if (!credit)
+    return ''
+  return [credit.by ? `© ${credit.by}` : '', credit.license].filter(Boolean).join(' · ')
 })
 
 function getPreparedShare(bird: Bird, photo: string) {
@@ -152,7 +162,6 @@ async function share() {
   }
 }
 
-const birdId = computed(() => currentBird.value?.serialNumber ?? routeBirdId.value)
 const previousUnavailable = computed(() => birdId.value <= 1 || previousSerial.value === null || navigationStatus[-1] === 'end')
 
 async function fillMissingNeighbors(bird: Bird) {
@@ -217,6 +226,8 @@ onMounted(async () => {
 })
 
 const imageTags = computed(() => {
+  if (aviCommonsMode)
+    return []
   const tags = images.value[activeImage.value]?.tags ?? []
   const labels = tags.map(tag => tag.replace(/_+/g, ' ').trim())
   return [...new Set(labels.filter(label => label && label.toLowerCase() !== 'default'))]
@@ -236,7 +247,13 @@ async function getBirdData(id: number) {
     const bird = preparedBird ?? await fetchBirdDetail(id, pageRequest.signal)
     if (bird) {
       currentBird.value = bird
-      images.value = bird.meta?.images ?? []
+      if (aviCommonsMode) {
+        const aviUrl = getAviCommonsImageUrl(bird.serialNumber, 480)
+        images.value = aviUrl ? [{ file: null, cdn: aviUrl, tags: [] }] : []
+      }
+      else {
+        images.value = bird.meta?.images ?? []
+      }
       void fillMissingNeighbors(bird)
       return true
     }
@@ -352,7 +369,7 @@ void getBirdData(routeBirdId.value)
           >
             <BirdImage
               v-if="images.length"
-              :src="birdImageUrl(images[activeImage])"
+              :src="birdImageUrl(images[activeImage], birdId)"
               :alt="currentBird.name"
               :colors="currentBird.colors"
             />
@@ -377,6 +394,10 @@ void getBirdData(routeBirdId.value)
                 {{ tag }}
               </span>
             </div>
+
+            <span v-if="imageCreditText" class="image-credit">
+              {{ imageCreditText }}
+            </span>
           </div>
 
           <div v-if="isPhone || images.length > 1 || imageTags.length" class="bird-gallery-toolbar">

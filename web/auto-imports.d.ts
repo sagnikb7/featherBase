@@ -58,6 +58,7 @@ declare global {
   const fetchDailyBird: typeof import('./src/composables/botd')['fetchDailyBird']
   const fetchDailyDiscover: typeof import('./src/composables/discover')['fetchDailyDiscover']
   const fireUnlockConfetti: typeof import('./src/composables/confetti')['fireUnlockConfetti']
+  const formatAviCommonsLicense: typeof import('./src/composables/avicommons')['formatAviCommonsLicense']
   const formatBirdSize: typeof import('./src/composables/format')['formatBirdSize']
   const formatBirdWeight: typeof import('./src/composables/format')['formatBirdWeight']
   const formatBirdWingspan: typeof import('./src/composables/format')['formatBirdWingspan']
@@ -65,6 +66,9 @@ declare global {
   const formatNarrationText: typeof import('./src/composables/speech')['formatNarrationText']
   const formatSerial: typeof import('./src/composables/format')['formatSerial']
   const generateCard: typeof import('./src/composables/shareCard')['generateCard']
+  const getAviCommonsAttribution: typeof import('./src/composables/avicommons')['getAviCommonsAttribution']
+  const getAviCommonsEntry: typeof import('./src/composables/avicommons')['getAviCommonsEntry']
+  const getAviCommonsImageUrl: typeof import('./src/composables/avicommons')['getAviCommonsImageUrl']
   const getCachedDailyBird: typeof import('./src/composables/botd')['getCachedDailyBird']
   const getCachedDailyDiscover: typeof import('./src/composables/discover')['getCachedDailyDiscover']
   const getCurrentInstance: typeof import('vue')['getCurrentInstance']
@@ -79,6 +83,8 @@ declare global {
   const initPwaUpdates: typeof import('./src/composables/pwaUpdate')['initPwaUpdates']
   const inject: typeof import('vue')['inject']
   const injectLocal: typeof import('@vueuse/core')['injectLocal']
+  const isAviCommonsMode: typeof import('./src/composables/avicommons')['isAviCommonsMode']
+  const isAviCommonsUrl: typeof import('./src/composables/avicommons')['isAviCommonsUrl']
   const isBotd: typeof import('./src/composables/botd')['isBotd']
   const isDefined: typeof import('@vueuse/core')['isDefined']
   const isHdVoiceFeatureEnabled: typeof import('./src/composables/hdVoice')['isHdVoiceFeatureEnabled']
@@ -424,6 +430,7 @@ declare module 'vue' {
     readonly fetchDailyBird: UnwrapRef<typeof import('./src/composables/botd')['fetchDailyBird']>
     readonly fetchDailyDiscover: UnwrapRef<typeof import('./src/composables/discover')['fetchDailyDiscover']>
     readonly fireUnlockConfetti: UnwrapRef<typeof import('./src/composables/confetti')['fireUnlockConfetti']>
+    readonly formatAviCommonsLicense: UnwrapRef<typeof import('./src/composables/avicommons')['formatAviCommonsLicense']>
     readonly formatBirdSize: UnwrapRef<typeof import('./src/composables/format')['formatBirdSize']>
     readonly formatBirdWeight: UnwrapRef<typeof import('./src/composables/format')['formatBirdWeight']>
     readonly formatBirdWingspan: UnwrapRef<typeof import('./src/composables/format')['formatBirdWingspan']>
@@ -431,6 +438,9 @@ declare module 'vue' {
     readonly formatNarrationText: UnwrapRef<typeof import('./src/composables/speech')['formatNarrationText']>
     readonly formatSerial: UnwrapRef<typeof import('./src/composables/format')['formatSerial']>
     readonly generateCard: UnwrapRef<typeof import('./src/composables/shareCard')['generateCard']>
+    readonly getAviCommonsAttribution: UnwrapRef<typeof import('./src/composables/avicommons')['getAviCommonsAttribution']>
+    readonly getAviCommonsEntry: UnwrapRef<typeof import('./src/composables/avicommons')['getAviCommonsEntry']>
+    readonly getAviCommonsImageUrl: UnwrapRef<typeof import('./src/composables/avicommons')['getAviCommonsImageUrl']>
     readonly getCachedDailyBird: UnwrapRef<typeof import('./src/composables/botd')['getCachedDailyBird']>
     readonly getCachedDailyDiscover: UnwrapRef<typeof import('./src/composables/discover')['getCachedDailyDiscover']>
     readonly getCurrentInstance: UnwrapRef<typeof import('vue')['getCurrentInstance']>
@@ -445,6 +455,8 @@ declare module 'vue' {
     readonly initPwaUpdates: UnwrapRef<typeof import('./src/composables/pwaUpdate')['initPwaUpdates']>
     readonly inject: UnwrapRef<typeof import('vue')['inject']>
     readonly injectLocal: UnwrapRef<typeof import('@vueuse/core')['injectLocal']>
+    readonly isAviCommonsMode: UnwrapRef<typeof import('./src/composables/avicommons')['isAviCommonsMode']>
+    readonly isAviCommonsUrl: UnwrapRef<typeof import('./src/composables/avicommons')['isAviCommonsUrl']>
     readonly isBotd: UnwrapRef<typeof import('./src/composables/botd')['isBotd']>
     readonly isDefined: UnwrapRef<typeof import('@vueuse/core')['isDefined']>
     readonly isHdVoiceFeatureEnabled: UnwrapRef<typeof import('./src/composables/hdVoice')['isHdVoiceFeatureEnabled']>

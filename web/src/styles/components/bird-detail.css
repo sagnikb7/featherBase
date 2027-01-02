@@ -70,6 +70,35 @@
   -webkit-backdrop-filter: blur(8px);
 }
 
+.image-credit {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  z-index: 2;
+  max-width: calc(100% - var(--space-6));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  background: rgba(0, 0, 0, 0.62);
+  color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+@media (min-width: 641px) and (max-width: 768px) {
+  .image-credit {
+    bottom: calc(24px + var(--space-3));
+  }
+}
+
 /* ── Carousel controls ── */
 .carousel-controls {
   display: flex;

@@ -9,6 +9,7 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  VITE_IMG_DELIVERY_MODE = "avicommons"
 
 [[headers]]
   for = "/*"
