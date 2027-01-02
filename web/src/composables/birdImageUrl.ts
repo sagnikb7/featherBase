@@ -1,3 +1,4 @@
+import { baseUrl } from './apiBase'
 import type { BirdThumbnail, Image } from '~/types/common'
 
 const CATALOG_CDN_PREFIX = 'https://sagnikb7.github.io/featherbase-images/assets/images/optimised_birds/'
@@ -27,5 +28,5 @@ export function birdImageProxyUrl(src?: string | null): string {
   if (!filename || filename.includes('/') || filename.includes('?') || filename.includes('#'))
     return ''
 
-  return `/v1.0/birds/image-proxy?url=${encodeURIComponent(src)}`
+  return `${baseUrl}/v1.0/birds/image-proxy?url=${encodeURIComponent(src)}`
 }

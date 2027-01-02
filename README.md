@@ -153,6 +153,8 @@ All automated test suites run deterministically using fixtures and fixed UTC clo
 | `BIRD_IMAGES_DIR` | Shell / Root `.env` | `../birdImages/assets/images/optimised_birds` | Host directory bind-mounted to `/app/public/images/birds:ro` in Docker |
 | `VITE_IMG_DELIVERY_MODE` | `web/.env.local` / Build arg | `online` (`offline` in Docker) | **Baked at Vite build time.** `online` uses GitHub Pages CDN; `offline` serves `/images/birds/<file>` from Express |
 | `VITE_ENABLE_HD_VOICE` | `web/.env.local` / Build arg | `false` | **Baked at Vite build time.** Toggles experimental on-device Kokoro-82M voice synthesis |
+| `VITE_API_BASE_URL` | `web/.env.local` / Build env | *(empty: same origin)* | **Baked at Vite build time.** Origin of a separately hosted API, e.g. `https://api.example.com` (no path) |
+| `CORS_ORIGIN` | Root `.env` / Host | *(empty: disabled)* | Frontend origin allowed to call the API cross-origin, e.g. `https://birds.example.com`. Pair with `VITE_API_BASE_URL` |
 
 ### Versioning & Data Maintenance Notes
 - **App Releases:** Root [`package.json`](package.json) drives **Settings → About**, paired with [`CHANGELOG.md`](CHANGELOG.md) and annotated `v<version>` Git tags.

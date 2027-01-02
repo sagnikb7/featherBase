@@ -5,6 +5,7 @@ const API_CACHE = 'featherbase-api-v3'
 const HD_VOICE_RUNTIME_CACHE = 'featherbase-hd-voice-runtime'
 const ON_DEMAND_ASSET_RE = /^\/assets\/(?:kokoro|ort-wasm)/
 const TTL = 5 * 60 * 1000
+const API_ORIGIN = release.apiOrigin || globalThis.location.origin
 
 const shellFiles = release.files.map(file => `/${file}`)
 
@@ -195,7 +196,7 @@ async function shellAsset(request, url) {
 globalThis.addEventListener('fetch', (event) => {
   const { request } = event
   const url = new URL(request.url)
-  if (request.method !== 'GET' || url.origin !== globalThis.location.origin)
+  if (request.method !== 'GET' || ![globalThis.location.origin, API_ORIGIN].includes(url.origin))
     return
   if (isCatalogRequest(url)) {
     respondToCatalog(event, url.pathname)

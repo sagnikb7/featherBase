@@ -12,7 +12,15 @@ const basicMiddleware = (app) => {
 
   const upgradeInsecureRequests = config.get('disableHttpsUpgrade') ? null : [];
 
+  const corsOrigin = config.get('corsOrigin');
+
   app.use(timeout('30s'));
+  if (corsOrigin) {
+    app.use((_req, res, next) => {
+      res.set('Access-Control-Allow-Origin', corsOrigin);
+      next();
+    });
+  }
   app.use(
     helmet({
       contentSecurityPolicy: {
@@ -41,6 +49,7 @@ const basicMiddleware = (app) => {
         },
       },
       crossOriginEmbedderPolicy: false,
+      crossOriginResourcePolicy: { policy: corsOrigin ? 'cross-origin' : 'same-origin' },
     }),
   );
 

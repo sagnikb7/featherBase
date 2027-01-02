@@ -1,3 +1,4 @@
+import { baseUrl } from './apiBase'
 import type { Bird, BirdListEntry, SingleBirdResponse } from '~/types/common'
 
 interface CatalogPage {
@@ -27,7 +28,7 @@ export function takePreparedBird(serial: number) {
 }
 
 export async function fetchBirdDetail(serial: number, signal: AbortSignal) {
-  const response = await fetch(`/v1.0/birds/${serial}`, { signal })
+  const response = await fetch(`${baseUrl}/v1.0/birds/${serial}`, { signal })
   if (!response.ok)
     throw new Error('Could not load species')
   const result: SingleBirdResponse = await response.json()
@@ -42,7 +43,7 @@ export async function fetchBirdDetail(serial: number, signal: AbortSignal) {
 }
 
 async function fetchCatalogPage(page: number, signal: AbortSignal): Promise<CatalogPage> {
-  const response = await fetch(`/v1.0/birds?page=${page}&size=100`, { signal })
+  const response = await fetch(`${baseUrl}/v1.0/birds?page=${page}&size=100`, { signal })
   if (!response.ok)
     throw new Error('Could not read the catalog')
   const catalog: CatalogPage = await response.json()
