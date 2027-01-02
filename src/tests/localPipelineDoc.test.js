@@ -8,11 +8,13 @@ import registerLocalPipelineDoc, { buildCatalogSummary } from '../middlewares/lo
 
 async function withTempPipelineApp(fn) {
   const rootDir = await mkdtemp(path.join(os.tmpdir(), 'fb-pipeline-doc-'));
-  await mkdir(path.join(rootDir, 'docs'), { recursive: true });
+  await mkdir(path.join(rootDir, 'docs/pipeline'), { recursive: true });
   await mkdir(path.join(rootDir, 'DataCollector/wiki_archive'), { recursive: true });
   await mkdir(path.join(rootDir, 'data/local-dump/latest'), { recursive: true });
 
   await writeFile(path.join(rootDir, 'docs/pipeline-explainer.html'), '<!doctype html><h1>Pipeline</h1>');
+  await writeFile(path.join(rootDir, 'docs/pipeline/data.js'), 'const CATALOG_STATE = { completedSpecies: 800 };\n');
+  await writeFile(path.join(rootDir, 'docs/pipeline/pipeline.css'), 'body { color: inherit; }\n');
   await writeFile(
     path.join(rootDir, 'DataCollector/wiki_archive/0001-pterocles_a.md'),
     '# Bird A\n\nTest wiki markdown.',
@@ -106,6 +108,18 @@ describe('buildCatalogSummary', () => {
 describe('/pipeline/api/* HTTP harness', () => {
   it('serves JSON for wiki-archive and catalog-summary and raw Markdown for a valid file', async () => {
     await withTempPipelineApp(async (baseUrl) => {
+      const cssRes = await fetch(`${baseUrl}/pipeline/pipeline.css`);
+      assert.equal(cssRes.status, 200);
+      assert.match(cssRes.headers.get('content-type') || '', /text\/css/);
+
+      const jsRes = await fetch(`${baseUrl}/pipeline/data.js`);
+      assert.equal(jsRes.status, 200);
+      assert.match(jsRes.headers.get('content-type') || '', /javascript/);
+
+      const badAssetRes = await fetch(`${baseUrl}/pipeline/..%2Fpackage.json`);
+      assert.equal(badAssetRes.status, 404);
+      assert.match(badAssetRes.headers.get('content-type') || '', /application\/json/);
+
       const listRes = await fetch(`${baseUrl}/pipeline/api/wiki-archive`);
       assert.equal(listRes.status, 200);
       assert.match(listRes.headers.get('content-type') || '', /application\/json/);

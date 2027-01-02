@@ -57,6 +57,7 @@ export function isLocalPipelineRequest(
 }
 
 const SAFE_WIKI_FILENAME = /^\d{4}-[a-z0-9_.-]+\.md$/i;
+const SAFE_PIPELINE_ASSET = /^[a-z0-9_-]+\.(?:css|js)$/i;
 
 function normalizeColorList(colors) {
   const raw = Array.isArray(colors) ? colors : (typeof colors === 'string' ? colors.split(',') : []);
@@ -246,6 +247,7 @@ async function listWikiArchiveFiles(wikiDir) {
 
 export default function registerLocalPipelineDoc(app, rootDir = process.cwd()) {
   const htmlPath = path.join(rootDir, 'docs/pipeline-explainer.html');
+  const assetsDir = path.join(rootDir, 'docs/pipeline');
   const wikiDir = path.join(rootDir, 'DataCollector/wiki_archive');
   const dumpPath = path.join(rootDir, 'data/local-dump/latest/birds.json');
   const glossaryPath = path.join(rootDir, 'data/taxonomy_glossary.json');
@@ -262,12 +264,40 @@ export default function registerLocalPipelineDoc(app, rootDir = process.cwd()) {
 
   app.get(['/pipeline', '/pipeline-explainer.html'], async (req, res, next) => {
     if (!guardLocal(req, res)) return;
+    if ((req.originalUrl || '').split('?')[0] === '/pipeline/') {
+      res.redirect(302, '/pipeline');
+      return;
+    }
 
     try {
       const html = await readFile(htmlPath, 'utf8');
       res.setHeader('Content-Security-Policy', LOCAL_DOC_CSP);
       res.type('html').status(200).send(html);
     } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get('/pipeline/:filename', async (req, res, next) => {
+    if (!guardLocal(req, res)) return;
+
+    const filename = String(req.params.filename || '');
+    if (!SAFE_PIPELINE_ASSET.test(filename)) {
+      res.status(404).json({ status: false, message: 'Not found' });
+      return;
+    }
+
+    try {
+      const content = await readFile(path.join(assetsDir, filename), 'utf8');
+      const contentType = filename.endsWith('.css')
+        ? 'text/css; charset=utf-8'
+        : 'text/javascript; charset=utf-8';
+      res.type(contentType).status(200).send(content);
+    } catch (err) {
+      if (err.code === 'ENOENT') {
+        res.status(404).json({ status: false, message: 'Pipeline asset not found' });
+        return;
+      }
       next(err);
     }
   });

@@ -30,18 +30,42 @@ function isLoopbackDevRequest(headers: Record<string, unknown>, remoteAddress = 
 
 function localPipelineDocPlugin(): Plugin {
   const docPath = path.resolve(__dirname, '../docs/pipeline-explainer.html')
+  const assetsDir = path.resolve(__dirname, '../docs/pipeline')
+  const assetRe = /^\/pipeline\/([\w-]+\.(css|js))$/i
   return {
     name: 'featherbase-local-pipeline-doc',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const [pathname = ''] = (req.url ?? '').split('?')
-        if (!PIPELINE_PATHS.has(pathname))
+        const assetMatch = pathname.match(assetRe)
+        if (!PIPELINE_PATHS.has(pathname) && !assetMatch)
           return next()
 
         if (!isLoopbackDevRequest(req.headers, req.socket.remoteAddress)) {
           res.statusCode = 404
           res.setHeader('Content-Type', 'text/plain; charset=utf-8')
           res.end('Not found')
+          return
+        }
+
+        if (pathname === '/pipeline/') {
+          res.statusCode = 302
+          res.setHeader('Location', '/pipeline')
+          res.end()
+          return
+        }
+
+        if (assetMatch) {
+          const filePath = path.join(assetsDir, assetMatch[1])
+          if (!fs.existsSync(filePath)) {
+            res.statusCode = 404
+            res.end('Not found')
+            return
+          }
+          res.statusCode = 200
+          res.setHeader('Content-Type', assetMatch[2].toLowerCase() === 'css' ? 'text/css; charset=utf-8' : 'text/javascript; charset=utf-8')
+          res.setHeader('Cache-Control', 'no-store')
+          res.end(fs.readFileSync(filePath, 'utf8'))
           return
         }
 
