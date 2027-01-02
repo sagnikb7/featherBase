@@ -1,7 +1,11 @@
 <script setup lang="ts">
+import { useNetworkStatus } from '~/composables'
+import { usePwaUpdate } from '~/composables/pwaUpdate'
 import { useToast } from '~/composables/toast'
 
 const { toasts, dismissToast } = useToast()
+const { isOffline } = useNetworkStatus()
+const { updateAvailable, updateDismissed, applyUpdate, dismissUpdate } = usePwaUpdate()
 
 function iconFor(tone: string) {
   if (tone === 'success')
@@ -15,6 +19,25 @@ function iconFor(tone: string) {
 <template>
   <Teleport to="body">
     <div class="toast-region" aria-live="polite" aria-atomic="false">
+      <div
+        v-if="updateAvailable && !updateDismissed && !isOffline"
+        class="app-toast app-toast--update"
+        role="status"
+      >
+        <span i-ph-arrows-clockwise class="app-toast-icon" aria-hidden="true" />
+        <span class="app-toast-message">Update available</span>
+        <button type="button" class="app-toast-action" @click="applyUpdate">
+          Reload
+        </button>
+        <button
+          type="button"
+          class="app-toast-close"
+          aria-label="Dismiss update notification"
+          @click="dismissUpdate"
+        >
+          <span i-ph-x-bold aria-hidden="true" />
+        </button>
+      </div>
       <div
         v-for="toast in toasts"
         :key="toast.id"
@@ -79,6 +102,27 @@ function iconFor(tone: string) {
   font-size: var(--text-xs);
   font-weight: 500;
   line-height: 1.35;
+}
+
+.app-toast--update {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+.app-toast-action {
+  min-height: 28px;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.app-toast-action:hover {
+  background: var(--color-bg-muted);
 }
 
 .app-toast-icon {

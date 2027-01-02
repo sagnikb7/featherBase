@@ -89,43 +89,6 @@
   height: calc(100vh - 60px);
 }
 
-.update-banner {
-  display: flex;
-  align-items: center;
-  padding: var(--space-1) var(--space-4);
-  gap: var(--space-3);
-  color: var(--color-text);
-  font-size: var(--text-sm);
-  background: var(--color-bg-raised);
-  border-bottom: 1px solid var(--color-divider);
-}
-
-.update-icon {
-  flex: none;
-  color: var(--color-accent);
-  font-size: var(--text-lg);
-}
-
-.update-action {
-  margin-inline-start: auto;
-  background: var(--color-accent-light);
-  white-space: nowrap;
-}
-
-@media (min-width: 1024px) {
-  .update-banner {
-    padding-inline: var(--desktop-gutter);
-  }
-}
-
-.pwa-action {
-  min-height: 44px;
-  padding-inline: var(--space-2);
-  border-radius: var(--radius-md);
-  color: var(--color-accent);
-  font-weight: 600;
-}
-
 /* ── Shared Modal Dialog (Install App & HD Voice) ── */
 .app-modal-backdrop {
   position: fixed;

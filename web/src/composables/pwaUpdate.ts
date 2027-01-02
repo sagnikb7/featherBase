@@ -1,7 +1,7 @@
 import { ref } from 'vue'
-import { usePwaInstall } from './pwaInstall'
 
 const updateAvailable = ref(false)
+const updateDismissed = ref(false)
 let reloading = false
 
 function applyUpdate() {
@@ -11,16 +11,21 @@ function applyUpdate() {
   window.location.reload()
 }
 
+function dismissUpdate() {
+  updateDismissed.value = true
+}
+
 export async function initPwaUpdates() {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator))
     return
 
-  const { isStandalone } = usePwaInstall()
   let wasControlled = Boolean(navigator.serviceWorker.controller)
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     // Initial installation claims the current tab too.
-    if (wasControlled)
+    if (wasControlled) {
       updateAvailable.value = true
+      updateDismissed.value = false
+    }
     wasControlled = true
   })
 
@@ -34,7 +39,7 @@ export async function initPwaUpdates() {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState !== 'visible')
         return
-      if (updateAvailable.value && isStandalone.value)
+      if (updateAvailable.value)
         applyUpdate()
       else
         checkForUpdate()
@@ -47,5 +52,5 @@ export async function initPwaUpdates() {
 }
 
 export function usePwaUpdate() {
-  return { updateAvailable, applyUpdate }
+  return { updateAvailable, updateDismissed, applyUpdate, dismissUpdate }
 }
