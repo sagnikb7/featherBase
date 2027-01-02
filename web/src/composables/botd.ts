@@ -1,3 +1,4 @@
+import { baseUrl } from './apiBase'
 import type { Bird } from '~/types/common'
 
 const STORAGE_KEY = 'featherbase-daily-bird'
@@ -41,7 +42,7 @@ export function getCachedDailyBird(): { bird: Bird, isFresh: boolean } | null {
 }
 
 export async function fetchDailyBird(): Promise<Bird | null> {
-  const response = await fetch('/v1.0/birds/daily')
+  const response = await fetch(`${baseUrl}/v1.0/birds/daily`)
   if (!response.ok)
     return null
 

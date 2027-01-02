@@ -31,6 +31,7 @@ services:
       PORT: 8888
       MONGO_DB: mongodb://mongo:27017/featherBase
       DISABLE_HTTPS_UPGRADE: "true"
+      CORS_ORIGIN: ${CORS_ORIGIN:-}
       ENABLE_PIPELINE_DOC: "true"
       AUTO_SYNC_LOCAL_DUMP: "true"
     ports:

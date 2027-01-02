@@ -4,9 +4,9 @@ import express from 'express';
 import config from '#config';
 import basicMiddleware from '#middlewares/basic.js';
 
-async function getCspHeader(disableHttpsUpgrade) {
-  const previous = config.get('disableHttpsUpgrade');
-  config.set('disableHttpsUpgrade', disableHttpsUpgrade);
+async function getHeaders(key, value) {
+  const previous = config.get(key);
+  config.set(key, value);
 
   try {
     const app = express();
@@ -19,13 +19,18 @@ async function getCspHeader(disableHttpsUpgrade) {
     try {
       const { port } = server.address();
       const resp = await fetch(`http://127.0.0.1:${port}/ping`);
-      return resp.headers.get('content-security-policy') || '';
+      return resp.headers;
     } finally {
       await new Promise((resolve) => server.close(resolve));
     }
   } finally {
-    config.set('disableHttpsUpgrade', previous);
+    config.set(key, previous);
   }
+}
+
+async function getCspHeader(disableHttpsUpgrade) {
+  const headers = await getHeaders('disableHttpsUpgrade', disableHttpsUpgrade);
+  return headers.get('content-security-policy') || '';
 }
 
 describe('basicMiddleware CSP upgrade-insecure-requests', () => {
@@ -48,5 +53,19 @@ describe('basicMiddleware CSP upgrade-insecure-requests', () => {
     assert.match(csp, /connect-src[^;]*https:\/\/\*\.huggingface\.co/);
     assert.match(csp, /connect-src[^;]*https:\/\/\*\.hf\.co/);
     assert.match(csp, /connect-src[^;]*https:\/\/cdn\.jsdelivr\.net/);
+  });
+});
+
+describe('basicMiddleware cross-origin access', () => {
+  it('stays same-origin only by default', async () => {
+    const headers = await getHeaders('corsOrigin', '');
+    assert.equal(headers.get('access-control-allow-origin'), null);
+    assert.equal(headers.get('cross-origin-resource-policy'), 'same-origin');
+  });
+
+  it('allows the configured frontend origin', async () => {
+    const headers = await getHeaders('corsOrigin', 'https://birds.example');
+    assert.equal(headers.get('access-control-allow-origin'), 'https://birds.example');
+    assert.equal(headers.get('cross-origin-resource-policy'), 'cross-origin');
   });
 });
