@@ -98,8 +98,8 @@ Steady-state measurements (5 runs each after 1 warm-up request, measured on macO
 | `/v1.0/birds/1` (detail + meta) | 3,557 B | **8.6 ms** *(5.8–15.2 ms)* | 2,072.9 ms *(119–7,246 ms)* | **~241×** |
 | `/v1.0/birds/groups` | 2,160 B | **9.6 ms** *(4.7–17.1 ms)* | 108.3 ms *(94–129 ms)* | **~11×** |
 | Bird photo JPEG (`#1`) | 22,387 B | **5.4 ms** *(3.0–8.7 ms)* | 96.5 ms *(82–128 ms)* | **~18×** |
-| Bird list WebP thumb (`#1`) | **846 B** *(1.22 MB / 647)* | **4.5 ms** *(3.3–6.9 ms)* | *pending deploy* | **~26.5× smaller** |
-| Bird list WebP thumb (`#197`) | **1,306 B** | **3.1 ms** *(2.5–3.6 ms)* | *pending deploy* | — |
+| Bird list WebP thumb (`#1`) | **846 B** *(1.22 MB / 647)* | **4.5 ms** *(3.3–6.9 ms)* | 80.4 ms *(77.4–83.8 ms)* | **~26.5× smaller** *(7d cache)* |
+| Bird list WebP thumb (`#197`) | **1,306 B** | **3.1 ms** *(2.5–3.6 ms)* | 79.9 ms *(75.6–84.3 ms)* | — |
 
 *Note: On Netlify, the `/v1.0/birds/1` spike (`7,246 ms` max) reflects a serverless cold start / redeploy right after push; warm hits returned in `~119 ms`. Local Docker serves straight from Express + local MongoDB with zero cold-start penalty.*
 
