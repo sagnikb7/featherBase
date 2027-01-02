@@ -108,7 +108,14 @@ const totalCount = ref(0)
 
 const birdOfTheDay = ref<Bird | null>(null)
 const botdLoading = ref(true)
-const dailyPhoto = computed(() => birdOfTheDay.value?.meta?.images?.map(birdImageUrl).find(Boolean))
+const dailyPhoto = computed(() => {
+  const bird = birdOfTheDay.value
+  if (!bird)
+    return ''
+  if (import.meta.env.VITE_IMG_DELIVERY_MODE === 'avicommons')
+    return birdImageUrl({ file: null, cdn: null, tags: [] }, bird.serialNumber)
+  return bird.meta?.images?.map(img => birdImageUrl(img, bird.serialNumber)).find(Boolean) ?? ''
+})
 
 const dailyDiscover = ref<DailyDiscoverPayload | null>(null)
 const discoverLoading = ref(true)

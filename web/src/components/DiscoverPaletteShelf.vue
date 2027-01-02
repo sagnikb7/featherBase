@@ -66,8 +66,8 @@ const paletteSwatches = computed(() => getPlumageSwatches(props.palette?.colors)
       >
         <div class="discover-photo-media">
           <BirdImage
-            v-if="birdThumbnailPhotoUrl(bird.thumbnail)"
-            :src="birdThumbnailPhotoUrl(bird.thumbnail)"
+            v-if="birdThumbnailPhotoUrl(bird.thumbnail, bird.serialNumber)"
+            :src="birdThumbnailPhotoUrl(bird.thumbnail, bird.serialNumber)"
             :alt="bird.name"
             :colors="palette.colors"
           />

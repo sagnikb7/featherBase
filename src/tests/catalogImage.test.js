@@ -7,6 +7,7 @@ import birdModel from '#models/birdBasicModel.js';
 
 const handle = serverless(app);
 const catalogImage = `${CONSTANTS.cdn.IMAGES_BASE}/fixture.jpg`;
+const aviCommonsImage = `${CONSTANTS.avicommons.IMAGES_BASE}/fuwduc-339539195-480.jpg`;
 
 function request(path, query = '') {
   return handle({
@@ -47,6 +48,25 @@ describe('catalog image proxy', () => {
     assert.equal(url.href, catalogImage);
     assert.equal(options.redirect, 'error');
     assert.ok(options.signal instanceof AbortSignal);
+  });
+
+  it('allows valid HTTPS AviCommons image URLs and rejects invalid sizes or paths', async (t) => {
+    const upstream = t.mock.method(globalThis, 'fetch', async () => new Response(Uint8Array.of(255, 216, 255), {
+      headers: { 'Content-Type': 'image/jpeg' },
+    }));
+    const okResponse = await requestImage(aviCommonsImage);
+    assert.equal(okResponse.statusCode, 200);
+    assert.equal(upstream.mock.calls[0].arguments[0].href, aviCommonsImage);
+
+    for (const url of [
+      aviCommonsImage.replace('https:', 'http:'),
+      `${CONSTANTS.avicommons.IMAGES_BASE}/fuwduc-339539195-1200.jpg`,
+      `${CONSTANTS.avicommons.IMAGES_BASE}/sub/fuwduc-339539195-480.jpg`,
+      `${aviCommonsImage}?foo=bar`,
+    ]) {
+      assert.equal((await requestImage(url)).statusCode, 403);
+    }
+    assert.equal(upstream.mock.callCount(), 1);
   });
 
   it('rejects unsupported content types and oversized images before forwarding them', async (t) => {

@@ -57,7 +57,7 @@ const taxonomy101Example = computed(() => {
 const singularThumbFailed = reactive<Record<number, boolean>>({})
 
 function resolveSingularThumb(bird: BirdListEntry): string {
-  const full = birdThumbnailPhotoUrl(bird.thumbnail)
+  const full = birdThumbnailPhotoUrl(bird.thumbnail, bird.serialNumber)
   if (singularThumbFailed[bird.serialNumber])
     return full
   return birdThumbUrl(bird.serialNumber) || full
