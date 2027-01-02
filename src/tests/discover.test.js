@@ -1,5 +1,8 @@
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import vm from 'node:vm';
 import serverless from 'serverless-http';
 import app from '#src/app.js';
 import birdModel from '#models/birdBasicModel.js';
@@ -226,5 +229,39 @@ describe('GET /v1.0/birds/discover and facet filter parity', () => {
     assert.equal(detail.status, 200);
     assert.equal(detail.body.taxonomyMeta?.family?.name, 'Heliornithidae');
     assert.equal(detail.body.taxonomyMeta?.order?.name, 'Gruiformes');
+  });
+
+  it('bundles netlify/functions/api.mjs cleanly to CommonJS without import.meta warnings', () => {
+    const viteReq = createRequire(path.resolve(process.cwd(), 'web/node_modules/vite/package.json'));
+    const esbuild = viteReq('esbuild');
+    const apiBundle = esbuild.buildSync({
+      entryPoints: ['netlify/functions/api.mjs'],
+      bundle: true,
+      platform: 'node',
+      format: 'cjs',
+      external: ['mongoose'],
+      write: false,
+    });
+    assert.equal(apiBundle.warnings.length, 0);
+
+    const glossaryBundle = esbuild.buildSync({
+      entryPoints: ['src/services/taxonomyGlossary.js'],
+      bundle: true,
+      platform: 'node',
+      format: 'cjs',
+      write: false,
+    });
+    const cjsMod = { exports: {} };
+    vm.runInNewContext(glossaryBundle.outputFiles[0].text, {
+      require: viteReq,
+      module: cjsMod,
+      exports: cjsMod.exports,
+      process,
+      Buffer,
+      URL,
+    });
+    const meta = cjsMod.exports.getTaxonomyMeta({ order: 'Gruiformes', family: 'Heliornithidae' });
+    assert.equal(meta.family?.name, 'Heliornithidae');
+    assert.ok(meta.family?.description?.length > 50);
   });
 });

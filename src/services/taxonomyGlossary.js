@@ -1,6 +1,4 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import rawGlossary from '../../data/taxonomy_glossary.json' with { type: 'json' };
 
 const ORDER_ALIASES = {
   pteroclidiformes: 'Pterocliformes',
@@ -153,25 +151,10 @@ export function sanitizeFamilySummary(raw = '') {
   return /[.!?]$/.test(cleaned) ? cleaned : `${cleaned}.`;
 }
 
-function resolveGlossaryPaths() {
-  const cwdPath = path.resolve(process.cwd(), 'data/taxonomy_glossary.json');
-  const moduleDir = path.dirname(fileURLToPath(import.meta.url));
-  const relPath = path.resolve(moduleDir, '../../data/taxonomy_glossary.json');
-  return [cwdPath, relPath];
-}
-
 function loadGlossary() {
   if (cachedGlossary) return cachedGlossary;
 
-  let parsed = { orders: {}, families: {} };
-  for (const candidate of resolveGlossaryPaths()) {
-    try {
-      parsed = JSON.parse(readFileSync(candidate, 'utf8'));
-      break;
-    } catch {
-      // Try next fallback path.
-    }
-  }
+  const parsed = rawGlossary || { orders: {}, families: {} };
 
   const familyByLower = new Map();
   for (const [name, entry] of Object.entries(parsed.families || {})) {
