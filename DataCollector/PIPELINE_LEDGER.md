@@ -10,13 +10,13 @@
 | --- | --- | --- |
 | **Total Reconciled Indian Species** | `1,394` | `1,389` live Wikipedia rows + `5` retained existing catalog taxa (`#18`, `#308`, `#321`, `#400`, `#571`) |
 | **Locked Existing DB Serials** | `#1`–`#600` | Preserved against `1,205` drifted Wikipedia rows via taxon/code matching |
-| **eBird Scientific Name Verified** | `1,387 / 1,394` (`99.5%`) | `1,358` exact binomial + `29` synonym/common-name matches; `7` flagged for taxonomic review |
-| **v3 Workflow Verified (`fb-pipeline-v3.0`)** | `700` (`#1–700` in `1..70.json`) | All `700` pushed to MongoDB & logged in `verification_log.csv` (all with resolved images) |
+| **eBird Scientific Name Verified** | `1,388 / 1,394` (`99.6%`) | `1,358` exact binomial + `30` synonym/common-name matches; `6` flagged for taxonomic review |
+| **v3 Workflow Verified (`fb-pipeline-v3.0`)** | `800` (`#1–800` in `1..80.json`) | All `800` pushed to MongoDB & logged in `verification_log.csv` (all `800` with resolved images) |
 | **v2 Legacy Unverified (`legacy-v2-2026.04`)** | `0` | All `41–50` (`#401–500`) upgraded to `fb-pipeline-v3.0` |
 | **v1 Records Needing v2 Enrichment** | `0` | All `51–60` (`#501–600`) upgraded to `fb-pipeline-v3.0` |
-| **Remaining New Species (`#701–1394`)** | `694` | Ready for 10-species batches |
-| **Species With Optimized Images (`birdImages`)** | `697` (`2,759` JPEGs) | Covers `#1–700` except `#33`, `#64`, `#65` (`has_images=true` in master CSV — **do not re-scrape**) |
-| **Species Needing Images** | `694` (`+3` extinct/unphotographed) | `#701–1394` pending scrape (`#33`, `#64`, `#65` marked `no_images_available`) |
+| **Remaining New Species (`#801–1394`)** | `594` | Ready for 10-species batches |
+| **Species With Optimized Images (`birdImages`)** | `797` (`3,159` JPEGs) | Covers `#1–800` except `#33`, `#64`, `#65` (`has_images=true` in master CSV — **do not re-scrape**) |
+| **Species Needing Images** | `594` (`+3` extinct/unphotographed) | `#801–1394` pending scrape (`#33`, `#64`, `#65` marked `no_images_available`) |
 
 ---
 
@@ -96,6 +96,16 @@
 | 2027-01-02 | `data/birdsV2/68.json` | `#671–680` | New v3 (`fb-pipeline-v3.0`) | `0671`–`0680` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `260,758` (`147,803` in / `86,132` cache / `26,823` out) | `$0.57` | `10/10` passed | Created in MongoDB + `meta` synced | Complete (`#651–700`: `200` JPEGs + `50` webp thumbs) |
 | 2027-01-02 | `data/birdsV2/69.json` | `#681–690` | New v3 (`fb-pipeline-v3.0`) | `0681`–`0690` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `241,395` (`109,801` in / `105,035` cache / `26,559` out) | `$0.50` | `10/10` passed | Created in MongoDB + `meta` synced | Complete (`#651–700`: `200` JPEGs + `50` webp thumbs) |
 | 2027-01-02 | `data/birdsV2/70.json` | `#691–700` | New v3 (`fb-pipeline-v3.0`) | `0691`–`0700` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `240,066` (`105,956` in / `112,245` cache / `21,865` out) | `$0.46` | `10/10` passed | Created in MongoDB + `meta` synced | Complete (`#651–700`: `200` JPEGs + `50` webp thumbs) |
+| 2027-01-02 | `data/birdsV2/71.json` | `#701–710` | New v3 (`fb-pipeline-v3.0`) | `0701`–`0710` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `243,527` (`218,456` in / `0` cache / `25,071` out) | `$0.64` | `10/10` passed | Created in MongoDB + eBird verified | Complete (`#701–800`: `400` JPEGs + `100` webp thumbs) |
+| 2027-01-02 | `data/birdsV2/72.json` | `#711–720` | New v3 (`fb-pipeline-v3.0`) | `0711`–`0720` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `284,841` (`211,965` in / `45,635` cache / `27,241` out) | `$0.67` | `10/10` passed | Created in MongoDB + eBird verified | Complete (`#701–800`: `400` JPEGs + `100` webp thumbs) |
+| 2027-01-02 | `data/birdsV2/73.json` | `#721–730` | New v3 (`fb-pipeline-v3.0`) | `0721`–`0730` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `270,856` (`243,158` in / `0` cache / `27,698` out) | `$0.72` | `10/10` passed | Created in MongoDB + eBird verified | Complete (`#701–800`: `400` JPEGs + `100` webp thumbs) |
+| 2027-01-02 | `data/birdsV2/74.json` | `#731–740` | New v3 (`fb-pipeline-v3.0`) | `0731`–`0740` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `253,902` (`173,571` in / `56,625` cache / `23,706` out) | `$0.57` | `10/10` passed | Created in MongoDB + eBird verified | Complete (`#701–800`: `400` JPEGs + `100` webp thumbs) |
+| 2027-01-02 | `data/birdsV2/75.json` | `#741–750` | New v3 (`fb-pipeline-v3.0`) | `0741`–`0750` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `243,153` (`137,412` in / `79,093` cache / `26,648` out) | `$0.54` | `10/10` passed | Created in MongoDB + eBird verified | Complete (`#701–800`: `400` JPEGs + `100` webp thumbs) |
+| 2027-01-02 | `data/birdsV2/76.json` | `#751–760` | New v3 (`fb-pipeline-v3.0`) | `0751`–`0760` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `243,904` (`153,531` in / `65,912` cache / `24,461` out) | `$0.55` | `10/10` passed | Created in MongoDB + eBird verified | Complete (`#701–800`: `400` JPEGs + `100` webp thumbs) |
+| 2027-01-02 | `data/birdsV2/77.json` | `#761–770` | New v3 (`fb-pipeline-v3.0`) | `0761`–`0770` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `246,791` (`117,849` in / `105,458` cache / `23,484` out) | `$0.49` | `10/10` passed | Created in MongoDB + eBird verified | Complete (`#701–800`: `400` JPEGs + `100` webp thumbs) |
+| 2027-01-02 | `data/birdsV2/78.json` | `#771–780` | New v3 (`fb-pipeline-v3.0`) | `0771`–`0780` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `258,000` (`95,404` in / `136,681` cache / `25,915` out) | `$0.49` | `10/10` passed | Created in MongoDB + eBird verified | Complete (`#701–800`: `400` JPEGs + `100` webp thumbs) |
+| 2027-01-02 | `data/birdsV2/79.json` | `#781–790` | New v3 (`fb-pipeline-v3.0`) | `0781`–`0790` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `238,679` (`94,279` in / `120,591` cache / `23,809` out) | `$0.46` | `10/10` passed | Created in MongoDB + eBird verified (`#785` resolved) | Complete (`#701–800`: `400` JPEGs + `100` webp thumbs) |
+| 2027-01-02 | `data/birdsV2/80.json` | `#791–800` | New v3 (`fb-pipeline-v3.0`) | `0791`–`0800` archived | Gemini 4 Hydrogen (`flash`) | Gemini 4 Neon (`pro`) | `240,479` (`85,478` in / `131,834` cache / `23,167` out) | `$0.44` | `10/10` passed | Created in MongoDB + eBird verified | Complete (`#701–800`: `400` JPEGs + `100` webp thumbs) |
 
 *\*Estimated API-equivalent cost uses the 75/25 Hydrogen (`flash`) + Neon (`pro`) blend (`$1.875/1M` input, `$0.469/1M` cache read, `$9.375/1M` output). Prior-session batches without granular cache splits use the `~$0.68 / 10 spp` blended rate.* **Always record tokens (`input`, `cache_read`, `output`, `total`) and estimated cost here and in `docs/pipeline-explainer.html` for every future data collection run.**
 
@@ -113,8 +123,8 @@
 
 ## 3. Next Queued Batches (Awaiting User Approval)
 
-- **Track A — Next New Species Batch (`data/birdsV2/71.json`, `#701–710`, 10 species)**:
-  Run `pnpm pipeline:status --serials "701-710"` to inspect and confirm before execution. *(Note: `#1–700` are complete in MongoDB, local dump, `birdImages`, and `web/public/images/thumbs/`.)*
+- **Track A — Next New Species Batch (`data/birdsV2/81.json`, `#801–810`, 10 species)**:
+  Run `pnpm pipeline:status --serials "801-810"` to inspect and confirm before execution. *(Note: `#1–800` are complete in MongoDB, local dump, `birdImages`, and `web/public/images/thumbs/`.)*
 - **Track B — Legacy Enrichment / Re-verification**:
   Complete! All `#1–610` are now `fb-pipeline-v3.0` verified in MongoDB with resolved images.
 
@@ -122,9 +132,10 @@
 
 ## 4. Known Open Items & Taxonomic Flags
 
-1. **7 Wikipedia rows needing manual taxonomic mapping before ingestion** (`#667` resolved 2027-01-02 → `Lanius giganteus` / `chgshr3`):
+1. **6 Wikipedia rows needing manual taxonomic mapping before ingestion** (`#667` and `#785` resolved 2027-01-02):
    - ~~`#667` *Giant grey shrike*: Wikipedia typo `Larus giganteus` → fixed to `Lanius giganteus` (`chgshr3`, `Passeriformes` / `Laniidae`).~~
-   - `#785` *Brachypodius priocephalus*, `#811` *Cecropis striolata*, `#837` *Aegithalos bonvaloti*, `#925` *Curruca minula*, `#927` *Curruca althaea*, `#942` *Psittiparus gularis*, `#963` *Cyanoderma ambiguum* (IOC vs Clements/eBird genus/lump differences).
+   - ~~`#785` *Grey-headed bulbul* (Western Ghats endemic): Wikipedia IOC 13.1 `Brachypodius priocephalus` → web-verified & fixed to eBird/Clements `Microtarsus priocephalus` (`gyhbul1`, `Passeriformes` / `Pycnonotidae`).~~
+   - `#811` *Cecropis striolata*, `#837` *Aegithalos bonvaloti*, `#925` *Curruca minula*, `#927` *Curruca althaea*, `#942` *Psittiparus gularis*, `#963` *Cyanoderma ambiguum* (IOC vs Clements/eBird genus/lump differences).
 2. **Existing `#248` (`Charadrius mongolus` in `DataCollector/retry.json`)**:
    - Reclassified in eBird to `Anarhynchus mongolus` (Siberian Sand-Plover, `sibsap1`), while its sister split `Anarhynchus atrifrons` (Tibetan Sand-Plover, `lessap1`) is staged at `#604`.
 3. **eBird Image Scraping Gate (`birdsImgCollector` / `collect-bird-images` skill)**:
