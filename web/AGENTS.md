@@ -1,6 +1,6 @@
 # Vue frontend
 
-Follow [DESIGN.md](../DESIGN.md) for layout, interactions, and existing tokens. Use the [feature map](../docs/FEATURES.md) to find the page, composable, and related backend contract.
+Follow [DESIGN.md](../docs/DESIGN.md) for layout, interactions, and existing tokens. Use the [feature map](../docs/FEATURES.md) to find the page, composable, and related backend contract.
 
 - Add views under `src/pages/` and keep route setup in `src/main.ts`. Reuse composables for behavior shared across pages.
 - Use the design tokens through CSS custom properties for color, spacing, and motion. UnoCSS provides icons and existing layout utilities.

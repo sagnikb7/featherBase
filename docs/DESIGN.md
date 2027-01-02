@@ -12,7 +12,7 @@ Keep repeated interactions spatially stable. Hover, focus, and press should comm
 
 ## 2. Design tokens
 
-[`tokens.css`](web/src/styles/tokens.css) is the source of truth for app color, spacing, type, radius, and motion. Use its semantic roles when building a component. Check the component in Light, Dark, and Midnight before adding a token. Choose corner radii from the shared radius scale so surfaces of the same role have a consistent shape. Round individual edges where the layout calls for it, and keep joined edges square. [Atlassian radius foundations](https://atlassian.design/foundations/radius/) · [Uber Base corner radius](https://base.uber.com/6d2425e9f/p/4420d2-corner-radius-20)
+[`tokens.css`](../web/src/styles/tokens.css) is the source of truth for app color, spacing, type, radius, and motion. Use its semantic roles when building a component. Check the component in Light, Dark, and Midnight before adding a token. Choose corner radii from the shared radius scale so surfaces of the same role have a consistent shape. Round individual edges where the layout calls for it, and keep joined edges square. [Atlassian radius foundations](https://atlassian.design/foundations/radius/) · [Uber Base corner radius](https://base.uber.com/6d2425e9f/p/4420d2-corner-radius-20)
 
 ### 2.1 Surfaces and color
 
@@ -32,7 +32,7 @@ Keep repeated interactions spatially stable. Hover, focus, and press should comm
 
 Follow WCAG 2.2 AA. Normal text and placeholders need at least **4.5:1** contrast. Large text can use **3:1** at 24 CSS px regular or about 18.7 CSS px bold. Required control boundaries, icons, and state indicators need at least **3:1** against adjacent colors. Measure translucent colors after compositing them over the actual surface. [Text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html), [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
 
-The [theme contrast tests](web/tests/themeContrast.test.ts) guard the shared token pairs. For UI changes, verify the rendered component in all three themes, including focus, selection, hover, and status states. Check a narrow viewport and a desktop viewport. Use labels or shape with color to communicate meaning.
+The [theme contrast tests](../web/tests/themeContrast.test.ts) guard the shared token pairs. For UI changes, verify the rendered component in all three themes, including focus, selection, hover, and status states. Check a narrow viewport and a desktop viewport. Use labels or shape with color to communicate meaning.
 
 ### 2.3 Typography and spacing
 

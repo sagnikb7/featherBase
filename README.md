@@ -127,9 +127,9 @@ Measured across 5 steady-state runs (`cache: 'no-store'`) on macOS + OrbStack (`
 ### Deep-Dive Guides
 - **[Feature Map](docs/FEATURES.md)** — Every user-facing feature mapped to its exact source files and tests.
 - **[API Contract](docs/API.md)** — Endpoints, search ranking, discovery facet query parameters, and caching headers.
-- **[Design System](DESIGN.md)** — Typography, Light/Dark/Midnight color tokens, WCAG 2.2 AA contrast rules, and share cards.
+- **[Design System](docs/DESIGN.md)** — Typography, Light/Dark/Midnight color tokens, WCAG 2.2 AA contrast rules, and share cards.
 - **[Homepage Discover Plan](docs/HOMEPAGE_DISCOVER_PLAN.md)** — Daily UTC module logic and the `#651–1394` full-checklist expansion playbook.
-- **[Bird Data Playbook](docs/AI_WORKFLOWS.md)** & **[Product Roadmap](ROADMAP.md)** — Provenance workflows and upcoming phases.
+- **[Bird Data Playbook](docs/AI_WORKFLOWS.md)** & **[Product Roadmap](docs/ROADMAP.md)** — Provenance workflows and upcoming phases.
 - **[AI Agent Guide](AGENTS.md)** — Workflow, boundaries, quality gates, and release steps for coding agents.
 
 ---
