@@ -156,7 +156,6 @@ async function spreadTheWord() {
           Appearance, offline access, and guide info.
         </p>
       </div>
-      <span class="settings-hero-meta">v{{ appVersion }}</span>
     </header>
 
     <div class="settings-body">
@@ -175,7 +174,6 @@ async function spreadTheWord() {
                 :aria-pressed="settings.theme === opt.value"
                 @click="setTheme(opt.value)"
               >
-                <span class="theme-swatch" :class="`theme-swatch--${opt.value}`" aria-hidden="true" />
                 <div class="theme-option-head">
                   <div :class="opt.icon" class="theme-option-icon" />
                   <span class="theme-option-label">{{ opt.label }}</span>
@@ -192,7 +190,6 @@ async function spreadTheWord() {
               :aria-pressed="settings.theme === 'midnight'"
               @click="setTheme(midnightOption.value)"
             >
-              <span class="theme-swatch theme-swatch--midnight" aria-hidden="true" />
               <div :class="midnightOption.icon" class="theme-option-icon" />
               <div class="midnight-text">
                 <span class="theme-option-label">{{ midnightOption.label }}</span>
@@ -252,32 +249,6 @@ async function spreadTheWord() {
           </div>
         </section>
 
-        <section v-if="showInstallCard" class="settings-section">
-          <h2 class="settings-section-title">
-            Install
-          </h2>
-          <div class="settings-card">
-            <div class="settings-row install-row">
-              <div class="install-row-label">
-                <div i-ph-device-mobile-camera-duotone class="install-row-icon" />
-                <div>
-                  <p class="install-row-title">
-                    Add to Home Screen
-                  </p>
-                  <p class="install-row-sub">
-                    {{ isIOS ? 'Share → Add to Home Screen' : isMacSafari ? 'File → Add to Dock…' : 'Open FeatherBase from your home screen' }}
-                  </p>
-                </div>
-              </div>
-              <button v-if="hasNativePrompt" class="install-pill-btn" @click="installApp">
-                Install
-              </button>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <div class="settings-col">
         <section class="settings-section">
           <h2 class="settings-section-title">
             Storage
@@ -379,6 +350,32 @@ async function spreadTheWord() {
           </div>
         </section>
 
+        <section v-if="showInstallCard" class="settings-section">
+          <h2 class="settings-section-title">
+            Install
+          </h2>
+          <div class="settings-card">
+            <div class="settings-row install-row">
+              <div class="install-row-label">
+                <div i-ph-device-mobile-camera-duotone class="install-row-icon" />
+                <div>
+                  <p class="install-row-title">
+                    Add to Home Screen
+                  </p>
+                  <p class="install-row-sub">
+                    {{ isIOS ? 'Share → Add to Home Screen' : isMacSafari ? 'File → Add to Dock…' : 'Open FeatherBase from your home screen' }}
+                  </p>
+                </div>
+              </div>
+              <button v-if="hasNativePrompt" class="install-pill-btn" @click="installApp">
+                Install
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="settings-col">
         <section class="settings-section" aria-labelledby="settings-about-title">
           <h2 id="settings-about-title" class="settings-section-title">
             About

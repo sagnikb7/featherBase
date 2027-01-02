@@ -557,7 +557,7 @@ for (const group of DIET_ICON_GROUPS) {
     TERM_TO_GROUP.set(term, group)
 }
 
-interface ResolvedDietItem {
+export interface ResolvedDietItem {
   label: string
   normalized: string
   groupId: string

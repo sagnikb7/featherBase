@@ -751,10 +751,14 @@
     gap: 2px;
   }
 
-  .discover-feed,
-  .lens-banner {
+  .discover-feed {
     max-width: none;
     padding-inline: 0;
+  }
+
+  .lens-banner {
+    max-width: none;
+    padding: var(--space-4) var(--space-5);
   }
 
   .discover-palette-grid,

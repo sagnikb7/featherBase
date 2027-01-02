@@ -3,6 +3,7 @@ import type { BirdDirection, BirdNavigationStatus } from '~/composables/birdDeta
 import type { Bird, Image } from '~/types/common'
 import { getRarity, groupColor, isBotd, useIucnStatus } from '~/composables'
 import BirdCardShareOptions from '~/components/BirdCardShareOptions.vue'
+import BirdDietPanel from '~/components/BirdDietPanel.vue'
 import BirdImage from '~/components/BirdImage.vue'
 import BirdV3Monograph from '~/components/BirdV3Monograph.vue'
 import FieldTooltip from '~/components/FieldTooltip.vue'
@@ -340,439 +341,434 @@ void getBirdData(routeBirdId.value)
     </div>
   </div>
   <div v-else-if="currentBird" class="bird-detail">
-    <div class="bird-overview">
-      <div class="bird-gallery" :class="{ 'bird-gallery--with-controls': images.length > 1 }">
-        <div
-          class="bird-detail-image"
-          @touchstart.passive="onTouchStart"
-          @touchend.passive="onTouchEnd"
-          @touchcancel="touchStart = undefined"
-        >
-          <BirdImage
-            v-if="images.length"
-            :src="birdImageUrl(images[activeImage])"
-            :alt="currentBird.name"
-            :colors="currentBird.colors"
-          />
-          <div v-else-if="archivalNotice" class="bird-archival-plate">
-            <div class="bird-archival-inner">
-              <span class="bird-archival-eyebrow">{{ archivalNotice.eyebrow }}</span>
-              <p class="bird-archival-title">
-                {{ archivalNotice.title }}
-              </p>
-              <p class="bird-archival-copy">
-                {{ archivalNotice.description }}
-              </p>
+    <div class="bird-first-fold">
+      <div class="bird-overview">
+        <div class="bird-gallery" :class="{ 'bird-gallery--with-controls': images.length > 1 }">
+          <div
+            class="bird-detail-image"
+            @touchstart.passive="onTouchStart"
+            @touchend.passive="onTouchEnd"
+            @touchcancel="touchStart = undefined"
+          >
+            <BirdImage
+              v-if="images.length"
+              :src="birdImageUrl(images[activeImage])"
+              :alt="currentBird.name"
+              :colors="currentBird.colors"
+            />
+            <div v-else-if="archivalNotice" class="bird-archival-plate">
+              <div class="bird-archival-inner">
+                <span class="bird-archival-eyebrow">{{ archivalNotice.eyebrow }}</span>
+                <p class="bird-archival-title">
+                  {{ archivalNotice.title }}
+                </p>
+                <p class="bird-archival-copy">
+                  {{ archivalNotice.description }}
+                </p>
+              </div>
+            </div>
+            <div v-else class="bird-no-photo">
+              <div i-ph-camera-slash class="bird-no-photo-icon" />
+              <span class="bird-no-photo-label">No photo</span>
+            </div>
+
+            <div v-if="isPhone && imageTags.length" class="image-tags">
+              <span v-for="tag in imageTags" :key="tag" class="image-tag">
+                {{ tag }}
+              </span>
             </div>
           </div>
-          <div v-else class="bird-no-photo">
-            <div i-ph-camera-slash class="bird-no-photo-icon" />
-            <span class="bird-no-photo-label">No photo</span>
-          </div>
 
-          <div v-if="isPhone && imageTags.length" class="image-tags">
-            <span v-for="tag in imageTags" :key="tag" class="image-tag">
-              {{ tag }}
-            </span>
+          <div v-if="isPhone || images.length > 1 || imageTags.length" class="bird-gallery-toolbar">
+            <button
+              v-if="isPhone"
+              class="gallery-species-button gallery-species-button--previous"
+              type="button"
+              :aria-label="previousSerial ? `Previous species, ${formatSerial(previousSerial)}` : 'Previous species'"
+              :aria-busy="navigationStatus[-1] === 'loading'"
+              :disabled="previousUnavailable || changingSpecies"
+              @click="changeSpecies(-1)"
+            >
+              <span v-if="navigationStatus[-1] === 'loading'" class="app-spinner" aria-hidden="true" />
+              <span v-else i-ph-caret-left aria-hidden="true" />
+              <span v-if="previousSerial" aria-hidden="true">{{ formatSerial(previousSerial) }}</span>
+            </button>
+            <div v-if="images.length > 1" class="carousel-controls" role="group" aria-label="Photo gallery">
+              <button
+                v-for="(_, i) in images"
+                :key="i"
+                class="carousel-dot"
+                type="button"
+                :aria-label="`Photo ${i + 1} of ${images.length}`"
+                :aria-pressed="activeImage === i"
+                @click="activeImage = i"
+              />
+              <span class="sr-only" aria-live="polite">Photo {{ activeImage + 1 }} of {{ images.length }}</span>
+            </div>
+            <button
+              v-if="isPhone"
+              class="gallery-species-button gallery-species-button--next"
+              type="button"
+              :aria-label="nextSerial ? `Next species, ${formatSerial(nextSerial)}` : 'Next species'"
+              :aria-busy="navigationStatus[1] === 'loading'"
+              :disabled="changingSpecies || nextStatus === 'end'"
+              @click="changeSpecies(1)"
+            >
+              <span v-if="nextSerial" aria-hidden="true">{{ formatSerial(nextSerial) }}</span>
+              <span v-if="navigationStatus[1] === 'loading'" class="app-spinner" aria-hidden="true" />
+              <span v-else i-ph-caret-right aria-hidden="true" />
+            </button>
+            <div v-if="!isPhone && imageTags.length" class="image-tags image-tags--toolbar">
+              <span v-for="tag in imageTags" :key="tag" class="image-tag">
+                {{ tag }}
+              </span>
+            </div>
+            <p v-if="isPhone && galleryNotice" class="gallery-navigation-notice" role="status">
+              {{ galleryNotice }}
+            </p>
           </div>
         </div>
 
-        <div v-if="isPhone || images.length > 1 || imageTags.length" class="bird-gallery-toolbar">
-          <button
-            v-if="isPhone"
-            class="gallery-species-button gallery-species-button--previous"
-            type="button"
-            :aria-label="previousSerial ? `Previous species, ${formatSerial(previousSerial)}` : 'Previous species'"
-            :aria-busy="navigationStatus[-1] === 'loading'"
-            :disabled="previousUnavailable || changingSpecies"
-            @click="changeSpecies(-1)"
-          >
-            <span v-if="navigationStatus[-1] === 'loading'" class="app-spinner" aria-hidden="true" />
-            <span v-else i-ph-caret-left aria-hidden="true" />
-            <span v-if="previousSerial" aria-hidden="true">{{ formatSerial(previousSerial) }}</span>
-          </button>
-          <div v-if="images.length > 1" class="carousel-controls" role="group" aria-label="Photo gallery">
+        <div class="bird-detail-intro">
+          <div class="bird-identity">
+            <div class="bird-identity-names">
+              <h1 class="bird-name">
+                {{ currentBird.name }}
+              </h1>
+              <p class="bird-scientific">
+                {{ currentBird.scientificName }}
+              </p>
+            </div>
             <button
-              v-for="(_, i) in images"
-              :key="i"
-              class="carousel-dot"
+              class="bird-share-cta"
               type="button"
-              :aria-label="`Photo ${i + 1} of ${images.length}`"
-              :aria-pressed="activeImage === i"
-              @click="activeImage = i"
-            />
-            <span class="sr-only" aria-live="polite">Photo {{ activeImage + 1 }} of {{ images.length }}</span>
+              :disabled="sharing"
+              :aria-label="sharing ? 'Creating bird card' : `Share bird card for ${formatSerial(currentBird.serialNumber)}`"
+              title="Share bird card"
+              @click="share"
+            >
+              <span class="bird-share-cta-serial" aria-hidden="true">{{ formatSerial(currentBird.serialNumber) }}</span>
+              <span v-if="sharing" class="app-spinner bird-share-cta-icon" aria-hidden="true" />
+              <span v-else i-ph-export-bold class="bird-share-cta-icon" aria-hidden="true" />
+            </button>
           </div>
-          <button
-            v-if="isPhone"
-            class="gallery-species-button gallery-species-button--next"
-            type="button"
-            :aria-label="nextSerial ? `Next species, ${formatSerial(nextSerial)}` : 'Next species'"
-            :aria-busy="navigationStatus[1] === 'loading'"
-            :disabled="changingSpecies || nextStatus === 'end'"
-            @click="changeSpecies(1)"
-          >
-            <span v-if="nextSerial" aria-hidden="true">{{ formatSerial(nextSerial) }}</span>
-            <span v-if="navigationStatus[1] === 'loading'" class="app-spinner" aria-hidden="true" />
-            <span v-else i-ph-caret-right aria-hidden="true" />
-          </button>
-          <div v-if="!isPhone && imageTags.length" class="image-tags image-tags--toolbar">
-            <span v-for="tag in imageTags" :key="tag" class="image-tag">
-              {{ tag }}
+
+          <p v-if="shareNotice" class="bird-share-note" role="status">
+            {{ shareNotice }}
+          </p>
+          <BirdCardShareOptions v-if="shareFollowUp" v-bind="shareFollowUp" />
+
+          <div class="bird-badges">
+            <div class="bird-badges-primary">
+              <button
+                class="detail-tag detail-tag--clickable capitalize"
+                :style="{ '--group-ink': groupColor(currentBird.commonGroup).text }"
+                :aria-label="`Browse all ${currentBird.commonGroup}`"
+                @click="router.push({ path: '/', query: { group: currentBird.commonGroup } })"
+              >
+                <span class="bird-badge-group-name">{{ currentBird.commonGroup }}</span>
+                <span i-ph-arrow-right class="group-pill-arrow" aria-hidden="true" />
+              </button>
+              <FieldTooltip
+                v-if="iucnStatus"
+                :title="iucnStatusLabel ? `${iucnStatus} · ${iucnStatusLabel}` : iucnStatus"
+                :text="iucnStatusExplanation"
+                align="start"
+                placement="bottom"
+              >
+                <template #default="{ toggle, triggerAttrs }">
+                  <button
+                    type="button"
+                    :aria-label="`Conservation status: ${iucnStatusLabel || iucnStatus}`"
+                    v-bind="triggerAttrs"
+                    class="iucn-chip"
+                    :class="iucnChipClass"
+                    @click="toggle"
+                  >
+                    <span class="iucn-dot" aria-hidden="true" />
+                    <span class="iucn-code">{{ iucnStatus }}</span>
+                  </button>
+                </template>
+              </FieldTooltip>
+              <span
+                v-if="rarity"
+                class="rarity-chip"
+                :style="{
+                  '--rarity-color': rarity.color,
+                  '--rarity-dark-color': rarity.darkColor,
+                  '--rarity-tint': `${RARITY_TINT_PERCENT}%`,
+                }"
+              >
+                <span i-ph-star-fill class="rarity-star" aria-hidden="true" />
+                {{ rarity.label }}
+              </span>
+            </div>
+            <span v-if="isBotd(currentBird.serialNumber)" class="botd-chip">
+              <span i-ph-sun-horizon-duotone class="botd-chip-icon" />
+              Bird of the Day
+            </span>
+            <span v-if="!currentBird.verification" class="unverified-chip" title="This record hasn't been cross-checked against eBird yet">
+              <span i-ph-warning class="unverified-icon" />
+              Unverified
             </span>
           </div>
-          <p v-if="isPhone && galleryNotice" class="gallery-navigation-notice" role="status">
+
+          <div v-if="currentBird.identification" class="detail-callout-wrap">
+            <p
+              ref="calloutEl"
+              class="detail-callout"
+              :class="{
+                'detail-callout--clamped': isPhone && !calloutExpanded,
+                'detail-callout--expandable': isPhone && calloutCanExpand,
+              }"
+            >
+              {{ currentBird.identification }}
+            </p>
+            <div v-if="(isPhone && calloutCanExpand) || speechSupported" class="detail-callout-actions">
+              <button
+                v-if="isPhone && calloutCanExpand"
+                type="button"
+                class="detail-callout-toggle"
+                :aria-expanded="calloutExpanded"
+                @click="calloutExpanded = !calloutExpanded"
+              >
+                <span>{{ calloutExpanded ? 'Show less' : 'Read more' }}</span>
+                <span
+                  :class="calloutExpanded ? 'i-ph-caret-up' : 'i-ph-caret-down'"
+                  class="detail-callout-toggle-icon"
+                  aria-hidden="true"
+                />
+              </button>
+              <button
+                v-if="speechSupported"
+                type="button"
+                class="detail-callout-listen"
+                :class="{ 'detail-callout-listen--active': isSpeaking }"
+                :aria-pressed="isSpeaking"
+                :aria-busy="isPreparingSpeech"
+                :aria-label="isPreparingSpeech ? 'Preparing audio, tap to cancel' : isSpeaking ? 'Stop reading identification' : `Listen to identification${activeVoiceName ? ` (${activeVoiceName})` : ''}`"
+                :title="activeVoiceName ? `Voice: ${activeVoiceName}` : 'Read aloud'"
+                @click="toggleSpeech"
+              >
+                <span
+                  v-if="isPreparingSpeech"
+                  class="app-spinner detail-callout-listen-icon"
+                  aria-hidden="true"
+                />
+                <span
+                  v-else
+                  :class="isSpeaking ? 'i-ph-stop-circle' : 'i-ph-speaker-high'"
+                  class="detail-callout-listen-icon"
+                  aria-hidden="true"
+                />
+                <span>{{ isPreparingSpeech ? 'Preparing…' : isSpeaking ? 'Stop' : 'Listen' }}</span>
+              </button>
+            </div>
+          </div>
+
+          <div v-if="!isPhone" class="bird-nav-row">
+            <button
+              class="bird-nav-btn"
+              type="button"
+              :disabled="previousUnavailable || changingSpecies"
+              :aria-label="previousSerial ? `Previous species, ${formatSerial(previousSerial)}` : 'Previous species'"
+              :aria-busy="navigationStatus[-1] === 'loading'"
+              @click="changeSpecies(-1)"
+            >
+              <span v-if="navigationStatus[-1] === 'loading'" class="app-spinner" aria-hidden="true" />
+              <span v-else i-ph-caret-left aria-hidden="true" />
+              <span v-if="previousSerial" class="bird-nav-serial" aria-hidden="true">{{ formatSerial(previousSerial) }}</span>
+              <span v-else-if="!previousUnavailable" aria-hidden="true">Prev</span>
+            </button>
+            <button
+              class="bird-nav-btn"
+              type="button"
+              :disabled="changingSpecies || nextStatus === 'end'"
+              :aria-label="nextSerial ? `Next species, ${formatSerial(nextSerial)}` : 'Next species'"
+              :aria-busy="navigationStatus[1] === 'loading'"
+              @click="changeSpecies(1)"
+            >
+              <span v-if="nextSerial" class="bird-nav-serial" aria-hidden="true">{{ formatSerial(nextSerial) }}</span>
+              <span v-else-if="nextStatus !== 'end'" aria-hidden="true">Next</span>
+              <span v-if="navigationStatus[1] === 'loading'" class="app-spinner" aria-hidden="true" />
+              <span v-else i-ph-caret-right aria-hidden="true" />
+            </button>
+          </div>
+          <p v-if="!isPhone && galleryNotice" role="status">
             {{ galleryNotice }}
           </p>
         </div>
-      </div>
 
-      <div class="bird-detail-intro">
-        <div class="bird-identity">
-          <div class="bird-identity-names">
-            <h1 class="bird-name">
-              {{ currentBird.name }}
-            </h1>
-            <p class="bird-scientific">
-              {{ currentBird.scientificName }}
-            </p>
-          </div>
-          <button
-            class="bird-share-cta"
-            type="button"
-            :disabled="sharing"
-            :aria-label="sharing ? 'Creating bird card' : `Share bird card for ${formatSerial(currentBird.serialNumber)}`"
-            title="Share bird card"
-            @click="share"
-          >
-            <span class="bird-share-cta-serial" aria-hidden="true">{{ formatSerial(currentBird.serialNumber) }}</span>
-            <span v-if="sharing" class="app-spinner bird-share-cta-icon" aria-hidden="true" />
-            <span v-else i-ph-export-bold class="bird-share-cta-icon" aria-hidden="true" />
-          </button>
-        </div>
-
-        <p v-if="shareNotice" class="bird-share-note" role="status">
-          {{ shareNotice }}
-        </p>
-        <BirdCardShareOptions v-if="shareFollowUp" v-bind="shareFollowUp" />
-
-        <div class="bird-badges">
-          <div class="bird-badges-primary">
-            <button
-              class="detail-tag detail-tag--clickable capitalize"
-              :style="{ '--group-ink': groupColor(currentBird.commonGroup).text }"
-              :aria-label="`Browse all ${currentBird.commonGroup}`"
-              @click="router.push({ path: '/', query: { group: currentBird.commonGroup } })"
-            >
-              <span class="bird-badge-group-name">{{ currentBird.commonGroup }}</span>
-              <span i-ph-arrow-right class="group-pill-arrow" aria-hidden="true" />
-            </button>
-            <FieldTooltip
-              v-if="iucnStatus"
-              :title="iucnStatusLabel ? `${iucnStatus} · ${iucnStatusLabel}` : iucnStatus"
-              :text="iucnStatusExplanation"
-              align="start"
-              placement="bottom"
-            >
-              <template #default="{ toggle, triggerAttrs }">
-                <button
-                  type="button"
-                  :aria-label="`Conservation status: ${iucnStatusLabel || iucnStatus}`"
-                  v-bind="triggerAttrs"
-                  class="iucn-chip"
-                  :class="iucnChipClass"
-                  @click="toggle"
-                >
-                  <span class="iucn-dot" aria-hidden="true" />
-                  <span class="iucn-code">{{ iucnStatus }}</span>
-                </button>
-              </template>
-            </FieldTooltip>
-            <span
-              v-if="rarity"
-              class="rarity-chip"
-              :style="{
-                '--rarity-color': rarity.color,
-                '--rarity-dark-color': rarity.darkColor,
-                '--rarity-tint': `${RARITY_TINT_PERCENT}%`,
-              }"
-            >
-              <span i-ph-star-fill class="rarity-star" aria-hidden="true" />
-              {{ rarity.label }}
-            </span>
-          </div>
-          <span v-if="isBotd(currentBird.serialNumber)" class="botd-chip">
-            <span i-ph-sun-horizon-duotone class="botd-chip-icon" />
-            Bird of the Day
-          </span>
-          <span v-if="!currentBird.verification" class="unverified-chip" title="This record hasn't been cross-checked against eBird yet">
-            <span i-ph-warning class="unverified-icon" />
-            Unverified
-          </span>
-        </div>
-
-        <div v-if="currentBird.identification" class="detail-callout-wrap">
-          <p
-            ref="calloutEl"
-            class="detail-callout"
-            :class="{
-              'detail-callout--clamped': isPhone && !calloutExpanded,
-              'detail-callout--expandable': isPhone && calloutCanExpand,
-            }"
-          >
-            {{ currentBird.identification }}
-          </p>
-          <div v-if="(isPhone && calloutCanExpand) || speechSupported" class="detail-callout-actions">
-            <button
-              v-if="isPhone && calloutCanExpand"
-              type="button"
-              class="detail-callout-toggle"
-              :aria-expanded="calloutExpanded"
-              @click="calloutExpanded = !calloutExpanded"
-            >
-              <span>{{ calloutExpanded ? 'Show less' : 'Read more' }}</span>
-              <span
-                :class="calloutExpanded ? 'i-ph-caret-up' : 'i-ph-caret-down'"
-                class="detail-callout-toggle-icon"
-                aria-hidden="true"
-              />
-            </button>
-            <button
-              v-if="speechSupported"
-              type="button"
-              class="detail-callout-listen"
-              :class="{ 'detail-callout-listen--active': isSpeaking }"
-              :aria-pressed="isSpeaking"
-              :aria-busy="isPreparingSpeech"
-              :aria-label="isPreparingSpeech ? 'Preparing audio, tap to cancel' : isSpeaking ? 'Stop reading identification' : `Listen to identification${activeVoiceName ? ` (${activeVoiceName})` : ''}`"
-              :title="activeVoiceName ? `Voice: ${activeVoiceName}` : 'Read aloud'"
-              @click="toggleSpeech"
+        <div class="intro-meta" :class="{ 'intro-meta--v3': isV3 }">
+          <div class="detail-meta-item" :class="{ 'intro-meta-plumage': isV3 }">
+            <span class="detail-meta-label">{{ isV3 ? 'Plumage' : 'Colors' }}</span>
+            <div
+              v-if="plumageSwatches.length"
+              class="plumage-swatch-list"
+              role="list"
+              :aria-label="`Plumage colors: ${plumageSwatches.map(s => s.label).join(', ')}`"
             >
               <span
-                v-if="isPreparingSpeech"
-                class="app-spinner detail-callout-listen-icon"
-                aria-hidden="true"
+                v-for="swatch in plumageSwatches"
+                :key="swatch.name"
+                class="plumage-swatch-dot"
+                role="listitem"
+                tabindex="0"
+                :style="{ backgroundColor: swatch.hex }"
+                :aria-label="swatch.label"
+                :data-label="swatch.label"
               />
-              <span
-                v-else
-                :class="isSpeaking ? 'i-ph-stop-circle' : 'i-ph-speaker-high'"
-                class="detail-callout-listen-icon"
-                aria-hidden="true"
-              />
-              <span>{{ isPreparingSpeech ? 'Preparing…' : isSpeaking ? 'Stop' : 'Listen' }}</span>
-            </button>
+            </div>
           </div>
-        </div>
-
-        <div v-if="!isPhone" class="bird-nav-row">
-          <button
-            class="bird-nav-btn"
-            type="button"
-            :disabled="previousUnavailable || changingSpecies"
-            :aria-label="previousSerial ? `Previous species, ${formatSerial(previousSerial)}` : 'Previous species'"
-            :aria-busy="navigationStatus[-1] === 'loading'"
-            @click="changeSpecies(-1)"
-          >
-            <span v-if="navigationStatus[-1] === 'loading'" class="app-spinner" aria-hidden="true" />
-            <span v-else i-ph-caret-left aria-hidden="true" />
-            <span v-if="previousSerial" class="bird-nav-serial" aria-hidden="true">{{ formatSerial(previousSerial) }}</span>
-            <span v-else-if="!previousUnavailable" aria-hidden="true">Prev</span>
-          </button>
-          <button
-            class="bird-nav-btn"
-            type="button"
-            :disabled="changingSpecies || nextStatus === 'end'"
-            :aria-label="nextSerial ? `Next species, ${formatSerial(nextSerial)}` : 'Next species'"
-            :aria-busy="navigationStatus[1] === 'loading'"
-            @click="changeSpecies(1)"
-          >
-            <span v-if="nextSerial" class="bird-nav-serial" aria-hidden="true">{{ formatSerial(nextSerial) }}</span>
-            <span v-else-if="nextStatus !== 'end'" aria-hidden="true">Next</span>
-            <span v-if="navigationStatus[1] === 'loading'" class="app-spinner" aria-hidden="true" />
-            <span v-else i-ph-caret-right aria-hidden="true" />
-          </button>
-        </div>
-        <p v-if="!isPhone && galleryNotice" role="status">
-          {{ galleryNotice }}
-        </p>
-      </div>
-
-      <div class="intro-meta" :class="{ 'intro-meta--v3': isV3 }">
-        <div class="detail-meta-item" :class="{ 'intro-meta-plumage': isV3 }">
-          <span class="detail-meta-label">{{ isV3 ? 'Plumage' : 'Colors' }}</span>
-          <div
-            v-if="plumageSwatches.length"
-            class="plumage-swatch-list"
-            role="list"
-            :aria-label="`Plumage colors: ${plumageSwatches.map(s => s.label).join(', ')}`"
-          >
-            <span
-              v-for="swatch in plumageSwatches"
-              :key="swatch.name"
-              class="plumage-swatch-dot"
-              role="listitem"
-              tabindex="0"
-              :style="{ backgroundColor: swatch.hex }"
-              :aria-label="swatch.label"
-              :data-label="swatch.label"
-            />
-          </div>
-        </div>
-        <div :class="isV3 ? 'intro-meta-specs' : 'intro-meta-legacy-specs'">
-          <div v-if="birdSize.label || birdSize.length" class="detail-meta-item">
-            <span class="detail-meta-label bird-size-label">
-              Size
-              <span v-if="birdSize.rank" class="bird-size-scale" aria-hidden="true">
-                <span v-for="step in birdSize.steps" :key="step" class="bird-size-dot" :class="{ 'bird-size-dot--filled': step <= birdSize.rank }" />
+          <div :class="isV3 ? 'intro-meta-specs' : 'intro-meta-legacy-specs'">
+            <div v-if="birdSize.label || birdSize.length" class="detail-meta-item">
+              <span class="detail-meta-label bird-size-label">
+                Size
+                <span v-if="birdSize.rank" class="bird-size-scale" aria-hidden="true">
+                  <span v-for="step in birdSize.steps" :key="step" class="bird-size-dot" :class="{ 'bird-size-dot--filled': step <= birdSize.rank }" />
+                </span>
               </span>
-            </span>
-            <span class="detail-meta-value">
-              {{ birdSize.label }}<template v-if="birdSize.label && birdSize.length"> · </template><span v-if="birdSize.length" class="size-display-detail">{{ birdSize.length }}</span>
-            </span>
-          </div>
-          <div v-if="weightDisplay" class="detail-meta-item">
-            <span class="detail-meta-label">Weight</span>
-            <span class="detail-meta-value" :class="{ 'size-display-detail': isV3 }">{{ weightDisplay }}</span>
-          </div>
-          <div v-if="wingspanDisplay" class="detail-meta-item">
-            <span class="detail-meta-label">Wingspan</span>
-            <span class="detail-meta-value" :class="{ 'size-display-detail': isV3 }">{{ wingspanDisplay }}</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div v-if="dietItems.length" class="bird-detail-panel bird-diet">
-      <h2 class="panel-title">
-        Diet
-      </h2>
-      <div class="tag-row">
-        <span
-          v-for="item in dietItems"
-          :key="item.normalized"
-          class="detail-tag detail-tag--diet capitalize"
-          :title="item.groupLabel"
-        >
-          <span :class="item.icon" class="diet-tag-icon" aria-hidden="true" />
-          <span>{{ item.label }}</span>
-        </span>
-      </div>
-    </div>
-
-    <div class="bird-detail-panel bird-habitat" :class="{ 'bird-detail-panel--full': !currentBird.diet?.length }">
-      <h2 class="panel-title">
-        <span i-ph-compass class="panel-title-icon" aria-hidden="true" />
-        <span>Habitat &amp; Range</span>
-      </h2>
-      <div class="detail-meta detail-meta--stacked">
-        <div v-if="currentBird.habitat?.length" class="tag-row">
-          <span v-for="h in currentBird.habitat" :key="h" class="detail-tag capitalize">{{ h }}</span>
-        </div>
-        <div v-if="displayedLocations.length" class="detail-meta-item">
-          <span class="detail-meta-label">Where to look</span>
-          <div class="tag-row">
-            <template v-for="location in displayedLocations" :key="location.name">
-              <a
-                v-if="location.href"
-                :href="location.href"
-                :aria-label="`Search Google for ${location.name} (opens in a new tab)`"
-                class="detail-tag detail-tag--clickable location-chip"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span i-ph-map-pin class="location-pin-icon" aria-hidden="true" />
-                <span>{{ location.name }}</span>
-                <span i-ph-arrow-up-right class="group-pill-arrow" aria-hidden="true" />
-              </a>
-              <span v-else class="detail-tag v3-historical-tag">
-                {{ location.name }}
+              <span class="detail-meta-value">
+                {{ birdSize.label }}<template v-if="birdSize.label && birdSize.length"> · </template><span v-if="birdSize.length" class="size-display-detail">{{ birdSize.length }}</span>
               </span>
-            </template>
+            </div>
+            <div v-if="weightDisplay" class="detail-meta-item">
+              <span class="detail-meta-label">Weight</span>
+              <span class="detail-meta-value" :class="{ 'size-display-detail': isV3 }">{{ weightDisplay }}</span>
+            </div>
+            <div v-if="wingspanDisplay" class="detail-meta-item">
+              <span class="detail-meta-label">Wingspan</span>
+              <span class="detail-meta-value" :class="{ 'size-display-detail': isV3 }">{{ wingspanDisplay }}</span>
+            </div>
           </div>
         </div>
-        <div class="detail-meta-item detail-meta-pair">
-          <div>
-            <span class="detail-meta-label">Range size</span>
-            <FieldTooltip
-              v-if="rangeSizeTooltip"
-              :text="rangeSizeTooltip"
-              align="start"
-              placement="top"
-            >
-              <template #default="{ toggle, triggerAttrs }">
-                <button
-                  type="button"
-                  class="detail-meta-value field-info-term capitalize"
-                  v-bind="triggerAttrs"
-                  @click="toggle"
+      </div>
+
+      <BirdDietPanel v-if="dietItems.length && !isV3" :items="dietItems" />
+
+      <div class="bird-first-fold-left">
+        <div class="bird-detail-panel bird-habitat" :class="{ 'bird-detail-panel--full': !currentBird.diet?.length && !isV3 }">
+          <h2 class="panel-title">
+            <span i-ph-compass class="panel-title-icon" aria-hidden="true" />
+            <span>Habitat &amp; Range</span>
+          </h2>
+          <div class="detail-meta detail-meta--stacked">
+            <div v-if="currentBird.habitat?.length" class="tag-row">
+              <span v-for="h in currentBird.habitat" :key="h" class="detail-tag capitalize">{{ h }}</span>
+            </div>
+            <div v-if="displayedLocations.length" class="detail-meta-item">
+              <span class="detail-meta-label">Where to look</span>
+              <div class="tag-row">
+                <template v-for="location in displayedLocations" :key="location.name">
+                  <a
+                    v-if="location.href"
+                    :href="location.href"
+                    :aria-label="`Search Google for ${location.name} (opens in a new tab)`"
+                    class="detail-tag detail-tag--clickable location-chip"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span i-ph-map-pin class="location-pin-icon" aria-hidden="true" />
+                    <span>{{ location.name }}</span>
+                    <span i-ph-arrow-up-right class="group-pill-arrow" aria-hidden="true" />
+                  </a>
+                  <span v-else class="detail-tag v3-historical-tag">
+                    {{ location.name }}
+                  </span>
+                </template>
+              </div>
+            </div>
+            <div class="detail-meta-item detail-meta-pair">
+              <div>
+                <span class="detail-meta-label">Range size</span>
+                <FieldTooltip
+                  v-if="rangeSizeTooltip"
+                  :text="rangeSizeTooltip"
+                  align="start"
+                  placement="top"
                 >
-                  {{ currentBird.distributionRangeSize }}
-                </button>
-              </template>
-            </FieldTooltip>
-            <span v-else class="detail-meta-value capitalize">{{ currentBird.distributionRangeSize }}</span>
-          </div>
-          <div>
-            <span class="detail-meta-label">{{ habitatPrimaryLabel }}</span>
-            <FieldTooltip
-              v-if="habitatPrimaryTooltip"
-              :text="habitatPrimaryTooltip"
-              align="end"
-              placement="top"
-            >
-              <template #default="{ toggle, triggerAttrs }">
-                <button
-                  type="button"
-                  class="detail-meta-value field-info-term capitalize"
+                  <template #default="{ toggle, triggerAttrs }">
+                    <button
+                      type="button"
+                      class="detail-meta-value field-info-term capitalize"
+                      v-bind="triggerAttrs"
+                      @click="toggle"
+                    >
+                      {{ currentBird.distributionRangeSize }}
+                    </button>
+                  </template>
+                </FieldTooltip>
+                <span v-else class="detail-meta-value capitalize">{{ currentBird.distributionRangeSize }}</span>
+              </div>
+              <div>
+                <span class="detail-meta-label">{{ habitatPrimaryLabel }}</span>
+                <FieldTooltip
+                  v-if="habitatPrimaryTooltip"
+                  :text="habitatPrimaryTooltip"
+                  align="end"
+                  placement="top"
+                >
+                  <template #default="{ toggle, triggerAttrs }">
+                    <button
+                      type="button"
+                      class="detail-meta-value field-info-term capitalize"
+                      :class="{ 'v3-extirpated-value': isV3 && v3Movement.isExtirpated && !v3Movement.secondaryValue }"
+                      v-bind="triggerAttrs"
+                      @click="toggle"
+                    >
+                      {{ habitatPrimaryValue }}
+                    </button>
+                  </template>
+                </FieldTooltip>
+                <span
+                  v-else
+                  class="detail-meta-value capitalize"
                   :class="{ 'v3-extirpated-value': isV3 && v3Movement.isExtirpated && !v3Movement.secondaryValue }"
-                  v-bind="triggerAttrs"
-                  @click="toggle"
                 >
                   {{ habitatPrimaryValue }}
-                </button>
-              </template>
-            </FieldTooltip>
-            <span
-              v-else
-              class="detail-meta-value capitalize"
-              :class="{ 'v3-extirpated-value': isV3 && v3Movement.isExtirpated && !v3Movement.secondaryValue }"
-            >
-              {{ habitatPrimaryValue }}
-            </span>
-          </div>
-        </div>
-        <div v-if="habitatSecondaryLabel && habitatSecondaryValue" class="detail-meta-item">
-          <span class="detail-meta-label">{{ habitatSecondaryLabel }}</span>
-          <FieldTooltip
-            v-if="habitatSecondaryTooltip"
-            :text="habitatSecondaryTooltip"
-            align="start"
-            placement="top"
-          >
-            <template #default="{ toggle, triggerAttrs }">
-              <button
-                type="button"
-                class="detail-meta-value field-info-term capitalize"
+                </span>
+              </div>
+            </div>
+            <div v-if="habitatSecondaryLabel && habitatSecondaryValue" class="detail-meta-item">
+              <span class="detail-meta-label">{{ habitatSecondaryLabel }}</span>
+              <FieldTooltip
+                v-if="habitatSecondaryTooltip"
+                :text="habitatSecondaryTooltip"
+                align="start"
+                placement="top"
+              >
+                <template #default="{ toggle, triggerAttrs }">
+                  <button
+                    type="button"
+                    class="detail-meta-value field-info-term capitalize"
+                    :class="{ 'v3-extirpated-value': isV3 && v3Movement.isExtirpated }"
+                    v-bind="triggerAttrs"
+                    @click="toggle"
+                  >
+                    {{ habitatSecondaryValue }}
+                  </button>
+                </template>
+              </FieldTooltip>
+              <span
+                v-else
+                class="detail-meta-value capitalize"
                 :class="{ 'v3-extirpated-value': isV3 && v3Movement.isExtirpated }"
-                v-bind="triggerAttrs"
-                @click="toggle"
               >
                 {{ habitatSecondaryValue }}
-              </button>
-            </template>
-          </FieldTooltip>
-          <span
-            v-else
-            class="detail-meta-value capitalize"
-            :class="{ 'v3-extirpated-value': isV3 && v3Movement.isExtirpated }"
-          >
-            {{ habitatSecondaryValue }}
-          </span>
+              </span>
+            </div>
+          </div>
         </div>
+
+        <BirdDietPanel v-if="dietItems.length && isV3" :items="dietItems" />
       </div>
+
+      <BirdV3Monograph v-if="isV3" :bird="currentBird" part="notes" />
     </div>
 
-    <BirdV3Monograph v-if="isV3" :bird="currentBird" />
+    <div v-if="isV3" class="bird-second-fold">
+      <BirdV3Monograph :bird="currentBird" part="taxonomy" />
+    </div>
     <HdVoiceModal />
   </div>
   <div v-else class="not-found">

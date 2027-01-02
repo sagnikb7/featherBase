@@ -12,6 +12,7 @@ import type { Bird } from '~/types/common'
 
 const props = defineProps<{
   bird: Bird
+  part?: 'notes' | 'taxonomy'
 }>()
 
 const router = useRouter()
@@ -25,6 +26,8 @@ const monograph = computed(() => buildV3MonographModel(props.bird))
 watch(
   () => monograph.value.similarItems,
   async (items) => {
+    if (props.part === 'taxonomy')
+      return
     preloadController?.abort()
     const pending = items.filter(item => !(item.query in resolvedSerials))
     if (!pending.length)
@@ -79,7 +82,7 @@ onUnmounted(() => {
 
 <template>
   <section
-    v-if="monograph.hasFieldNotes"
+    v-if="part !== 'taxonomy' && monograph.hasFieldNotes"
     :class="monograph.panelClass"
     :aria-label="monograph.fieldNotesAriaLabel"
   >
@@ -132,6 +135,7 @@ onUnmounted(() => {
   </section>
 
   <section
+    v-if="part !== 'notes'"
     class="bird-detail-panel bird-v3-panel bird-taxonomy-panel"
     :class="{ 'bird-detail-panel--full': !monograph.hasFieldNotes }"
     aria-label="Classification and reference"

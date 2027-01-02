@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.3
+
+- **Desktop Bird Detail fold & spacing (`/bird/:id`)**: Split desktop layout into two vertical bands (`.bird-first-fold` and `.bird-second-fold`, `display: contents` below `1024px`) stacking **Habitat & Range** + **Diet** cleanly in the left column beside **Field Notes** in the right column (with `justify-content: space-evenly` spacing between Voice, Juvenile, and Similar in India), pushing **Classification & Reference** completely below the fold to eliminate card bisection across desktop and laptop heights. Added optional `part?: 'notes' | 'taxonomy'` prop to `BirdV3Monograph.vue`.
+- **Desktop Settings cleanup (`/settings`)**: Removed the redundant header version pill (`.settings-hero-meta`) and miniature diagonal theme swatches; arranged **Appearance**, **Community**, and **Storage** (plus conditional **Install**) in the first column with **About** alone in the second column.
+- **Mobile Settings & Bird Detail polish (`<=640px`)**: Raised mobile Settings typography to match the Birds section (`--text-2xl` title, `--text-sm` titles/labels/rows, `--text-xs` headers/descriptions, `42px` buttons, `nowrap` cache size) while preserving single-screen zero-scroll fit across all 5 phone viewports (`360×640` through `430×932`); increased mobile identification clamp from 3 to 4 lines on standard/tall phones and aligned **Plumage** swatches beside their label with hairline top divider and balanced vertical padding.
+- **Active filter banner padding (`.lens-banner`)**: Restored horizontal and vertical padding (`16px 20px`) on desktop filtered catalog views (`/?group=...`, etc.).
+
 ## 0.9.2
 
 - Made opening viewports responsive and bisection-free across **all phone, tablet, laptop, and desktop heights** (`360×640` through `1920×1080`):
